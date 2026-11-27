@@ -1,0 +1,452 @@
+{
+  "audited_at_utc": "2026-11-27T08:49:11.949813+00:00",
+  "summary": {
+    "total_nodes": 1812,
+    "total_edges": 1937,
+    "semantic_entity_total": 75
+  },
+  "structural_nodes": {
+    "VanBan": 23,
+    "Chuong": 54,
+    "Dieu": 377,
+    "Khoan": 1283
+  },
+  "semantic_nodes": {
+    "DoiTuong": 28,
+    "DieuKien": 19,
+    "QuyenLoi_NghiaVu": 28,
+    "CheTai": 0,
+    "NgoaiLe": 0
+  },
+  "edges_by_type": {
+    "CHUA": 1749,
+    "THAM_CHIEU": 107,
+    "SUA_DOI_BO_SUNG": 0,
+    "AP_DUNG_CHO": 33,
+    "YEU_CAU_DIEU_KIEN": 20,
+    "DAN_DEN_KET_QUA": 28,
+    "CO_NGOAI_LE": 0
+  },
+  "data_quality": {
+    "khoan_missing_embedding_count": 0,
+    "khoan_missing_embedding_samples": [],
+    "vanban_without_khoan_count": 0,
+    "vanban_without_khoan": [],
+    "cross_references_audit": {
+      "chunks_file_found": true,
+      "total_cross_references": 141,
+      "resolved_count": 123,
+      "dangling_count": 18,
+      "dangling_references": [
+        {
+          "source_node_id": "ICTU_08_2016_TT_BGD_T_66d37b_D2_K1",
+          "doc_id": "ICTU_08_2016_TT_BGD_T_66d37b",
+          "raw_text": "theo khoản 2 Điều 24",
+          "target_article": "24",
+          "target_clause": "2",
+          "target_doc": null,
+          "reason": "Không tìm thấy nút đích 'ICTU_08_2016_TT_BGD_T_66d37b_D24_K2' (hoặc 'ICTU_08_2016_TT_BGD_T_66d37b_D24') trong cùng văn bản"
+        },
+        {
+          "source_node_id": "ICTU_08_2016_TT_BGD_T_66d37b_D3_K4",
+          "doc_id": "ICTU_08_2016_TT_BGD_T_66d37b",
+          "raw_text": "quy định tại khoản 2 Điều 24",
+          "target_article": "24",
+          "target_clause": "2",
+          "target_doc": null,
+          "reason": "Không tìm thấy nút đích 'ICTU_08_2016_TT_BGD_T_66d37b_D24_K2' (hoặc 'ICTU_08_2016_TT_BGD_T_66d37b_D24') trong cùng văn bản"
+        },
+        {
+          "source_node_id": "ICTU_08_2016_TT_BGD_T_66d37b_D5_K2",
+          "doc_id": "ICTU_08_2016_TT_BGD_T_66d37b",
+          "raw_text": "Điểm a khoản 1 Điều 5 Thông tư số 48/2011/TT-BGDĐT",
+          "target_article": "5",
+          "target_clause": "1",
+          "target_doc": "48/2011/TT-BGDĐT",
+          "reason": "Không tìm thấy VanBan.so_hieu khớp '48/2011/TT-BGDĐT' trên Neo4j"
+        },
+        {
+          "source_node_id": "ICTU_08_2016_TT_BGD_T_66d37b_D5_K2",
+          "doc_id": "ICTU_08_2016_TT_BGD_T_66d37b",
+          "raw_text": "Khoản 1 Điều 9 Thông tư số 28/2009/TT-BGDĐT",
+          "target_article": "9",
+          "target_clause": "1",
+          "target_doc": "28/2009/TT-BGDĐT",
+          "reason": "Không tìm thấy VanBan.so_hieu khớp '28/2009/TT-BGDĐT' trên Neo4j"
+        },
+        {
+          "source_node_id": "ICTU_08_2016_TT_BGD_T_66d37b_D5_K2",
+          "doc_id": "ICTU_08_2016_TT_BGD_T_66d37b",
+          "raw_text": "Khoản 1 Điều 10 Quyết định số 18/2007/QĐ-BGDĐT",
+          "target_article": "10",
+          "target_clause": "1",
+          "target_doc": "18/2007/QĐ-BGDĐT",
+          "reason": "Không tìm thấy VanBan.so_hieu khớp '18/2007/QĐ-BGDĐT' trên Neo4j"
+        },
+        {
+          "source_node_id": "ICTU_08_2016_TT_BGD_T_66d37b_D5_K2",
+          "doc_id": "ICTU_08_2016_TT_BGD_T_66d37b",
+          "raw_text": "Điều 6 Thông tư số 47/2014/TT-BGDĐT",
+          "target_article": "6",
+          "target_clause": null,
+          "target_doc": "47/2014/TT-BGDĐT",
+          "reason": "Không tìm thấy VanBan.so_hieu khớp '47/2014/TT-BGDĐT' trên Neo4j"
+        },
+        {
+          "source_node_id": "ICTU_1121_1997_Q_TTg_0da624_D0_K0",
+          "doc_id": "ICTU_1121_1997_Q_TTg_0da624",
+          "raw_text": "theo Điều 66",
+          "target_article": "66",
+          "target_clause": null,
+          "target_doc": null,
+          "reason": "Không tìm thấy nút đích 'ICTU_1121_1997_Q_TTg_0da624_D66' (hoặc 'ICTU_1121_1997_Q_TTg_0da624_D66') trong cùng văn bản"
+        },
+        {
+          "source_node_id": "ICTU_1121_1997_Q_TTg_0da624_D0_K0",
+          "doc_id": "ICTU_1121_1997_Q_TTg_0da624",
+          "raw_text": "Điều 1",
+          "target_article": "1",
+          "target_clause": null,
+          "target_doc": null,
+          "reason": "Không tìm thấy nút đích 'ICTU_1121_1997_Q_TTg_0da624_D1' (hoặc 'ICTU_1121_1997_Q_TTg_0da624_D1') trong cùng văn bản"
+        },
+        {
+          "source_node_id": "ICTU_1121_1997_Q_TTg_0da624_D0_K0",
+          "doc_id": "ICTU_1121_1997_Q_TTg_0da624",
+          "raw_text": "Điều 2",
+          "target_article": "2",
+          "target_clause": null,
+          "target_doc": null,
+          "reason": "Không tìm thấy nút đích 'ICTU_1121_1997_Q_TTg_0da624_D2' (hoặc 'ICTU_1121_1997_Q_TTg_0da624_D2') trong cùng văn bản"
+        },
+        {
+          "source_node_id": "ICTU_DAO_TAO_PHAP_QUY_c4be80_D9_K3",
+          "doc_id": "ICTU_DAO_TAO_PHAP_QUY_c4be80",
+          "raw_text": "Điều 10",
+          "target_article": "10",
+          "target_clause": null,
+          "target_doc": null,
+          "reason": "Không tìm thấy nút đích 'ICTU_DAO_TAO_PHAP_QUY_c4be80_D10' (hoặc 'ICTU_DAO_TAO_PHAP_QUY_c4be80_D10') trong cùng văn bản"
+        },
+        {
+          "source_node_id": "ICTU_DAO_TAO_PHAP_QUY_c5f3c3_D6_K1",
+          "doc_id": "ICTU_DAO_TAO_PHAP_QUY_c5f3c3",
+          "raw_text": "quy định tại Điều 12 của Quy định này",
+          "target_article": "12",
+          "target_clause": null,
+          "target_doc": null,
+          "reason": "Không tìm thấy nút đích 'ICTU_DAO_TAO_PHAP_QUY_c5f3c3_D12' (hoặc 'ICTU_DAO_TAO_PHAP_QUY_c5f3c3_D12') trong cùng văn bản"
+        },
+        {
+          "source_node_id": "ICTU_DAO_TAO_PHAP_QUY_ea37ca_D3_K0",
+          "doc_id": "ICTU_DAO_TAO_PHAP_QUY_ea37ca",
+          "raw_text": "điều 3",
+          "target_article": "3",
+          "target_clause": null,
+          "target_doc": null,
+          "reason": "Không tìm thấy nút đích 'ICTU_DAO_TAO_PHAP_QUY_ea37ca_D3' (hoặc 'ICTU_DAO_TAO_PHAP_QUY_ea37ca_D3') trong cùng văn bản"
+        },
+        {
+          "source_node_id": "ICTU_DAO_TAO_PHAP_QUY_ecab8b_D4_K5",
+          "doc_id": "ICTU_DAO_TAO_PHAP_QUY_ecab8b",
+          "raw_text": "quy định tại điểm a khoản 4 Điều 12",
+          "target_article": "12",
+          "target_clause": "4",
+          "target_doc": null,
+          "reason": "Không tìm thấy nút đích 'ICTU_DAO_TAO_PHAP_QUY_ecab8b_D12_K4' (hoặc 'ICTU_DAO_TAO_PHAP_QUY_ecab8b_D12') trong cùng văn bản"
+        },
+        {
+          "source_node_id": "ICTU_DAO_TAO_PHAP_QUY_ecab8b_D4_K5",
+          "doc_id": "ICTU_DAO_TAO_PHAP_QUY_ecab8b",
+          "raw_text": "Điều 13 của Quy chế này",
+          "target_article": "13",
+          "target_clause": null,
+          "target_doc": null,
+          "reason": "Không tìm thấy nút đích 'ICTU_DAO_TAO_PHAP_QUY_ecab8b_D13' (hoặc 'ICTU_DAO_TAO_PHAP_QUY_ecab8b_D13') trong cùng văn bản"
+        },
+        {
+          "source_node_id": "ICTU_DAO_TAO_PHAP_QUY_ecab8b_D12_K3",
+          "doc_id": "ICTU_DAO_TAO_PHAP_QUY_ecab8b",
+          "raw_text": "quy định tại khoản 5 Điều 4 của Quy chế này",
+          "target_article": "4",
+          "target_clause": "5",
+          "target_doc": null,
+          "reason": "Không tìm thấy nút đích 'ICTU_DAO_TAO_PHAP_QUY_ecab8b_D4_K5' (hoặc 'ICTU_DAO_TAO_PHAP_QUY_ecab8b_D4') trong cùng văn bản"
+        },
+        {
+          "source_node_id": "ICTU_DAO_TAO_PHAP_QUY_ecab8b_D12_K3",
+          "doc_id": "ICTU_DAO_TAO_PHAP_QUY_ecab8b",
+          "raw_text": "quy định tại khoản 2 Điều 23 của Quy chế này",
+          "target_article": "23",
+          "target_clause": "2",
+          "target_doc": null,
+          "reason": "Không tìm thấy nút đích 'ICTU_DAO_TAO_PHAP_QUY_ecab8b_D23_K2' (hoặc 'ICTU_DAO_TAO_PHAP_QUY_ecab8b_D23') trong cùng văn bản"
+        },
+        {
+          "source_node_id": "ICTU_DAO_TAO_PHAP_QUY_ecab8b_D12_K5",
+          "doc_id": "ICTU_DAO_TAO_PHAP_QUY_ecab8b",
+          "raw_text": "quy định tại khoản 5 Điều 4 của Quy chế này",
+          "target_article": "4",
+          "target_clause": "5",
+          "target_doc": null,
+          "reason": "Không tìm thấy nút đích 'ICTU_DAO_TAO_PHAP_QUY_ecab8b_D4_K5' (hoặc 'ICTU_DAO_TAO_PHAP_QUY_ecab8b_D4') trong cùng văn bản"
+        },
+        {
+          "source_node_id": "ICTU_DAO_TAO_PHAP_QUY_ecab8b_D21_K2",
+          "doc_id": "ICTU_DAO_TAO_PHAP_QUY_ecab8b",
+          "raw_text": "quy định tại khoản 3 Điều 11 của Quy chế này",
+          "target_article": "11",
+          "target_clause": "3",
+          "target_doc": null,
+          "reason": "Không tìm thấy nút đích 'ICTU_DAO_TAO_PHAP_QUY_ecab8b_D11_K3' (hoặc 'ICTU_DAO_TAO_PHAP_QUY_ecab8b_D11') trong cùng văn bản"
+        }
+      ]
+    }
+  },
+  "top_15_hub_nodes": [
+    {
+      "id": "ICTU_135_Q_HTN_2bad11",
+      "labels": [
+        "VanBan"
+      ],
+      "title": "Trích Quyết định số 135/QĐ-ĐHTN về việc ban hành “quy định đào tạo đại học và cao đẳng chính quy theo hệ thống tín chỉ” của Đại học Thái Nguyên.",
+      "in_degree": 0,
+      "out_degree": 30,
+      "total_degree": 30
+    },
+    {
+      "id": "ICTU_DAO_TAO_PHAP_QUY_4e75ab",
+      "labels": [
+        "VanBan"
+      ],
+      "title": "Quyết định Ban hành Quy chế tuyển sinh đại học và cao đẳng hình thức vừa làm vừa học",
+      "in_degree": 0,
+      "out_degree": 29,
+      "total_degree": 29
+    },
+    {
+      "id": "ICTU_25_2006_Q_BGD_T_4c02b0",
+      "labels": [
+        "VanBan"
+      ],
+      "title": "Trích Quyết định số 25/2006/QĐ-BGDĐT: Quy chế đào tạo đại học cao đẳng hệ chính quy của Bộ trưởng bộ giáo dục và Đào tạo",
+      "in_degree": 0,
+      "out_degree": 19,
+      "total_degree": 19
+    },
+    {
+      "id": "ICTU_DAO_TAO_PHAP_QUY_94ac7d_CII",
+      "labels": [
+        "Chuong"
+      ],
+      "title": "## TUYỂN SINH",
+      "in_degree": 1,
+      "out_degree": 15,
+      "total_degree": 16
+    },
+    {
+      "id": "ICTU_1117_Q_HCNTT_TT_a74e17_CII",
+      "labels": [
+        "Chuong"
+      ],
+      "title": "### TUYỂN SINH VÀ TỔ CHỨC ĐÀO TẠO",
+      "in_degree": 1,
+      "out_degree": 14,
+      "total_degree": 15
+    },
+    {
+      "id": "ICTU_1468_Q_HCNTT_TT_c338ff_D6",
+      "labels": [
+        "Dieu"
+      ],
+      "title": "Nhiệm vụ của chủ nhiệm lớp",
+      "in_degree": 1,
+      "out_degree": 14,
+      "total_degree": 15
+    },
+    {
+      "id": "ICTU_1010_Q_4da147_D3",
+      "labels": [
+        "Dieu"
+      ],
+      "title": "Thuật ngữ và khái niệm",
+      "in_degree": 2,
+      "out_degree": 13,
+      "total_degree": 15
+    },
+    {
+      "id": "ICTU_DAO_TAO_PHAP_QUY_103864_CII",
+      "labels": [
+        "Chuong"
+      ],
+      "title": "TỔ CHỨC ĐÀO TẠO",
+      "in_degree": 1,
+      "out_degree": 13,
+      "total_degree": 14
+    },
+    {
+      "id": "ICTU_1468_Q_HCNTT_TT_c338ff_D5",
+      "labels": [
+        "Dieu"
+      ],
+      "title": "Nhiệm vụ chung của chủ nhiệm lớp và hỗ trợ sinh viên",
+      "in_degree": 1,
+      "out_degree": 13,
+      "total_degree": 14
+    },
+    {
+      "id": "ICTU_DAO_TAO_PHAP_QUY_c8c95a_CII",
+      "labels": [
+        "Chuong"
+      ],
+      "title": "TỔ CHỨC ĐÀO TẠO",
+      "in_degree": 1,
+      "out_degree": 13,
+      "total_degree": 14
+    },
+    {
+      "id": "ICTU_1468_Q_HCNTT_TT_c338ff_D8",
+      "labels": [
+        "Dieu"
+      ],
+      "title": "Quyền hạn của chủ nhiệm lớp và hỗ trợ sinh viên",
+      "in_degree": 1,
+      "out_degree": 12,
+      "total_degree": 13
+    },
+    {
+      "id": "ICTU_113_Q_HCNTT_TT_735403",
+      "labels": [
+        "VanBan"
+      ],
+      "title": "Xem tại đây",
+      "in_degree": 0,
+      "out_degree": 12,
+      "total_degree": 12
+    },
+    {
+      "id": "ICTU_10_2016_TT_BGD_T_810db6_D4",
+      "labels": [
+        "Dieu"
+      ],
+      "title": "Nhiệm vụ của sinh viên",
+      "in_degree": 1,
+      "out_degree": 11,
+      "total_degree": 12
+    },
+    {
+      "id": "ICTU_1117_Q_HCNTT_TT_a74e17_D3_K1",
+      "labels": [
+        "Khoan"
+      ],
+      "title": "[QĐ số 1117/QĐ-ĐHCNTT&TT V/v ban hành Quy định đào tạo trình độ đại học áp dụng cơ chế đặc thù tại Trường ĐH CNTT&TT > Chương I > Điều 3 > Khoản 1]",
+      "in_degree": 1,
+      "out_degree": 11,
+      "total_degree": 12
+    },
+    {
+      "id": "ICTU_DAO_TAO_PHAP_QUY_94ac7d_CIV",
+      "labels": [
+        "Chuong"
+      ],
+      "title": "HOẠT ĐỘNG ĐÀO TẠO",
+      "in_degree": 1,
+      "out_degree": 11,
+      "total_degree": 12
+    }
+  ],
+  "indexes": [
+    {
+      "name": "chuong_node_id_unique",
+      "type": "RANGE",
+      "state": "ONLINE",
+      "labelsOrTypes": [
+        "Chuong"
+      ],
+      "properties": [
+        "node_id"
+      ]
+    },
+    {
+      "name": "dieu_node_id_unique",
+      "type": "RANGE",
+      "state": "ONLINE",
+      "labelsOrTypes": [
+        "Dieu"
+      ],
+      "properties": [
+        "node_id"
+      ]
+    },
+    {
+      "name": "index_343aff4e",
+      "type": "LOOKUP",
+      "state": "ONLINE",
+      "labelsOrTypes": null,
+      "properties": null
+    },
+    {
+      "name": "index_f7700477",
+      "type": "LOOKUP",
+      "state": "ONLINE",
+      "labelsOrTypes": null,
+      "properties": null
+    },
+    {
+      "name": "khoan_fulltext_index",
+      "type": "FULLTEXT",
+      "state": "ONLINE",
+      "labelsOrTypes": [
+        "Khoan"
+      ],
+      "properties": [
+        "content",
+        "breadcrumb"
+      ]
+    },
+    {
+      "name": "khoan_node_id_unique",
+      "type": "RANGE",
+      "state": "ONLINE",
+      "labelsOrTypes": [
+        "Khoan"
+      ],
+      "properties": [
+        "node_id"
+      ]
+    },
+    {
+      "name": "khoan_vector_index",
+      "type": "VECTOR",
+      "state": "ONLINE",
+      "labelsOrTypes": [
+        "Khoan"
+      ],
+      "properties": [
+        "embedding"
+      ]
+    },
+    {
+      "name": "semantic_entity_id_unique",
+      "type": "RANGE",
+      "state": "ONLINE",
+      "labelsOrTypes": [
+        "SemanticEntity"
+      ],
+      "properties": [
+        "entity_id"
+      ]
+    },
+    {
+      "name": "vanban_doc_id_unique",
+      "type": "RANGE",
+      "state": "ONLINE",
+      "labelsOrTypes": [
+        "VanBan"
+      ],
+      "properties": [
+        "doc_id"
+      ]
+    }
+  ]
+}

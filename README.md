@@ -71,14 +71,23 @@ uv run python -m src.evaluation.plot_results
 
 ## Kết quả Thực nghiệm Ablation Study
 
-> *Cập nhật tự động từ `results/ablation_results.csv` và `results/ablation_table.tex` sau khi chạy `run_ablation.py` (LLM-as-a-Judge: OpenAI `gpt-4o-mini`).*
+> *Cập nhật tự động bằng `uv run python -m src.evaluation.sync_readme` từ `results/kg_stats.json`, `results/ablation_results.csv` và `results/wilcoxon_tests.json`.*
+
+<!-- RESULTS_START -->
+### Quy mô Đồ thị Tri thức ICTU (Neo4j 5.26)
+
+- **Tổng nút:** `1812` (`VanBan`: 23, `Chuong`: 54, `Dieu`: 377, `Khoan`: 1283, `SemanticEntity`: 75 — `DoiTuong`: 28, `DieuKien`: 19, `QuyenLoi_NghiaVu`: 28, `CheTai`: 0, `NgoaiLe`: 0)
+- **Tổng cạnh:** `1937` (`CHUA`: 1749, `THAM_CHIEU`: 107, `SUA_DOI_BO_SUNG`: 0, `AP_DUNG_CHO`: 33, `YEU_CAU_DIEU_KIEN`: 20, `DAN_DEN_KET_QUA`: 28, `CO_NGOAI_LE`: 0)
+
+### Bảng Kết Quả Ablation Study (Judge: OpenAI `gpt-4o-mini`)
 
 | Cấu hình (`ablation_mode`) | Faithfulness | Answer Correctness | Context Precision | Context Recall | Avg. Latency (s) | Avg. Tokens |
 |---|---:|---:|---:|---:|---:|---:|
 | `naive_rag` (Vector Only) | *(pending)* | *(pending)* | *(pending)* | *(pending)* | *(pending)* | *(pending)* |
-| `static_graph` | *(pending)* | *(pending)* | *(pending)* | *(pending)* | *(pending)* | *(pending)* |
-| `adaptive_only` | *(pending)* | *(pending)* | *(pending)* | *(pending)* | *(pending)* | *(pending)* |
+| `static_graph` (Static GraphRAG) | *(pending)* | *(pending)* | *(pending)* | *(pending)* | *(pending)* | *(pending)* |
+| `adaptive_only` (No Graph) | *(pending)* | *(pending)* | *(pending)* | *(pending)* | *(pending)* | *(pending)* |
 | `adaptive_graph_no_verify` | *(pending)* | *(pending)* | *(pending)* | *(pending)* | *(pending)* | *(pending)* |
 | **`full_system` (Ours)** | *(pending)* | *(pending)* | *(pending)* | *(pending)* | *(pending)* | *(pending)* |
+<!-- RESULTS_END -->
 
 Biểu đồ so sánh và đường biên Pareto được lưu tự động tại `results/figures/ablation_quality_bars.png` và `results/figures/pareto_correctness_vs_cost.png`.

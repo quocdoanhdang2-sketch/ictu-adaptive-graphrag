@@ -26,8 +26,14 @@ from src.agent_skills.academic_calculator_skill import (
 from src.agent_skills.cross_reference_expander import expand_cross_references
 from src.agent_skills.exact_clause_lookup_skill import exact_clause_lookup
 from src.agent_skills.hybrid_search_skill import hybrid_search
+from src.agent_skills.rerank_skill import rerank_chunks
 from src.agent_skills.temporal_conflict_checker import check_temporal_conflicts
-from src.agents.state import AgentState, accumulate_latency
+from src.agents.state import (
+    AgentState,
+    ResilientGeminiLLM,
+    accumulate_latency,
+    accumulate_tokens,
+)
 from src.graph.neo4j_client import Neo4jClient
 
 logger = logging.getLogger("agents.retriever")
@@ -103,7 +109,7 @@ def _run_academic_calculations_from_query(query: str) -> list[str]:
     return notes
 
 
-def make_retrieval_node(neo4j: Neo4jClient):
+def make_retrieval_node(neo4j: Neo4jClient, rerank_llm: ResilientGeminiLLM | None = None):
     """Create the LangGraph ``retriever`` node callable."""
 
     def retrieval_node(state: AgentState) -> dict[str, Any]:
@@ -113,9 +119,11 @@ def make_retrieval_node(neo4j: Neo4jClient):
         retry_count = state.get("retry_count", 0)
         rewritten_query = state.get("rewritten_query") or state.get("input", "")
         refinement_queries = state.get("refinement_queries") or []
+        context_filters = state.get("context_filters") or {}
 
         queries_to_run = refinement_queries[:2] if (retry_count > 0 and refinement_queries) else [rewritten_query]
         skills_invoked: list[str] = []
+        rerank_tokens = {"prompt_tokens": 0, "completion_tokens": 0}
 
         # Deduplicate & merge with previously retrieved chunks across retries
         merged_chunks: dict[str, dict[str, Any]] = {
@@ -172,18 +180,33 @@ def make_retrieval_node(neo4j: Neo4jClient):
                     if n not in calc_notes:
                         calc_notes.append(n)
 
+        candidate_chunks = list(merged_chunks.values())
+        if not vector_only and len(candidate_chunks) > 1:
+            final_chunks, rerank_tokens = rerank_chunks(
+                query=rewritten_query,
+                chunks=candidate_chunks,
+                top_k=10,
+                context_filters=context_filters,
+                llm=rerank_llm,
+            )
+            skills_invoked.append("rerank_skill")
+        else:
+            final_chunks = candidate_chunks[:10]
+
         elapsed_ms = (time.perf_counter() - t0) * 1000.0
-        final_chunks = list(merged_chunks.values())[:16]
 
         trace_entry = {
             "step": "retriever",
             "retry_count": retry_count,
             "queries": queries_to_run,
+            "context_filters": context_filters,
             "skills_invoked": list(dict.fromkeys(skills_invoked)),
+            "candidates_before_rerank": len(candidate_chunks),
             "chunks_retrieved": len(final_chunks),
             "graph_context_items": len(graph_context),
             "temporal_warnings": len(temporal_warnings),
             "latency_ms": round(elapsed_ms, 2),
+            "tokens": rerank_tokens,
         }
 
         return {
@@ -191,6 +214,11 @@ def make_retrieval_node(neo4j: Neo4jClient):
             "graph_context": graph_context,
             "temporal_warnings": temporal_warnings,
             "calculation_notes": calc_notes,
+            "total_tokens": accumulate_tokens(
+                state.get("total_tokens"),
+                rerank_tokens.get("prompt_tokens", 0),
+                rerank_tokens.get("completion_tokens", 0),
+            ),
             "latency_by_node": accumulate_latency(state.get("latency_by_node"), "retriever", elapsed_ms),
             "trace_logs": [trace_entry],
         }

@@ -51,9 +51,11 @@ class ClaimVerification(BaseModel):
 
 
 class AgentState(TypedDict, total=False):
-    # User input & conversation context
+    # User input, profile & multi-turn conversation context
     input: str
     chat_history: list[dict[str, str]]
+    user_profile: dict[str, str]  # program_type, cohort, student_year
+    context_filters: dict[str, str]
     rewritten_query: str
 
     # Adaptive routing & ablation configuration
@@ -66,14 +68,17 @@ class AgentState(TypedDict, total=False):
     temporal_warnings: list[str]
     calculation_notes: list[str]
 
-    # Hypothesis generation outputs
+    # Hypothesis & counter-hypothesis outputs
+    initial_hypothesis_answer: str
     hypothesis_answer: str
     claims: list[dict[str, Any]]
     unchecked_exceptions: list[str]
+    counter_checks: list[str]
 
     # Verification & bounded retry loop (hard cap max_retries=2)
     verifications: list[dict[str, Any]]
     verification_passed: bool
+    confidence_score: float
     refinement_queries: list[str]
     retry_count: int
     max_retries: int
@@ -93,12 +98,15 @@ def default_initial_state(
     chat_history: list[dict[str, str]] | None = None,
     ablation_mode: AblationMode = "full_system",
     max_retries: int = 2,
+    user_profile: dict[str, str] | None = None,
 ) -> AgentState:
     """Create a clean initial AgentState with hard cap max_retries <= 2."""
     capped_retries = min(max(int(max_retries), 0), 2)
     return AgentState(
         input=user_input,
         chat_history=chat_history or [],
+        user_profile=dict(user_profile or {}),
+        context_filters={},
         rewritten_query=user_input,
         strategy="HYBRID_SEARCH",
         ablation_mode=ablation_mode,
@@ -106,11 +114,14 @@ def default_initial_state(
         graph_context=[],
         temporal_warnings=[],
         calculation_notes=[],
+        initial_hypothesis_answer="",
         hypothesis_answer="",
         claims=[],
         unchecked_exceptions=[],
+        counter_checks=[],
         verifications=[],
         verification_passed=False,
+        confidence_score=0.0,
         refinement_queries=[],
         retry_count=0,
         max_retries=capped_retries,

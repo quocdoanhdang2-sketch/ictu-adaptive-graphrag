@@ -1,11 +1,14 @@
-"""Verification Agent (Node 4): Claim grounding, retry routing, and grounded synthesis.
+"""Verification Agent (Node 4): Claim grounding, confidence scoring, retry routing, and synthesis.
 
 Follows ``.agent/rules/architecture.md`` and ``.agent/skills/langgraph-debugger/SKILL.md``:
 - Uses Gemini Strong tier (``configs/prompts/verifier.yaml``) + ``claim_grounding_skill``.
+- Computes ``confidence_score = supported_claims / total_claims``.
+- Tracks whether the verification loop revised the conclusion compared to
+  ``initial_hypothesis_answer`` and records ``conclusion_revised`` + ``draft_similarity``
+  in ``trace_logs``.
 - If any claim is ``CONTRADICTED`` or ``MISSING_EVIDENCE`` and ``retry_count < max_retries``:
-  increments ``retry_count`` and emits targeted ``refinement_queries`` to loop back to ``retriever``.
-- If PASS: synthesizes final Vietnamese answer with standard ``[Tên Văn Bản - Điều X, Khoản Y]``
-  citations, temporal warnings, and academic calculation notes.
+  increments ``retry_count`` and emits targeted ``refinement_queries`` (including
+  ``counter_checks``) to loop back to ``retriever``.
 - If still unsupported after ``retry_count >= max_retries``: emits Honest Abstention fallback.
 """
 
@@ -13,6 +16,7 @@ from __future__ import annotations
 
 import logging
 import time
+from difflib import SequenceMatcher
 from pathlib import Path
 from typing import Any
 
@@ -48,6 +52,22 @@ def _build_honest_fallback(chunks: list[dict[str, Any]], calc_notes: list[str]) 
     return "\n".join(parts)
 
 
+def _detect_conclusion_revision(
+    initial_hypothesis: str,
+    final_answer: str,
+    retry_count: int,
+    decision_label: str,
+) -> tuple[bool, float]:
+    """Compare final_answer against initial_hypothesis_answer to detect conclusion revisions."""
+    init_norm = " ".join((initial_hypothesis or "").split()).lower()
+    final_norm = " ".join((final_answer or "").split()).lower()
+    if not init_norm or not final_norm:
+        return (decision_label == "HONEST_FALLBACK" or retry_count > 0), 0.0
+    similarity = round(SequenceMatcher(None, init_norm, final_norm).ratio(), 4)
+    revised = retry_count > 0 or decision_label == "HONEST_FALLBACK" or similarity < 0.85
+    return revised, similarity
+
+
 def make_verifier_node(llm: ResilientGeminiLLM | None = None):
     """Create the LangGraph ``verifier`` node callable."""
     prompt_cfg = yaml.safe_load(VERIFIER_PROMPT_PATH.read_text(encoding="utf-8"))
@@ -58,9 +78,11 @@ def make_verifier_node(llm: ResilientGeminiLLM | None = None):
         chunks = state.get("retrieved_chunks") or []
         claims = state.get("claims") or []
         unchecked_exceptions = state.get("unchecked_exceptions") or []
+        counter_checks = state.get("counter_checks") or []
         temporal_warnings = state.get("temporal_warnings") or []
         calc_notes = state.get("calculation_notes") or []
         hypothesis_answer = state.get("hypothesis_answer", "")
+        initial_hypothesis = state.get("initial_hypothesis_answer") or hypothesis_answer
         rewritten_query = state.get("rewritten_query") or state.get("input", "")
         retry_count = int(state.get("retry_count", 0))
         max_retries = min(int(state.get("max_retries", 2)), 2)
@@ -88,14 +110,20 @@ def make_verifier_node(llm: ResilientGeminiLLM | None = None):
             or (len(verifications) == 0 and bool(hypothesis_answer.strip()))
         )
 
+        # Confidence score = supported_claims / total_claims
+        if verifications:
+            confidence_score = round(supported_count / len(verifications), 4)
+        else:
+            confidence_score = 1.0 if (passed and has_evidence) else 0.0
+
         will_retry = (not passed) and (retry_count < max_retries)
         refinement_queries: list[str] = []
 
         if will_retry:
             refinement_queries = list(suggested_refinements)
-            for exc_item in unchecked_exceptions[:2]:
-                if exc_item and exc_item not in refinement_queries:
-                    refinement_queries.append(exc_item)
+            for item in [*counter_checks[:2], *unchecked_exceptions[:2]]:
+                if item and item not in refinement_queries:
+                    refinement_queries.append(item)
             if not refinement_queries:
                 refinement_queries = [f"{rewritten_query} điều kiện ngoại lệ quy định"]
 
@@ -104,6 +132,8 @@ def make_verifier_node(llm: ResilientGeminiLLM | None = None):
                 "step": "verifier",
                 "retry_count": retry_count,
                 "decision": "RETRY",
+                "confidence_score": confidence_score,
+                "conclusion_revised": False,
                 "reason": (
                     f"supported={supported_count}, contradicted={contradicted_count}, "
                     f"missing={missing_count}; triggering retry {retry_count + 1}/{max_retries}"
@@ -115,6 +145,7 @@ def make_verifier_node(llm: ResilientGeminiLLM | None = None):
             return {
                 "verifications": verifications,
                 "verification_passed": False,
+                "confidence_score": confidence_score,
                 "refinement_queries": refinement_queries,
                 "retry_count": retry_count + 1,
                 "final_answer": "",
@@ -176,11 +207,21 @@ def make_verifier_node(llm: ResilientGeminiLLM | None = None):
 
             decision_label = "PASS" if passed else "BEST_EFFORT_AT_MAX_RETRIES"
 
+        conclusion_revised, draft_similarity = _detect_conclusion_revision(
+            initial_hypothesis=initial_hypothesis,
+            final_answer=final_answer,
+            retry_count=retry_count,
+            decision_label=decision_label,
+        )
+
         elapsed_ms = (time.perf_counter() - t0) * 1000.0
         trace_entry = {
             "step": "verifier",
             "retry_count": retry_count,
             "decision": decision_label,
+            "confidence_score": confidence_score,
+            "conclusion_revised": conclusion_revised,
+            "draft_similarity": draft_similarity,
             "reason": f"supported={supported_count}, contradicted={contradicted_count}, missing={missing_count}",
             "model": model_used,
             "latency_ms": round(elapsed_ms, 2),
@@ -190,6 +231,7 @@ def make_verifier_node(llm: ResilientGeminiLLM | None = None):
         return {
             "verifications": verifications,
             "verification_passed": passed,
+            "confidence_score": confidence_score,
             "final_answer": final_answer,
             "citations": citations,
             "total_tokens": accumulate_tokens(

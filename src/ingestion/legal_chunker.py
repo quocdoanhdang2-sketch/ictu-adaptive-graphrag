@@ -81,6 +81,20 @@ AMENDMENT_ARTICLE_RE = re.compile(
     re.IGNORECASE | re.UNICODE,
 )
 
+# Extended temporal relation regexes for SUA_DOI_BO_SUNG & lifecycle tracking
+TEMPORAL_AMEND_DOC_RE = re.compile(
+    r"(thay\s+thế|bãi\s+bỏ|sửa\s+đổi(?:\s*,\s*bổ\s+sung)?(?:\s+một\s+số\s+điều(?:\s+của)?)?|bổ\s+sung)"
+    r"(?:(?!(?:thay\s+thế|bãi\s+bỏ|sửa\s+đổi|bổ\s+sung))[^.;\n]){0,60}?"
+    r"(?:Quyết\s+định|Quy\s+định|Quy\s+chế|Thông\s+tư)\s*(?:số\s*)?([\w/&\-\.]{2,30})",
+    re.IGNORECASE | re.UNICODE,
+)
+
+TEMPORAL_EXPIRY_RE = re.compile(
+    r"(hết\s+hiệu\s+lực|có\s+hiệu\s+lực(?:\s+thi\s+hành)?)\s+(?:kể\s+)?từ\s+ngày\s+"
+    r"(\d{1,2}[/\-\.]\d{1,2}[/\-\.]\d{4}|\d{1,2}\s+tháng\s+\d{1,2}\s+năm\s+\d{4})",
+    re.IGNORECASE | re.UNICODE,
+)
+
 TABLE_SEP_RE = re.compile(r"^\s*\|?(?:\s*:?-+:?\s*\|)+\s*:?-+:?\s*\|?\s*$")
 HEADING_RE = re.compile(r"^(#{1,3})\s+(.+)$", re.MULTILINE)
 
@@ -107,6 +121,13 @@ class AmendmentSignal(BaseModel):
     target_doc: str | None = None
 
 
+class TemporalRelation(BaseModel):
+    action: str  # thay_the | sua_doi_bo_sung | bai_bo | het_hieu_luc | co_hieu_luc
+    raw_text: str
+    target_doc: str | None = None
+    effective_date: str | None = None
+
+
 class LegalChunk(BaseModel):
     node_id: str
     doc_id: str
@@ -127,6 +148,7 @@ class LegalChunk(BaseModel):
     order_index: int = 0
     cross_references: list[CrossReference] = Field(default_factory=list)
     amendments: list[AmendmentSignal] = Field(default_factory=list)
+    temporal_relations: list[TemporalRelation] = Field(default_factory=list)
 
 
 # ---------------------------------------------------------------------------
@@ -215,6 +237,45 @@ def extract_amendments(text: str) -> list[AmendmentSignal]:
             )
 
     return signals
+
+
+def extract_temporal_relations(text: str) -> list[TemporalRelation]:
+    """Extract document-level temporal & superseding relations for ``SUA_DOI_BO_SUNG``."""
+    relations: list[TemporalRelation] = []
+    seen: set[tuple[str, str | None, str | None]] = set()
+
+    for m in TEMPORAL_AMEND_DOC_RE.finditer(text):
+        action = _normalize_action(m.group(1))
+        target_doc = m.group(2).strip(".,;:) ")
+        # Filter out generic words like "này" or pure short noise
+        if target_doc.lower() in {"này", "trên", "sau", "đó"} or not any(ch.isdigit() for ch in target_doc):
+            continue
+        key = (action, target_doc, None)
+        if key not in seen:
+            seen.add(key)
+            relations.append(
+                TemporalRelation(
+                    action=action,
+                    raw_text=m.group(0).strip(".,;:) "),
+                    target_doc=target_doc,
+                )
+            )
+
+    for m in TEMPORAL_EXPIRY_RE.finditer(text):
+        action = "het_hieu_luc" if "hết" in m.group(1).lower() else "co_hieu_luc"
+        eff_date = m.group(2).strip(".,;:) ")
+        key = (action, None, eff_date)
+        if key not in seen:
+            seen.add(key)
+            relations.append(
+                TemporalRelation(
+                    action=action,
+                    raw_text=m.group(0).strip(".,;:) "),
+                    effective_date=eff_date,
+                )
+            )
+
+    return relations
 
 
 def contains_markdown_table(text: str) -> bool:
@@ -435,6 +496,7 @@ def chunk_legal_markdown(
                             order_index=order_idx,
                             cross_references=extract_cross_references(part_text, self_article=art_num),
                             amendments=extract_amendments(part_text),
+                            temporal_relations=extract_temporal_relations(part_text),
                         )
                     )
                     order_idx += 1
@@ -470,6 +532,7 @@ def chunk_legal_markdown(
                         order_index=order_idx,
                         cross_references=extract_cross_references(full_text),
                         amendments=extract_amendments(full_text),
+                        temporal_relations=extract_temporal_relations(full_text),
                     )
                 )
                 order_idx += 1
@@ -492,6 +555,7 @@ def chunk_legal_markdown(
                     order_index=0,
                     cross_references=extract_cross_references(text),
                     amendments=extract_amendments(text),
+                    temporal_relations=extract_temporal_relations(text),
                 )
             )
 

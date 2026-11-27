@@ -1,8 +1,10 @@
-"""Hypothesis Agent (Node 3): Reasons over retrieved evidence & emits structured claims.
+"""Hypothesis Agent (Node 3): Reasons over retrieved evidence & emits structured claims + counter_checks.
 
 Uses Gemini Fast tier (``configs/prompts/hypothesis.yaml``) to generate:
 - ``hypothesis_answer``: Grounded Vietnamese draft answer.
+- ``initial_hypothesis_answer``: Preserved first-pass draft across retries for Verification Telemetry.
 - ``claims``: Structured list of verifiable claims with ``[Tên Văn Bản - Điều X, Khoản Y]`` citations.
+- ``counter_checks``: Counter-hypothesis exceptions / exclusion conditions to verify on the graph.
 - ``unchecked_exceptions``: Potential exceptions or cross-references requiring Verifier inspection.
 """
 
@@ -34,6 +36,10 @@ class HypothesisOutput(BaseModel):
     claims: list[ClaimItem] = Field(
         default_factory=list,
         description="Danh sách các mệnh đề chính cần kiểm chứng, mỗi mệnh đề có trích dẫn Điều/Khoản.",
+    )
+    counter_checks: list[str] = Field(
+        default_factory=list,
+        description="Các giả thuyết phản biện, điều kiện loại trừ hoặc ngoại lệ cần kiểm tra ngược trên đồ thị.",
     )
     unchecked_exceptions: list[str] = Field(
         default_factory=list,
@@ -76,6 +82,7 @@ def _extractive_fallback_hypothesis(chunks: list[dict[str, Any]], calc_notes: li
         return HypothesisOutput(
             hypothesis_answer="Chưa tìm thấy điều khoản quy chế ICTU trực tiếp liên quan trong cơ sở dữ liệu.",
             claims=[],
+            counter_checks=["Kiểm tra lại phạm vi văn bản quy chế ICTU hoặc đối tượng áp dụng đặc thù."],
             unchecked_exceptions=["Cần bổ sung truy vấn tìm kiếm điều khoản liên quan."],
         )
     top = chunks[:4]
@@ -101,6 +108,7 @@ def _extractive_fallback_hypothesis(chunks: list[dict[str, Any]], calc_notes: li
     return HypothesisOutput(
         hypothesis_answer="\n".join(answer_parts),
         claims=claims,
+        counter_checks=["Kiểm tra các điều khoản ngoại lệ (CO_NGOAI_LE) hoặc quyết định sửa đổi mới hơn."],
         unchecked_exceptions=[],
     )
 
@@ -147,11 +155,15 @@ def make_hypothesis_node(llm: ResilientGeminiLLM | None = None):
         if not citations:
             citations = list(dict.fromkeys(format_citation(ch) for ch in chunks[:4]))
 
+        # Preserve the very first draft answer across retries for Verification Telemetry
+        initial_draft = state.get("initial_hypothesis_answer") or output.hypothesis_answer
+
         elapsed_ms = (time.perf_counter() - t0) * 1000.0
         trace_entry = {
             "step": "hypothesis",
             "retry_count": state.get("retry_count", 0),
             "claims_count": len(output.claims),
+            "counter_checks": output.counter_checks,
             "unchecked_exceptions": output.unchecked_exceptions,
             "model": model_used,
             "latency_ms": round(elapsed_ms, 2),
@@ -159,8 +171,10 @@ def make_hypothesis_node(llm: ResilientGeminiLLM | None = None):
         }
 
         result: dict[str, Any] = {
+            "initial_hypothesis_answer": initial_draft,
             "hypothesis_answer": output.hypothesis_answer,
             "claims": [c.model_dump() for c in output.claims],
+            "counter_checks": output.counter_checks,
             "unchecked_exceptions": output.unchecked_exceptions,
             "citations": citations,
             "total_tokens": accumulate_tokens(

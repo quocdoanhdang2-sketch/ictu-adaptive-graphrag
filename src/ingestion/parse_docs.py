@@ -105,21 +105,34 @@ def ocr_pdf_with_gemini(
     page_indices: list[int],
     client: genai.Client,
     model_name: str,
+    exhausted_models: set[str] | None = None,
 ) -> str:
-    """OCR specified PDF pages using Gemini vision (with 404 model fallback & 503 retry)."""
+    """OCR specified PDF pages using Gemini vision (with multi-model rotation & fast quota exit)."""
     import time
 
     page_markdowns: list[str] = []
-    active_model = model_name
-    fallback_models = ["gemini-3.8-flash", "gemini-2.5-flash"]
+    fallback_models = [
+        model_name,
+        "gemini-3.5-flash-lite",
+        "gemini-3.1-flash-lite",
+        "gemini-3.5-flash",
+        "gemini-3.6-flash",
+        "gemini-3.8-flash",
+    ]
+    seen: set[str] = set()
+    fallback_models = [m for m in fallback_models if m and not (m in seen or seen.add(m))]
+    exhausted = exhausted_models if exhausted_models is not None else set()
 
     for p_idx in page_indices:
-        logger.info("  [Gemini OCR] %s — page %d (model=%s)", pdf_path.name, p_idx + 1, active_model)
         png_bytes = render_pdf_page_png(pdf_path, p_idx, scale=2.0)
         response = None
         last_err: Exception | None = None
 
-        for attempt in range(4):
+        for attempt in range(len(fallback_models) + 3):
+            active_model = next((m for m in fallback_models if m not in exhausted), None)
+            if active_model is None:
+                raise RuntimeError("ALL_OCR_MODELS_QUOTA_EXHAUSTED")
+            logger.info("  [Gemini OCR] %s — page %d (model=%s)", pdf_path.name, p_idx + 1, active_model)
             try:
                 response = client.models.generate_content(
                     model=active_model,
@@ -133,15 +146,13 @@ def ocr_pdf_with_gemini(
             except Exception as exc:
                 last_err = exc
                 err_str = str(exc)
-                if "404" in err_str or "NOT_FOUND" in err_str:
-                    next_m = next((m for m in fallback_models if m != active_model), None)
-                    if next_m:
-                        logger.warning("Model %s returned 404; switching OCR model to %s", active_model, next_m)
-                        active_model = next_m
-                        continue
-                if "503" in err_str or "429" in err_str or "UNAVAILABLE" in err_str:
-                    wait_s = 2 ** (attempt + 1)
-                    logger.warning("Transient Gemini error (%s); retrying in %ds...", err_str[:80], wait_s)
+                if "404" in err_str or "NOT_FOUND" in err_str or "PerDay" in err_str or "429" in err_str or "RESOURCE_EXHAUSTED" in err_str:
+                    logger.warning("OCR model %s unavailable/quota-limited; rotating...", active_model)
+                    exhausted.add(active_model)
+                    continue
+                if "503" in err_str or "UNAVAILABLE" in err_str:
+                    wait_s = min(2 ** (attempt + 1), 8)
+                    logger.warning("Transient Gemini 503; retrying in %ds...", wait_s)
                     time.sleep(wait_s)
                     continue
                 raise
@@ -187,6 +198,7 @@ def parse_single_document(
     gemini_client: genai.Client | None,
     gemini_model: str,
     force: bool = False,
+    exhausted_models: set[str] | None = None,
 ) -> dict[str, Any]:
     """Parse one document into Markdown. Returns a status dictionary."""
     if not force and out_md_path.exists() and out_md_path.stat().st_size > 100:
@@ -221,6 +233,7 @@ def parse_single_document(
                     page_indices=list(range(num_pages)),
                     client=gemini_client,
                     model_name=gemini_model,
+                    exhausted_models=exhausted_models,
                 )
             else:
                 # Text PDF -> Docling (+ Gemini OCR for any individual scanned pages)
@@ -229,14 +242,18 @@ def parse_single_document(
                 raw_md = convert_with_docling(file_path, converter_holder["converter"])
                 if scanned_pages and gemini_client is not None:
                     method = "docling+gemini_ocr"
-                    extra_md = ocr_pdf_with_gemini(
-                        file_path,
-                        page_indices=scanned_pages,
-                        client=gemini_client,
-                        model_name=gemini_model,
-                    )
-                    if extra_md.strip():
-                        raw_md = raw_md + "\n\n" + extra_md
+                    try:
+                        extra_md = ocr_pdf_with_gemini(
+                            file_path,
+                            page_indices=scanned_pages,
+                            client=gemini_client,
+                            model_name=gemini_model,
+                            exhausted_models=exhausted_models,
+                        )
+                        if extra_md.strip():
+                            raw_md = raw_md + "\n\n" + extra_md
+                    except RuntimeError:
+                        logger.warning("Skipped scanned-page OCR appendix on %s due to quota.", file_path.name)
         elif ext == ".docx":
             if "converter" not in converter_holder:
                 converter_holder["converter"] = build_docling_converter()
@@ -294,8 +311,25 @@ def run_parser(raw_dir: Path, output_dir: Path, force: bool = False) -> list[dic
             if p.is_file() and p.suffix.lower() in {".pdf", ".docx", ".doc"}:
                 targets.append((p.stem, p))
 
+    # Prioritize DOCX & text-based PDFs first (zero API cost), then scanned PDFs
+    def _sort_key(item: tuple[str, Path]) -> tuple[int, str]:
+        p = item[1]
+        if p.suffix.lower() == ".docx":
+            return (0, p.name)
+        if p.suffix.lower() == ".pdf":
+            try:
+                num_p, scanned_p, text_p = inspect_pdf_pages(p)
+                if len(text_p) > 0 and len(scanned_p) / max(num_p, 1) < 0.4:
+                    return (1, p.name)
+            except Exception as exc:  # noqa: BLE001
+                logger.debug("Could not pre-inspect PDF %s: %s", p.name, exc)
+            return (2, p.name)
+        return (3, p.name)
+
+    targets.sort(key=_sort_key)
     logger.info("Found %d downloaded file(s) to parse in %s", len(targets), raw_dir)
     converter_holder: dict[str, Any] = {}
+    exhausted_models: set[str] = set()
     results: list[dict[str, Any]] = []
 
     for doc_id, file_path in targets:
@@ -307,6 +341,7 @@ def run_parser(raw_dir: Path, output_dir: Path, force: bool = False) -> list[dic
             gemini_client=gemini_client,
             gemini_model=gemini_model,
             force=force,
+            exhausted_models=exhausted_models,
         )
         res["doc_id"] = doc_id
         results.append(res)

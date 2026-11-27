@@ -19,6 +19,7 @@ from pydantic import BaseModel, Field
 
 from src.agents.state import AblationMode, AgentState, default_initial_state
 from src.agents.workflow import build_workflow
+from src.app.demo_cache import DemoCache
 from src.graph.neo4j_client import Neo4jClient
 
 logger = logging.getLogger("app.api")
@@ -34,6 +35,10 @@ class ChatRequest(BaseModel):
         default="full_system",
         description="Chế độ chạy: naive_rag | static_graph | adaptive_only | adaptive_graph_no_verify | full_system",
     )
+    user_profile: dict[str, str] = Field(
+        default_factory=dict,
+        description="Hồ sơ người dùng (program_type, cohort, student_year).",
+    )
 
 
 class ChatResponse(BaseModel):
@@ -43,6 +48,8 @@ class ChatResponse(BaseModel):
     strategy: str
     retry_count: int
     verification_passed: bool
+    confidence_score: float = 0.0
+    cache_hit: bool = False
     latency_by_node: dict[str, float]
     total_tokens: dict[str, int]
     trace_logs: list[dict[str, Any]]
@@ -147,25 +154,34 @@ def health_check() -> dict[str, Any]:
 
 @app.post("/api/chat", response_model=ChatResponse)
 def chat_endpoint(req: ChatRequest) -> ChatResponse:
-    neo4j: Neo4jClient | None = _APP_STATE.get("neo4j")
-    workflow = _APP_STATE.get("workflow")
-    if workflow is None:
-        if neo4j is None:
-            raise HTTPException(status_code=503, detail="Neo4j client is not initialized.")
-        try:
-            workflow = build_workflow(neo4j=neo4j)
-            _APP_STATE["workflow"] = workflow
-        except Exception as exc:
-            raise HTTPException(status_code=503, detail=f"Workflow init failed: {exc}") from exc
-
+    cache = DemoCache()
     history = _SESSION_HISTORIES.setdefault(req.session_id, [])
-    init_state = default_initial_state(
-        user_input=req.query,
-        chat_history=history[-6:],
-        ablation_mode=req.ablation_mode,
-        max_retries=2,
-    )
-    result: AgentState = workflow.invoke(init_state, config={"recursion_limit": 15})
+
+    cached = cache.get(req.query, req.ablation_mode, req.user_profile)
+    cache_hit = cached is not None
+    if cached is not None:
+        result: AgentState = cached  # type: ignore[assignment]
+    else:
+        neo4j: Neo4jClient | None = _APP_STATE.get("neo4j")
+        workflow = _APP_STATE.get("workflow")
+        if workflow is None:
+            if neo4j is None:
+                raise HTTPException(status_code=503, detail="Neo4j client is not initialized.")
+            try:
+                workflow = build_workflow(neo4j=neo4j)
+                _APP_STATE["workflow"] = workflow
+            except Exception as exc:
+                raise HTTPException(status_code=503, detail=f"Workflow init failed: {exc}") from exc
+
+        init_state = default_initial_state(
+            user_input=req.query,
+            chat_history=history[-8:],
+            ablation_mode=req.ablation_mode,
+            max_retries=2,
+            user_profile=req.user_profile,
+        )
+        result = workflow.invoke(init_state, config={"recursion_limit": 15})
+        cache.set(req.query, req.ablation_mode, req.user_profile, dict(result))
 
     final_answer = result.get("final_answer", "")
     history.append({"role": "user", "content": req.query})
@@ -181,6 +197,8 @@ def chat_endpoint(req: ChatRequest) -> ChatResponse:
         strategy=str(result.get("strategy", "HYBRID_SEARCH")),
         retry_count=int(result.get("retry_count", 0)),
         verification_passed=bool(result.get("verification_passed", False)),
+        confidence_score=float(result.get("confidence_score", 0.0)),
+        cache_hit=cache_hit,
         latency_by_node=dict(result.get("latency_by_node") or {}),
         total_tokens=dict(result.get("total_tokens") or {}),
         trace_logs=list(result.get("trace_logs") or []),

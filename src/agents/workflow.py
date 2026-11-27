@@ -65,7 +65,7 @@ def build_workflow(
 
     graph = StateGraph(AgentState)
     graph.add_node("router", make_router_node(llm=f_llm))
-    graph.add_node("retriever", make_retrieval_node(neo4j=neo4j))
+    graph.add_node("retriever", make_retrieval_node(neo4j=neo4j, rerank_llm=f_llm))
     graph.add_node("hypothesis", make_hypothesis_node(llm=f_llm))
     graph.add_node("verifier", make_verifier_node(llm=s_llm))
 
@@ -96,6 +96,7 @@ def run_query(
     chat_history: list[dict[str, str]] | None = None,
     ablation_mode: AblationMode = "full_system",
     max_retries: int = 2,
+    user_profile: dict[str, str] | None = None,
 ) -> AgentState:
     """Convenience runner executing one question through the compiled StateGraph."""
     owns_client = neo4j is None
@@ -107,6 +108,7 @@ def run_query(
             chat_history=chat_history,
             ablation_mode=ablation_mode,
             max_retries=max_retries,
+            user_profile=user_profile,
         )
         result: AgentState = app.invoke(init_state, config={"recursion_limit": 15})
         return result

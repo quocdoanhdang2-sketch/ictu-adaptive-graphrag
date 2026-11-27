@@ -3,9 +3,14 @@
 .env.local
 .env.*.local
 
-# Neo4j local volumes & logs
+# Neo4j local volumes, logs & binary dumps
+# (Use Git LFS if you explicitly want to version backups/*.dump)
 neo4j_data/
 neo4j_logs/
+backups/*.dump
+
+# Local Demo SQLite cache
+data/demo_cache.sqlite
 
 # Python environments & caches
 .venv/

@@ -1,4 +1,4 @@
-"""Ablation Study Benchmark Runner using RAGAS + OpenAI Independent Judge (Phase 4).
+"""Ablation Study Benchmark Runner using RAGAS + OpenAI Judge + Wilcoxon & Error Analysis.
 
 Compares all 5 ablation modes on the ICTU QA dataset:
 1. ``naive_rag``
@@ -7,15 +7,18 @@ Compares all 5 ablation modes on the ICTU QA dataset:
 4. ``adaptive_graph_no_verify``
 5. ``full_system``
 
-Metrics:
+Metrics computed:
 - RAGAS (OpenAI LLM-as-a-Judge via ``OPENAI_JUDGE_MODEL``):
   ``faithfulness``, ``answer_correctness``, ``context_precision``, ``context_recall``
-- System Telemetry (from ``AgentState``):
-  ``avg_latency_sec``, ``avg_tokens``
-
-Features per-question checkpointing in ``results/checkpoints/<mode>.jsonl`` and exports:
-- ``results/ablation_results.csv``
-- ``results/ablation_table.tex`` (booktabs LaTeX table with bolded best metrics)
+- System & Multi-Agent Telemetry:
+  ``avg_latency_sec``, ``avg_tokens``, ``router_accuracy``, ``self_correction_rate``
+- Statistical Significance:
+  Wilcoxon signed-rank test (``scipy.stats.wilcoxon``) comparing ``full_system``
+  against ``naive_rag`` and ``static_graph`` -> ``results/wilcoxon_tests.json``
+- Qualitative Diagnostics:
+  Top 10 lowest-scoring questions -> ``results/error_analysis.md``
+- Publication Exports:
+  ``results/ablation_results.csv`` & ``results/ablation_table.tex``
 """
 
 from __future__ import annotations
@@ -31,6 +34,7 @@ import pandas as pd
 from datasets import Dataset
 from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI, OpenAIEmbeddings
+from scipy.stats import wilcoxon
 
 from src.agents.state import AblationMode
 from src.agents.workflow import run_query
@@ -55,6 +59,21 @@ MODE_DISPLAY_NAMES: dict[str, str] = {
     "full_system": "Full Multi-Agent GraphRAG (Ours)",
 }
 
+STRATEGY_LABELS: list[str] = [
+    "DIRECT",
+    "HYBRID_SEARCH",
+    "GRAPH_TRAVERSAL",
+    "DEEP_HYPOTHESIS",
+]
+
+CATEGORY_ORDER: list[str] = [
+    "simple_lookup",
+    "cross_reference",
+    "multi_condition_calc",
+    "exception_temporal",
+    "multi_turn_context",
+]
+
 
 def load_eval_dataset(path: Path, limit: int = 0) -> list[dict[str, Any]]:
     rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
@@ -77,8 +96,211 @@ def append_checkpoint(ckpt_path: Path, record: dict[str, Any]) -> None:
         fh.write(json.dumps(record, ensure_ascii=False) + "\n")
 
 
-def evaluate_mode_with_ragas(records: list[dict[str, Any]]) -> dict[str, float]:
-    """Run RAGAS evaluation using OpenAI as independent LLM-as-a-Judge."""
+def compute_router_accuracy(records: list[dict[str, Any]]) -> float | None:
+    """Compute fraction of labeled items whose predicted strategy matches expected_strategy."""
+    labeled = [r for r in records if r.get("expected_strategy")]
+    if not labeled:
+        return None
+    correct = sum(1 for r in labeled if str(r.get("strategy", "")).upper() == str(r["expected_strategy"]).upper())
+    return round(correct / len(labeled), 4)
+
+
+def compute_ablation_by_category(records_by_mode: dict[str, list[dict[str, Any]]]) -> pd.DataFrame:
+    """Aggregate RAGAS and telemetry metrics by ``(mode, category)`` across all 5 groups."""
+    rows: list[dict[str, Any]] = []
+    for mode, recs in records_by_mode.items():
+        if not recs:
+            continue
+        by_cat: dict[str, list[dict[str, Any]]] = {}
+        for r in recs:
+            cat = str(r.get("category", "unknown"))
+            by_cat.setdefault(cat, []).append(r)
+
+        ordered_cats = [c for c in CATEGORY_ORDER if c in by_cat] + [
+            c for c in sorted(by_cat) if c not in CATEGORY_ORDER
+        ]
+        for cat in ordered_cats:
+            items = by_cat[cat]
+            n = len(items)
+            rows.append(
+                {
+                    "mode": mode,
+                    "category": cat,
+                    "faithfulness": round(sum(float(i.get("faithfulness", 0.0)) for i in items) / n, 4),
+                    "answer_correctness": round(sum(float(i.get("answer_correctness", 0.0)) for i in items) / n, 4),
+                    "context_precision": round(sum(float(i.get("context_precision", 0.0)) for i in items) / n, 4),
+                    "context_recall": round(sum(float(i.get("context_recall", 0.0)) for i in items) / n, 4),
+                    "avg_latency_sec": round(sum(float(i.get("latency_sec", 0.0)) for i in items) / n, 3),
+                    "avg_tokens": round(sum(float(i.get("total_tokens", 0.0)) for i in items) / n, 1),
+                    "num_samples": n,
+                }
+            )
+    return pd.DataFrame(rows)
+
+
+def compute_router_confusion_matrix(records: list[dict[str, Any]]) -> dict[str, Any]:
+    """Compute Adaptive Router confusion matrix (expected vs predicted) and per-class/macro F1."""
+    labeled = [r for r in records if r.get("expected_strategy") and r.get("strategy")]
+    labels = list(STRATEGY_LABELS)
+    idx_map = {lbl: i for i, lbl in enumerate(labels)}
+    matrix = [[0 for _ in labels] for _ in labels]
+
+    for r in labeled:
+        exp = str(r["expected_strategy"]).upper()
+        pred = str(r["strategy"]).upper()
+        if exp in idx_map and pred in idx_map:
+            matrix[idx_map[exp]][idx_map[pred]] += 1
+
+    per_class: dict[str, dict[str, float | int]] = {}
+    f1_active: list[float] = []
+    weighted_sum = 0.0
+    total_support = 0
+    total_correct = 0
+
+    for i, lbl in enumerate(labels):
+        tp = matrix[i][i]
+        fp = sum(matrix[row][i] for row in range(len(labels)) if row != i)
+        fn = sum(matrix[i][col] for col in range(len(labels)) if col != i)
+        support = tp + fn
+        prec = tp / (tp + fp) if (tp + fp) > 0 else 0.0
+        rec = tp / (tp + fn) if (tp + fn) > 0 else 0.0
+        f1 = (2 * prec * rec / (prec + rec)) if (prec + rec) > 0 else 0.0
+        per_class[lbl] = {
+            "precision": round(prec, 4),
+            "recall": round(rec, 4),
+            "f1": round(f1, 4),
+            "support": support,
+        }
+        if support > 0:
+            f1_active.append(f1)
+            weighted_sum += f1 * support
+            total_support += support
+        total_correct += tp
+
+    accuracy = round(total_correct / total_support, 4) if total_support > 0 else 0.0
+    macro_f1 = round(sum(f1_active) / len(f1_active), 4) if f1_active else 0.0
+    weighted_f1 = round(weighted_sum / total_support, 4) if total_support > 0 else 0.0
+
+    return {
+        "labels": labels,
+        "matrix": matrix,
+        "per_class": per_class,
+        "accuracy": accuracy,
+        "macro_f1": macro_f1,
+        "weighted_f1": weighted_f1,
+        "total_labeled": total_support,
+    }
+
+
+def compute_self_correction_rate(
+    full_records: list[dict[str, Any]],
+    no_verify_map: dict[str, dict[str, Any]] | None = None,
+) -> float:
+    """Compute ratio of questions that triggered retry and improved faithfulness/correctness."""
+    if not full_records:
+        return 0.0
+    improved = 0
+    for rec in full_records:
+        if int(rec.get("retry_count", 0)) <= 0:
+            continue
+        if no_verify_map and rec["id"] in no_verify_map:
+            base = no_verify_map[rec["id"]]
+            f_gain = float(rec.get("faithfulness", 0.0)) > float(base.get("faithfulness", 0.0))
+            c_gain = float(rec.get("answer_correctness", 0.0)) > float(base.get("answer_correctness", 0.0))
+            if f_gain or c_gain:
+                improved += 1
+        elif rec.get("conclusion_revised") and rec.get("verification_passed"):
+            improved += 1
+    return round(improved / len(full_records), 4)
+
+
+def run_wilcoxon_comparison(
+    scores_a: list[float],
+    scores_b: list[float],
+) -> dict[str, float | bool | str | None]:
+    """Run paired Wilcoxon signed-rank test comparing ``scores_a`` (ours) vs ``scores_b`` (baseline)."""
+    if len(scores_a) != len(scores_b) or len(scores_a) < 2:
+        return {"statistic": None, "p_value": None, "significant_0_05": False, "note": "insufficient_samples"}
+
+    diffs = [a - b for a, b in zip(scores_a, scores_b, strict=True)]
+    if all(abs(d) < 1e-12 for d in diffs):
+        return {"statistic": 0.0, "p_value": 1.0, "significant_0_05": False, "note": "identical_distributions"}
+
+    stat, p_val = wilcoxon(scores_a, scores_b, zero_method="wilcox", alternative="two-sided")
+    return {
+        "statistic": round(float(stat), 4),
+        "p_value": round(float(p_val), 6),
+        "significant_0_05": bool(float(p_val) < 0.05),
+        "mean_diff": round(sum(diffs) / len(diffs), 4),
+    }
+
+
+def export_error_analysis(
+    full_records: list[dict[str, Any]],
+    out_path: Path,
+    top_n: int = 10,
+) -> Path:
+    """Export Top-N lowest-scoring questions from ``full_system`` to ``results/error_analysis.md``."""
+    ranked = sorted(
+        full_records,
+        key=lambda r: (float(r.get("answer_correctness", 0.0)) + float(r.get("faithfulness", 0.0))) / 2.0,
+    )[:top_n]
+
+    lines = [
+        "# Phân Tích Lỗi (Error Analysis — Top 10 Câu Điểm Thấp Nhất)",
+        "",
+        "Danh sách các câu hỏi đạt điểm trung bình (`answer_correctness`, `faithfulness`) thấp nhất trên cấu hình `full_system` để phục vụ phân tích nguyên nhân trong báo cáo nghiên cứu.",
+        "",
+        "| # | ID | Nhóm | Strategy | Retry | Conf. | Faith. | Correct. | Nguyên nhân gợi ý |",
+        "|---:|---|---|---|---:|---:|---:|---:|---|",
+    ]
+
+    details: list[str] = ["", "---", "", "## Chi tiết từng trường hợp", ""]
+    for idx, r in enumerate(ranked, start=1):
+        faith = float(r.get("faithfulness", 0.0))
+        corr = float(r.get("answer_correctness", 0.0))
+        conf = float(r.get("confidence_score", 0.0))
+        ctx_cnt = len(r.get("contexts") or [])
+        exp_strat = r.get("expected_strategy")
+
+        causes: list[str] = []
+        if ctx_cnt == 0:
+            causes.append("Truy xuất rỗng (chưa nạp văn bản nguồn)")
+        if exp_strat and str(r.get("strategy")) != str(exp_strat):
+            causes.append(f"Lệch Router ({r.get('strategy')} vs {exp_strat})")
+        if int(r.get("retry_count", 0)) >= 2 and not r.get("verification_passed"):
+            causes.append("Chạm trần max_retries=2 (Honest Fallback)")
+        if faith < 0.6:
+            causes.append("Faithfulness thấp (suy luận vượt ngữ cảnh)")
+        if corr < 0.6 and not causes:
+            causes.append("Thiếu ý hoặc khác cấu trúc so với Ground Truth")
+        cause_str = "; ".join(causes) or "Cần rà soát thủ công"
+
+        lines.append(
+            f"| {idx} | `{r['id']}` | `{r.get('category', '')}` | `{r.get('strategy', '')}` | "
+            f"{r.get('retry_count', 0)} | {conf:.2f} | {faith:.3f} | {corr:.3f} | {cause_str} |"
+        )
+        details.extend(
+            [
+                f"### {idx}. `{r['id']}` (`{r.get('category', '')}`)",
+                f"- **Câu hỏi:** {r.get('question', '')}",
+                f"- **Ground Truth:** {str(r.get('ground_truth', ''))[:400]}",
+                f"- **System Answer:** {str(r.get('answer', ''))[:400]}",
+                f"- **Chẩn đoán:** {cause_str}",
+                "",
+            ]
+        )
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text("\n".join(lines + details), encoding="utf-8")
+    return out_path
+
+
+def evaluate_mode_with_ragas(records: list[dict[str, Any]]) -> tuple[dict[str, float], list[dict[str, float]]]:
+    """Run RAGAS evaluation using OpenAI as independent LLM-as-a-Judge.
+
+    Returns ``(mean_metrics_dict, per_sample_metrics_list)``.
+    """
     load_dotenv()
     judge_model = os.getenv("OPENAI_JUDGE_MODEL", "gpt-4o-mini").strip() or "gpt-4o-mini"
     openai_key = os.getenv("OPENAI_API_KEY", "").strip()
@@ -113,13 +335,24 @@ def evaluate_mode_with_ragas(records: list[dict[str, Any]]) -> dict[str, float]:
         llm=judge_llm,
         embeddings=judge_emb,
     )
-    df = result.to_pandas()
-    return {
+    df = result.to_pandas().fillna(0.0)
+    per_sample: list[dict[str, float]] = []
+    for _, row in df.iterrows():
+        per_sample.append(
+            {
+                "faithfulness": round(float(row["faithfulness"]), 4),
+                "answer_correctness": round(float(row["answer_correctness"]), 4),
+                "context_precision": round(float(row["context_precision"]), 4),
+                "context_recall": round(float(row["context_recall"]), 4),
+            }
+        )
+    means = {
         "faithfulness": round(float(df["faithfulness"].mean()), 4),
         "answer_correctness": round(float(df["answer_correctness"].mean()), 4),
         "context_precision": round(float(df["context_precision"].mean()), 4),
         "context_recall": round(float(df["context_recall"].mean()), 4),
     }
+    return means, per_sample
 
 
 def export_latex_table(df: pd.DataFrame, tex_path: Path) -> str:
@@ -180,6 +413,7 @@ def run_ablation_study(
     active_modes = modes or ABLATION_MODES
     ckpt_dir = results_dir / "checkpoints"
     summary_rows: list[dict[str, Any]] = []
+    records_by_mode: dict[str, list[dict[str, Any]]] = {}
 
     with Neo4jClient() as neo4j:
         for mode in active_modes:
@@ -193,11 +427,21 @@ def run_ablation_study(
                 if qid in done_map:
                     mode_records.append(done_map[qid])
                     continue
-                state = run_query(question=item["question"], neo4j=neo4j, ablation_mode=mode, max_retries=2)
+                state = run_query(
+                    question=item["question"],
+                    neo4j=neo4j,
+                    chat_history=item.get("chat_history") or [],
+                    ablation_mode=mode,
+                    max_retries=2,
+                    user_profile=item.get("user_profile") or {},
+                )
                 total_lat_ms = sum((state.get("latency_by_node") or {}).values())
+                ver_logs = [t for t in (state.get("trace_logs") or []) if t.get("step") == "verifier"]
+                revised = bool(ver_logs[-1].get("conclusion_revised", False)) if ver_logs else False
                 rec = {
                     "id": qid,
                     "category": item.get("category", "unknown"),
+                    "expected_strategy": item.get("expected_strategy"),
                     "mode": mode,
                     "question": item["question"],
                     "ground_truth": item["ground_truth"],
@@ -205,42 +449,98 @@ def run_ablation_study(
                     "contexts": [c.get("content", "") for c in (state.get("retrieved_chunks") or [])],
                     "strategy": state.get("strategy", ""),
                     "retry_count": int(state.get("retry_count", 0)),
+                    "verification_passed": bool(state.get("verification_passed", False)),
+                    "confidence_score": float(state.get("confidence_score", 0.0)),
+                    "conclusion_revised": revised,
                     "latency_sec": round(total_lat_ms / 1000.0, 3),
                     "total_tokens": int((state.get("total_tokens") or {}).get("total_tokens", 0)),
                 }
                 append_checkpoint(ckpt_path, rec)
                 mode_records.append(rec)
 
-            avg_lat = round(sum(r["latency_sec"] for r in mode_records) / max(len(mode_records), 1), 3)
-            avg_tok = round(sum(r["total_tokens"] for r in mode_records) / max(len(mode_records), 1), 1)
-
             if skip_ragas:
-                ragas_scores = {
+                ragas_means = {
                     "faithfulness": 0.0,
                     "answer_correctness": 0.0,
                     "context_precision": 0.0,
                     "context_recall": 0.0,
                 }
+                for rec in mode_records:
+                    rec.update(ragas_means)
             else:
-                ragas_scores = evaluate_mode_with_ragas(mode_records)
+                ragas_means, per_sample = evaluate_mode_with_ragas(mode_records)
+                for rec, sc in zip(mode_records, per_sample, strict=True):
+                    rec.update(sc)
+
+            records_by_mode[mode] = mode_records
+            avg_lat = round(sum(r["latency_sec"] for r in mode_records) / max(len(mode_records), 1), 3)
+            avg_tok = round(sum(r["total_tokens"] for r in mode_records) / max(len(mode_records), 1), 1)
+            r_acc = compute_router_accuracy(mode_records)
 
             summary_rows.append(
                 {
                     "mode": mode,
-                    **ragas_scores,
+                    **ragas_means,
+                    "router_accuracy": r_acc if r_acc is not None else 0.0,
+                    "self_correction_rate": 0.0,  # filled after adaptive_graph_no_verify & full_system complete
                     "avg_latency_sec": avg_lat,
                     "avg_tokens": avg_tok,
                     "num_samples": len(mode_records),
                 }
             )
 
+    # Compute self_correction_rate for full_system
+    no_verify_map = {r["id"]: r for r in records_by_mode.get("adaptive_graph_no_verify", [])}
+    for row in summary_rows:
+        if row["mode"] == "full_system":
+            row["self_correction_rate"] = compute_self_correction_rate(
+                records_by_mode.get("full_system", []),
+                no_verify_map=no_verify_map or None,
+            )
+
+    # Wilcoxon signed-rank tests: full_system vs naive_rag & full_system vs static_graph
+    wilcoxon_report: dict[str, Any] = {}
+    if "full_system" in records_by_mode:
+        full_recs = records_by_mode["full_system"]
+        for baseline in ("naive_rag", "static_graph"):
+            if baseline in records_by_mode:
+                base_map = {r["id"]: r for r in records_by_mode[baseline]}
+                aligned = [(r, base_map[r["id"]]) for r in full_recs if r["id"] in base_map]
+                wilcoxon_report[f"full_system_vs_{baseline}"] = {
+                    "faithfulness": run_wilcoxon_comparison(
+                        [float(a.get("faithfulness", 0.0)) for a, _ in aligned],
+                        [float(b.get("faithfulness", 0.0)) for _, b in aligned],
+                    ),
+                    "answer_correctness": run_wilcoxon_comparison(
+                        [float(a.get("answer_correctness", 0.0)) for a, _ in aligned],
+                        [float(b.get("answer_correctness", 0.0)) for _, b in aligned],
+                    ),
+                }
+        export_error_analysis(full_recs, results_dir / "error_analysis.md", top_n=10)
+
     df = pd.DataFrame(summary_rows)
     results_dir.mkdir(parents=True, exist_ok=True)
-    csv_path = results_dir / "ablation_results.csv"
-    tex_path = results_dir / "ablation_table.tex"
-    df.to_csv(csv_path, index=False, encoding="utf-8-sig")
-    export_latex_table(df, tex_path)
-    logger.info("Saved ablation CSV -> %s and LaTeX -> %s", csv_path, tex_path)
+    df.to_csv(results_dir / "ablation_results.csv", index=False, encoding="utf-8-sig")
+    export_latex_table(df, results_dir / "ablation_table.tex")
+
+    by_cat_df = compute_ablation_by_category(records_by_mode)
+    by_cat_df.to_csv(results_dir / "ablation_by_category.csv", index=False, encoding="utf-8-sig")
+
+    router_source = records_by_mode.get("full_system") or next(iter(records_by_mode.values()), [])
+    cm_data = compute_router_confusion_matrix(router_source)
+    (results_dir / "router_confusion_matrix.json").write_text(
+        json.dumps(cm_data, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+
+    (results_dir / "wilcoxon_tests.json").write_text(
+        json.dumps(wilcoxon_report, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+    logger.info(
+        "Saved ablation CSV, by-category CSV, router confusion matrix, LaTeX, Wilcoxon tests, and error_analysis.md in %s",
+        results_dir,
+    )
     return df
 
 

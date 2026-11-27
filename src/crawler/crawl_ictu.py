@@ -24,7 +24,6 @@ import gdown
 import httpx
 import yaml
 from bs4 import BeautifulSoup
-from crawl4ai import AsyncWebCrawler, BrowserConfig, CacheMode, CrawlerRunConfig
 from pydantic import BaseModel, Field
 
 logging.basicConfig(
@@ -77,6 +76,47 @@ CATEGORY_PRIORITY: dict[str, int] = {
 }
 
 
+# Regulation inclusion vs non-regulation noise filter keywords
+REGULATION_INCLUDE_KEYWORDS: tuple[str, ...] = (
+    "quy chế",
+    "quy định",
+    "quyết định ban hành",
+    "ban hành",
+    "hướng dẫn đào tạo",
+    "học bổng",
+    "điểm rèn luyện",
+    "rèn luyện",
+    "công tác sinh viên",
+    "tốt nghiệp",
+    "học phí",
+    "miễn giảm",
+    "kỷ luật",
+    "đào tạo trình độ",
+    "đào tạo đại học",
+    "thực tập",
+    "cảnh báo học",
+    "chế độ chính sách",
+)
+
+REGULATION_EXCLUDE_KEYWORDS: tuple[str, ...] = (
+    "lịch thi",
+    "nghỉ lễ",
+    "nghỉ tết",
+    "danh sách sinh viên",
+    "danh sách trúng tuyển",
+    "danh sách lớp",
+    "thời khóa biểu",
+    "lịch học",
+    "lịch bảo vệ",
+    "kết quả xét",
+    "thông báo nộp",
+    "tuyển dụng",
+    "tuyển sinh đợt",
+    "lịch tiếp công dân",
+    "lịch trực",
+)
+
+
 class DocumentMetadata(BaseModel):
     doc_id: str
     title: str
@@ -87,9 +127,34 @@ class DocumentMetadata(BaseModel):
     seed_url: str | None = None
     local_path: str | None = None
     file_ext: str | None = None
-    download_status: str = "pending"  # ok | failed | skipped
+    content_sha256: str | None = None
+    duplicate_of: str | None = None
+    download_status: str = "pending"  # ok | failed | skipped | duplicate
     error: str | None = None
     priority_score: int = Field(default=0, exclude=True)
+
+
+def compute_file_sha256(path: Path) -> str:
+    """Compute SHA-256 hex digest of a downloaded document for duplicate detection."""
+    hasher = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(65536), b""):
+            hasher.update(chunk)
+    return hasher.hexdigest()
+
+
+def is_regulation_document(title: str, decision_number: str | None = None, url: str = "") -> tuple[bool, str]:
+    """Check whether a discovered link is a normative ICTU regulation (not a short notice/schedule)."""
+    haystack = unicodedata.normalize("NFC", f"{title} {decision_number or ''} {url}").lower()
+    for bad_kw in REGULATION_EXCLUDE_KEYWORDS:
+        if bad_kw in haystack:
+            return False, f"excluded_noise:{bad_kw}"
+    for good_kw in REGULATION_INCLUDE_KEYWORDS:
+        if good_kw in haystack:
+            return True, f"matched:{good_kw}"
+    if decision_number and any(tok in decision_number.lower() for tok in ("qđ", "tt-", "nđ-", "hd-")):
+        return True, f"matched_decision:{decision_number}"
+    return False, "no_regulation_keyword"
 
 
 def normalize_nfc(text: str) -> str:
@@ -314,6 +379,8 @@ def download_via_httpx(doc: DocumentMetadata, output_dir: Path, timeout: float =
 
 async def crawl_seed_pages(seed_file: Path) -> list[DocumentMetadata]:
     """Crawl all enabled seed URLs using Crawl4AI and collect candidate document links."""
+    from crawl4ai import AsyncWebCrawler, BrowserConfig, CacheMode, CrawlerRunConfig
+
     config_data: dict[str, Any] = yaml.safe_load(seed_file.read_text(encoding="utf-8"))
     seeds = [s for s in config_data.get("seed_urls", []) if s.get("enabled", True)]
 
@@ -348,15 +415,43 @@ async def crawl_seed_pages(seed_file: Path) -> list[DocumentMetadata]:
     return ranked
 
 
-def run_crawler(seed_file: Path, output_dir: Path, limit: int | None) -> list[DocumentMetadata]:
+def run_crawler(
+    seed_file: Path,
+    output_dir: Path,
+    limit: int | None,
+    only_regulations: bool = True,
+) -> list[DocumentMetadata]:
     output_dir.mkdir(parents=True, exist_ok=True)
     candidates = asyncio.run(crawl_seed_pages(seed_file))
     logger.info("Total unique candidate document links discovered: %d", len(candidates))
 
+    if only_regulations:
+        filtered: list[DocumentMetadata] = []
+        skipped_noise = 0
+        for doc in candidates:
+            keep, _ = is_regulation_document(doc.title, doc.decision_number, doc.source_url)
+            if keep:
+                filtered.append(doc)
+            else:
+                skipped_noise += 1
+        logger.info(
+            "Regulation filter (--only-regulations): kept=%d | skipped_non_regulation=%d",
+            len(filtered),
+            skipped_noise,
+        )
+        candidates = filtered
+
     selected = candidates[:limit] if (limit and limit > 0) else candidates
     logger.info("Downloading %d prioritized document(s) into %s", len(selected), output_dir)
 
+    # Pre-index SHA-256 hashes of already-present files to avoid downloading identical binaries
+    seen_hashes: dict[str, str] = {}
+    for existing_p in output_dir.iterdir():
+        if existing_p.is_file() and existing_p.suffix.lower() in DOC_EXTENSIONS and existing_p.stat().st_size >= 512:
+            seen_hashes[compute_file_sha256(existing_p)] = existing_p.stem
+
     ok_count = 0
+    dup_count = 0
     err_count = 0
 
     for idx, doc in enumerate(selected, start=1):
@@ -366,9 +461,12 @@ def run_crawler(seed_file: Path, output_dir: Path, limit: int | None) -> list[Do
             None,
         )
         if existing_file is not None and existing_file.stat().st_size >= 512:
+            file_hash = compute_file_sha256(existing_file)
+            doc.content_sha256 = file_hash
             doc.local_path = existing_file.as_posix()
             doc.file_ext = existing_file.suffix.lower()
             doc.download_status = "ok"
+            seen_hashes.setdefault(file_hash, doc.doc_id)
             ok_count += 1
             logger.info("[%d/%d] Cached: %s -> %s", idx, len(selected), doc.doc_id, existing_file.name)
             continue
@@ -382,11 +480,23 @@ def run_crawler(seed_file: Path, output_dir: Path, limit: int | None) -> list[Do
             ok, err, path = download_via_httpx(doc, output_dir)
 
         if ok and path is not None:
-            doc.local_path = path.as_posix()
-            doc.file_ext = path.suffix.lower()
-            doc.download_status = "ok"
-            ok_count += 1
-            logger.info("  -> OK: %s (%d KB)", path.name, path.stat().st_size // 1024)
+            file_hash = compute_file_sha256(path)
+            doc.content_sha256 = file_hash
+            if file_hash in seen_hashes and seen_hashes[file_hash] != doc.doc_id:
+                orig_id = seen_hashes[file_hash]
+                path.unlink(missing_ok=True)
+                doc.download_status = "duplicate"
+                doc.duplicate_of = orig_id
+                doc.local_path = None
+                dup_count += 1
+                logger.info("  -> DUPLICATE (sha256 matches %s); removed redundant copy.", orig_id)
+            else:
+                seen_hashes[file_hash] = doc.doc_id
+                doc.local_path = path.as_posix()
+                doc.file_ext = path.suffix.lower()
+                doc.download_status = "ok"
+                ok_count += 1
+                logger.info("  -> OK: %s (%d KB)", path.name, path.stat().st_size // 1024)
         else:
             doc.download_status = "failed"
             doc.error = err
@@ -399,9 +509,10 @@ def run_crawler(seed_file: Path, output_dir: Path, limit: int | None) -> list[Do
         encoding="utf-8",
     )
     logger.info(
-        "Crawl finished: total_selected=%d | success=%d | failed=%d | metadata=%s",
+        "Crawl finished: total_selected=%d | success=%d | duplicates=%d | failed=%d | metadata=%s",
         len(selected),
         ok_count,
+        dup_count,
         err_count,
         metadata_path,
     )
@@ -428,12 +539,23 @@ def parse_args() -> argparse.Namespace:
         default=10,
         help="Maximum number of prioritized documents to download (0 = all).",
     )
+    parser.add_argument(
+        "--only-regulations",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Filter out non-regulation notices/schedules/student lists (default: True).",
+    )
     return parser.parse_args()
 
 
 def main() -> None:
     args = parse_args()
-    run_crawler(seed_file=args.seed_file, output_dir=args.output_dir, limit=args.limit)
+    run_crawler(
+        seed_file=args.seed_file,
+        output_dir=args.output_dir,
+        limit=args.limit,
+        only_regulations=args.only_regulations,
+    )
 
 
 if __name__ == "__main__":
