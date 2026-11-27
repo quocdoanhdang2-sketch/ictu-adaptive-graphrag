@@ -1,0 +1,39 @@
+[project]
+name = "ictu-adaptive-graphrag"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Dang Quoc Doanh", email = "quocdoanhdang2@gmail.com" }
+]
+requires-python = ">=3.11"
+dependencies = [
+    "chainlit>=2.12.0",
+    "crawl4ai>=0.9.6",
+    "datasets>=5.2.0",
+    "docling>=2.154.0",
+    "fastapi>=0.165.0",
+    "gdown>=6.5.2",
+    "httpx>=0.29.0",
+    "langchain-google-genai>=4.5.3",
+    "langchain-neo4j>=0.11.0",
+    "langchain-openai>=1.8.5",
+    "langgraph>=1.2.24",
+    "matplotlib>=3.11.2",
+    "neo4j>=6.4.1",
+    "pandas>=3.1.1",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.3",
+    "pytest>=9.2.0",
+    "pyyaml>=6.0.4",
+    "ragas>=0.4.4",
+    "ruff>=0.17.6",
+    "uvicorn>=0.54.0",
+]
+
+[project.scripts]
+ictu-adaptive-graphrag = "ictu_adaptive_graphrag:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"

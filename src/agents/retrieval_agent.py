@@ -1,0 +1,198 @@
+"""Retrieval Agent (Node 2): Orchestrates the right combination of Neo4j Runtime Skills.
+
+Selects skills adaptively based on ``strategy``, ``ablation_mode``, and retry
+``refinement_queries``:
+- ``naive_rag``: Vector-only search on ``khoan_vector_index``.
+- ``HYBRID_SEARCH`` / ``adaptive_only``: ``exact_clause_lookup`` + ``hybrid_search`` (RRF k=60).
+- ``GRAPH_TRAVERSAL`` / ``static_graph`` / ``DEEP_HYPOTHESIS``:
+  ``exact_clause_lookup`` + ``hybrid_search`` + ``expand_cross_references`` (2-hop)
+  + ``check_temporal_conflicts`` + academic calculation extraction if numeric metrics present.
+- Merges & deduplicates chunks across retries by ``node_id``.
+"""
+
+from __future__ import annotations
+
+import logging
+import re
+import time
+from typing import Any
+
+from src.agent_skills.academic_calculator_skill import (
+    classify_drl,
+    convert_10_to_4,
+    evaluate_academic_warning_ictu,
+    evaluate_scholarship_eligibility,
+)
+from src.agent_skills.cross_reference_expander import expand_cross_references
+from src.agent_skills.exact_clause_lookup_skill import exact_clause_lookup
+from src.agent_skills.hybrid_search_skill import hybrid_search
+from src.agent_skills.temporal_conflict_checker import check_temporal_conflicts
+from src.agents.state import AgentState, accumulate_latency
+from src.graph.neo4j_client import Neo4jClient
+
+logger = logging.getLogger("agents.retriever")
+
+
+def _run_academic_calculations_from_query(query: str) -> list[str]:
+    """Detect GPA/CPA/ĐRL/failed-credit figures in a Vietnamese query and compute deterministic notes."""
+    q_low = query.lower()
+    notes: list[str] = []
+
+    gpa_m = re.search(r"(?:gpa|đtbhk|điểm\s+trung\s+bình\s+học\s+kỳ)\s*(?:là|đạt|=|:)?\s*(\d+(?:[\.,]\d+)?)", q_low)
+    cpa_m = re.search(r"(?:cpa|đtbtl|điểm\s+trung\s+bình\s+tích\s+lũy)\s*(?:là|đạt|=|:)?\s*(\d+(?:[\.,]\d+)?)", q_low)
+    drl_m = re.search(r"(?:đrl|điểm\s+rèn\s+luyện)\s*(?:là|đạt|=|:)?\s*(\d+(?:[\.,]\d+)?)", q_low)
+    debt_m = re.search(r"(?:nợ|trượt|không\s+đạt)\s*(\d+)\s*(?:tín\s+chỉ|tc)", q_low)
+    reg_m = re.search(r"đăng\s+ký\s*(\d+)\s*(?:tín\s+chỉ|tc)", q_low)
+    year_m = re.search(r"(?:năm\s+thứ\s+|năm\s+)(\d)", q_low)
+    score10_m = re.search(r"(\d+(?:[\.,]\d+)?)\s*(?:điểm\s*)?(?:hệ\s*10|thang\s*10)", q_low)
+
+    sem_gpa = float(gpa_m.group(1).replace(",", ".")) if gpa_m else None
+    cum_cpa = float(cpa_m.group(1).replace(",", ".")) if cpa_m else None
+    drl = float(drl_m.group(1).replace(",", ".")) if drl_m else None
+    failed_tc = float(debt_m.group(1)) if debt_m else 0.0
+    reg_tc = float(reg_m.group(1)) if reg_m else None
+    study_year = int(year_m.group(1)) if year_m else 1
+
+    if score10_m:
+        s10 = float(score10_m.group(1).replace(",", "."))
+        if 0.0 <= s10 <= 10.0:
+            conv = convert_10_to_4(s10)
+            notes.append(
+                f"Quy đổi điểm hệ 10 -> hệ 4: {conv['score_10']} điểm = điểm chữ {conv['letter_grade']} "
+                f"({conv['score_4']} hệ 4, {'Đạt' if conv['passed'] else 'Không đạt'})."
+            )
+
+    if drl is not None and 0.0 <= drl <= 100.0:
+        drl_res = classify_drl(drl)
+        notes.append(f"Phân loại Điểm rèn luyện ({drl}): loại {drl_res['drl_rank']}.")
+
+    if any(x is not None for x in (sem_gpa, cum_cpa)) or failed_tc > 0:
+        if "cảnh báo" in q_low or "buộc thôi học" in q_low or failed_tc > 0 or (sem_gpa is not None and sem_gpa < 1.5):
+            warn = evaluate_academic_warning_ictu(
+                semester_gpa_4=sem_gpa if (sem_gpa is not None and sem_gpa <= 4.0) else None,
+                cumulative_gpa_4=cum_cpa if (cum_cpa is not None and cum_cpa <= 4.0) else None,
+                study_year=study_year,
+                semester_failed_credits=failed_tc if reg_tc else 0.0,
+                semester_registered_credits=reg_tc,
+                cumulative_failed_credits=failed_tc if not reg_tc else 0.0,
+            )
+            if warn["is_warned"]:
+                notes.append("Đánh giá cảnh báo học tập ICTU: CÓ NGUY CƠ BỊ CẢNH BÁO — " + "; ".join(warn["triggered_reasons"]))
+            else:
+                notes.append("Đánh giá cảnh báo học tập ICTU: KHÔNG chạm ngưỡng cảnh báo theo các chỉ số cung cấp.")
+
+        if "học bổng" in q_low and sem_gpa is not None and sem_gpa <= 4.0 and drl is not None:
+            hb = evaluate_scholarship_eligibility(
+                semester_gpa_4=sem_gpa,
+                drl_score=drl,
+                registered_credits=reg_tc or 15.0,
+                has_failed_course=(failed_tc > 0 or "điểm f" in q_low or "trượt" in q_low),
+                has_disciplinary_action=("kỷ luật" in q_low or "khiển trách" in q_low),
+            )
+            if hb["eligible"]:
+                notes.append(
+                    f"Đánh giá điều kiện Học bổng KKHT (theo công thức chuẩn): ĐỦ ĐIỀU KIỆN — Mức đề xuất: {hb['tier']} "
+                    f"(ĐRL loại {hb['drl_rank']})."
+                )
+            else:
+                notes.append(
+                    "Đánh giá điều kiện Học bổng KKHT (theo công thức chuẩn): KHÔNG ĐỦ ĐIỀU KIỆN — "
+                    + "; ".join(hb["blockers"])
+                )
+
+    return notes
+
+
+def make_retrieval_node(neo4j: Neo4jClient):
+    """Create the LangGraph ``retriever`` node callable."""
+
+    def retrieval_node(state: AgentState) -> dict[str, Any]:
+        t0 = time.perf_counter()
+        strategy = state.get("strategy", "HYBRID_SEARCH")
+        ablation_mode = state.get("ablation_mode", "full_system")
+        retry_count = state.get("retry_count", 0)
+        rewritten_query = state.get("rewritten_query") or state.get("input", "")
+        refinement_queries = state.get("refinement_queries") or []
+
+        queries_to_run = refinement_queries[:2] if (retry_count > 0 and refinement_queries) else [rewritten_query]
+        skills_invoked: list[str] = []
+
+        # Deduplicate & merge with previously retrieved chunks across retries
+        merged_chunks: dict[str, dict[str, Any]] = {
+            c["node_id"]: c for c in (state.get("retrieved_chunks") or []) if c.get("node_id")
+        }
+
+        vector_only = ablation_mode == "naive_rag"
+        use_graph = ablation_mode in ("static_graph", "adaptive_graph_no_verify", "full_system") and (
+            strategy in ("GRAPH_TRAVERSAL", "DEEP_HYPOTHESIS") or ablation_mode == "static_graph" or retry_count > 0
+        )
+
+        for q in queries_to_run:
+            if not vector_only:
+                exact_hits = exact_clause_lookup(neo4j, q, limit=6)
+                if exact_hits:
+                    skills_invoked.append("exact_clause_lookup")
+                    for item in exact_hits:
+                        merged_chunks.setdefault(item["node_id"], item)
+
+            hits = hybrid_search(neo4j, q, top_k=8, rrf_k=60, vector_only=vector_only)
+            skills_invoked.append("vector_only_search" if vector_only else "hybrid_search_rrf")
+            for item in hits:
+                merged_chunks.setdefault(item["node_id"], item)
+
+        graph_context = list(state.get("graph_context") or [])
+        temporal_warnings = list(state.get("temporal_warnings") or [])
+
+        if use_graph and merged_chunks:
+            seed_ids = list(merged_chunks.keys())[:10]
+            expanded = expand_cross_references(neo4j, seed_ids, limit=12)
+            skills_invoked.append("cross_reference_expander")
+            for item in expanded["expanded_chunks"]:
+                merged_chunks.setdefault(item["node_id"], item)
+            # Deduplicate graph_context entries
+            existing_gc = {(g.get("source_node_id"), g.get("entity_name")) for g in graph_context}
+            for gc in expanded["graph_context"]:
+                key = (gc.get("source_node_id"), gc.get("entity_name"))
+                if key not in existing_gc:
+                    existing_gc.add(key)
+                    graph_context.append(gc)
+
+            t_warns = check_temporal_conflicts(neo4j, list(merged_chunks.values()))
+            skills_invoked.append("temporal_conflict_checker")
+            for w in t_warns:
+                if w not in temporal_warnings:
+                    temporal_warnings.append(w)
+
+        calc_notes = list(state.get("calculation_notes") or [])
+        if strategy == "DEEP_HYPOTHESIS" or any(ch.isdigit() for ch in rewritten_query):
+            new_notes = _run_academic_calculations_from_query(rewritten_query)
+            if new_notes:
+                skills_invoked.append("academic_calculator")
+                for n in new_notes:
+                    if n not in calc_notes:
+                        calc_notes.append(n)
+
+        elapsed_ms = (time.perf_counter() - t0) * 1000.0
+        final_chunks = list(merged_chunks.values())[:16]
+
+        trace_entry = {
+            "step": "retriever",
+            "retry_count": retry_count,
+            "queries": queries_to_run,
+            "skills_invoked": list(dict.fromkeys(skills_invoked)),
+            "chunks_retrieved": len(final_chunks),
+            "graph_context_items": len(graph_context),
+            "temporal_warnings": len(temporal_warnings),
+            "latency_ms": round(elapsed_ms, 2),
+        }
+
+        return {
+            "retrieved_chunks": final_chunks,
+            "graph_context": graph_context,
+            "temporal_warnings": temporal_warnings,
+            "calculation_notes": calc_notes,
+            "latency_by_node": accumulate_latency(state.get("latency_by_node"), "retriever", elapsed_ms),
+            "trace_logs": [trace_entry],
+        }
+
+    return retrieval_node

@@ -1,0 +1,204 @@
+"""Verification Agent (Node 4): Claim grounding, retry routing, and grounded synthesis.
+
+Follows ``.agent/rules/architecture.md`` and ``.agent/skills/langgraph-debugger/SKILL.md``:
+- Uses Gemini Strong tier (``configs/prompts/verifier.yaml``) + ``claim_grounding_skill``.
+- If any claim is ``CONTRADICTED`` or ``MISSING_EVIDENCE`` and ``retry_count < max_retries``:
+  increments ``retry_count`` and emits targeted ``refinement_queries`` to loop back to ``retriever``.
+- If PASS: synthesizes final Vietnamese answer with standard ``[Tên Văn Bản - Điều X, Khoản Y]``
+  citations, temporal warnings, and academic calculation notes.
+- If still unsupported after ``retry_count >= max_retries``: emits Honest Abstention fallback.
+"""
+
+from __future__ import annotations
+
+import logging
+import time
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+from src.agent_skills.claim_grounding_skill import ground_claims
+from src.agents.hypothesis_agent import format_citation
+from src.agents.state import (
+    AgentState,
+    ResilientGeminiLLM,
+    accumulate_latency,
+    accumulate_tokens,
+)
+
+logger = logging.getLogger("agents.verifier")
+
+VERIFIER_PROMPT_PATH = Path("configs/prompts/verifier.yaml")
+
+HONEST_FALLBACK_MESSAGE = (
+    "Hiện tại hệ thống chưa tìm thấy đủ căn cứ trực tiếp trong bộ văn bản quy chế ICTU được nạp "
+    "để kết luận chính xác câu hỏi này. Bạn vui lòng tham khảo thêm tại Phòng Đào tạo / "
+    "Phòng Công tác HSSV ICTU hoặc cung cấp thêm số hiệu văn bản liên quan."
+)
+
+
+def _build_honest_fallback(chunks: list[dict[str, Any]], calc_notes: list[str]) -> str:
+    parts = [HONEST_FALLBACK_MESSAGE]
+    if calc_notes:
+        parts.append("\n**Kết quả tính toán tham khảo theo dữ liệu bạn cung cấp:**\n" + "\n".join(f"- {n}" for n in calc_notes))
+    if chunks:
+        related = "\n".join(f"- {format_citation(c)}: {c.get('breadcrumb', '')}" for c in chunks[:4])
+        parts.append(f"\n**Tài liệu liên quan gần nhất đã tra cứu:**\n{related}")
+    return "\n".join(parts)
+
+
+def make_verifier_node(llm: ResilientGeminiLLM | None = None):
+    """Create the LangGraph ``verifier`` node callable."""
+    prompt_cfg = yaml.safe_load(VERIFIER_PROMPT_PATH.read_text(encoding="utf-8"))
+    active_llm = llm or ResilientGeminiLLM(tier="strong")
+
+    def verifier_node(state: AgentState) -> dict[str, Any]:
+        t0 = time.perf_counter()
+        chunks = state.get("retrieved_chunks") or []
+        claims = state.get("claims") or []
+        unchecked_exceptions = state.get("unchecked_exceptions") or []
+        temporal_warnings = state.get("temporal_warnings") or []
+        calc_notes = state.get("calculation_notes") or []
+        hypothesis_answer = state.get("hypothesis_answer", "")
+        rewritten_query = state.get("rewritten_query") or state.get("input", "")
+        retry_count = int(state.get("retry_count", 0))
+        max_retries = min(int(state.get("max_retries", 2)), 2)
+
+        tokens = {"prompt_tokens": 0, "completion_tokens": 0}
+
+        # Step 1: Ground every claim against retrieved chunks
+        verifications, suggested_refinements, g_tok = ground_claims(
+            claims=claims,
+            evidence_chunks=chunks,
+            temporal_warnings=temporal_warnings,
+            llm=active_llm,
+        )
+        tokens["prompt_tokens"] += g_tok.get("prompt_tokens", 0)
+        tokens["completion_tokens"] += g_tok.get("completion_tokens", 0)
+
+        supported_count = sum(1 for v in verifications if v.get("verdict") == "SUPPORTED")
+        contradicted_count = sum(1 for v in verifications if v.get("verdict") == "CONTRADICTED")
+        missing_count = sum(1 for v in verifications if v.get("verdict") == "MISSING_EVIDENCE")
+
+        # Decide PASS vs RETRY vs HONEST_FALLBACK
+        has_evidence = len(chunks) > 0
+        passed = has_evidence and contradicted_count == 0 and (
+            (len(verifications) > 0 and missing_count == 0)
+            or (len(verifications) == 0 and bool(hypothesis_answer.strip()))
+        )
+
+        will_retry = (not passed) and (retry_count < max_retries)
+        refinement_queries: list[str] = []
+
+        if will_retry:
+            refinement_queries = list(suggested_refinements)
+            for exc_item in unchecked_exceptions[:2]:
+                if exc_item and exc_item not in refinement_queries:
+                    refinement_queries.append(exc_item)
+            if not refinement_queries:
+                refinement_queries = [f"{rewritten_query} điều kiện ngoại lệ quy định"]
+
+            elapsed_ms = (time.perf_counter() - t0) * 1000.0
+            trace_entry = {
+                "step": "verifier",
+                "retry_count": retry_count,
+                "decision": "RETRY",
+                "reason": (
+                    f"supported={supported_count}, contradicted={contradicted_count}, "
+                    f"missing={missing_count}; triggering retry {retry_count + 1}/{max_retries}"
+                ),
+                "refinement_queries": refinement_queries,
+                "latency_ms": round(elapsed_ms, 2),
+                "tokens": tokens,
+            }
+            return {
+                "verifications": verifications,
+                "verification_passed": False,
+                "refinement_queries": refinement_queries,
+                "retry_count": retry_count + 1,
+                "final_answer": "",
+                "total_tokens": accumulate_tokens(
+                    state.get("total_tokens"),
+                    tokens.get("prompt_tokens", 0),
+                    tokens.get("completion_tokens", 0),
+                ),
+                "latency_by_node": accumulate_latency(state.get("latency_by_node"), "verifier", elapsed_ms),
+                "trace_logs": [trace_entry],
+            }
+
+        # Either PASSED or reached max_retries -> produce final_answer
+        citations = list(
+            dict.fromkeys(
+                [c.get("citation_label", "") for c in claims if c.get("citation_label")]
+                + [format_citation(ch) for ch in chunks[:4]]
+            )
+        )
+
+        if not has_evidence or (len(verifications) > 0 and supported_count == 0):
+            final_answer = _build_honest_fallback(chunks, calc_notes)
+            decision_label = "HONEST_FALLBACK"
+            model_used = "policy_fallback"
+        else:
+            verif_block = "\n".join(
+                f"- {v['claim_id']} [{v['verdict']}]: {v['statement']} (Lý do: {v['reason']})"
+                for v in verifications
+            ) or "Không có mệnh đề tách rời."
+            evidence_block = "\n\n".join(
+                f"{format_citation(c)} (ID={c.get('node_id')}):\n{c.get('content', '')[:1000]}"
+                for c in chunks[:10]
+            )
+            user_prompt = prompt_cfg["user_prompt_template"].format(
+                rewritten_query=rewritten_query,
+                hypothesis_answer=hypothesis_answer,
+                verifications=verif_block,
+                temporal_warnings="\n".join(f"- {w}" for w in temporal_warnings) or "Không có.",
+                calculation_notes="\n".join(f"- {n}" for n in calc_notes) or "Không có.",
+                retrieved_chunks=evidence_block,
+            )
+            try:
+                final_answer, s_tok, model_used = active_llm.generate_text(
+                    system_prompt=prompt_cfg["system_prompt"],
+                    user_prompt=user_prompt,
+                    temperature=0.1,
+                )
+                tokens["prompt_tokens"] += s_tok.get("prompt_tokens", 0)
+                tokens["completion_tokens"] += s_tok.get("completion_tokens", 0)
+            except Exception as exc:  # noqa: BLE001
+                logger.warning("Verifier synthesis LLM failed (%s); using grounded hypothesis fallback.", exc)
+                model_used = "grounded_fallback"
+                parts = [hypothesis_answer]
+                if temporal_warnings:
+                    parts.append("\n**Lưu ý hiệu lực văn bản:**\n" + "\n".join(f"- {w}" for w in temporal_warnings))
+                if citations:
+                    parts.append("\n**Nguồn trích dẫn:** " + "; ".join(citations))
+                final_answer = "\n".join(parts)
+
+            decision_label = "PASS" if passed else "BEST_EFFORT_AT_MAX_RETRIES"
+
+        elapsed_ms = (time.perf_counter() - t0) * 1000.0
+        trace_entry = {
+            "step": "verifier",
+            "retry_count": retry_count,
+            "decision": decision_label,
+            "reason": f"supported={supported_count}, contradicted={contradicted_count}, missing={missing_count}",
+            "model": model_used,
+            "latency_ms": round(elapsed_ms, 2),
+            "tokens": tokens,
+        }
+
+        return {
+            "verifications": verifications,
+            "verification_passed": passed,
+            "final_answer": final_answer,
+            "citations": citations,
+            "total_tokens": accumulate_tokens(
+                state.get("total_tokens"),
+                tokens.get("prompt_tokens", 0),
+                tokens.get("completion_tokens", 0),
+            ),
+            "latency_by_node": accumulate_latency(state.get("latency_by_node"), "verifier", elapsed_ms),
+            "trace_logs": [trace_entry],
+        }
+
+    return verifier_node

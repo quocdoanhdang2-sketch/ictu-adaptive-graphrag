@@ -1,0 +1,67 @@
+[
+  {
+    "doc_id": "ICTU_1117_Q_HCNTT_TT_a74e17",
+    "title": "QĐ số 1117/QĐ-ĐHCNTT&TT V/v ban hành Quy định đào tạo trình độ đại học áp dụng cơ chế đặc thù tại Trường ĐH CNTT&TT",
+    "decision_number": "1117/QĐ-ĐHCNTT&TT",
+    "issued_date": null,
+    "category": "dao_tao_noi_bo",
+    "source_url": "https://drive.google.com/file/d/1tpzx4klsHMo-YMWOIRADydVH7LpV6SGI/view?usp=sharing",
+    "seed_url": "https://ictu.edu.vn/cac-van-ban-quan-ly-noi-bo-5/",
+    "local_path": "data/raw/ICTU_1117_Q_HCNTT_TT_a74e17.pdf",
+    "file_ext": ".pdf",
+    "download_status": "ok",
+    "error": null
+  },
+  {
+    "doc_id": "ICTU_580_Q_HCNTT_TT_7589ee",
+    "title": "Quy định số 580/QĐ-ĐHCNTT&TT về đào tạo trình độ đại học theo hệ thống tín chỉ",
+    "decision_number": "580/QĐ-ĐHCNTT&TT",
+    "issued_date": null,
+    "category": "dao_tao_noi_bo",
+    "source_url": "https://drive.google.com/file/d/1mCUuCNmVPQgmmCEfWgb_sOPEQQtAW2Bx/view?usp=sharing",
+    "seed_url": "https://ictu.edu.vn/cac-van-ban-quan-ly-noi-bo-5/",
+    "local_path": "data/raw/ICTU_580_Q_HCNTT_TT_7589ee.pdf",
+    "file_ext": ".pdf",
+    "download_status": "ok",
+    "error": null
+  },
+  {
+    "doc_id": "ICTU_25_2006_Q_BGD_T_4c02b0",
+    "title": "Trích Quyết định số 25/2006/QĐ-BGDĐT: Quy chế đào tạo đại học cao đẳng hệ chính quy của Bộ trưởng bộ giáo dục và Đào tạo",
+    "decision_number": "25/2006/QĐ-BGDĐT",
+    "issued_date": null,
+    "category": "dao_tao_phap_quy",
+    "source_url": "https://docs.google.com/document/d/1riDiNbku3gltSmhEatJV5fKrNyI7HoIn/edit?usp=sharing&ouid=105809650003881430913&rtpof=true&sd=true",
+    "seed_url": "https://ictu.edu.vn/cac-van-ban-phap-quy-8/",
+    "local_path": "data/raw/ICTU_25_2006_Q_BGD_T_4c02b0.docx",
+    "file_ext": ".docx",
+    "download_status": "ok",
+    "error": null
+  },
+  {
+    "doc_id": "ICTU_DAO_TAO_PHAP_QUY_103864",
+    "title": "Quyết định 43 về việc ban hành “quy chế đào tạo đại học và cao đẳng hệ chính quy theo hệ thống tín chỉ”",
+    "decision_number": null,
+    "issued_date": null,
+    "category": "dao_tao_phap_quy",
+    "source_url": "https://docs.google.com/document/d/190aACDir-ZSsrvRxWxen1nM2gVc-G-Qv/edit?usp=sharing&ouid=105809650003881430913&rtpof=true&sd=true",
+    "seed_url": "https://ictu.edu.vn/cac-van-ban-phap-quy-8/",
+    "local_path": "data/raw/ICTU_DAO_TAO_PHAP_QUY_103864.docx",
+    "file_ext": ".docx",
+    "download_status": "ok",
+    "error": null
+  },
+  {
+    "doc_id": "ICTU_DAO_TAO_PHAP_QUY_c8c95a",
+    "title": "Quyết định Về việc ban hành Quy chế đào tạo đại học và cao đẳng hệ chính quy theo hệ thống tín chỉ",
+    "decision_number": null,
+    "issued_date": null,
+    "category": "dao_tao_phap_quy",
+    "source_url": "https://docs.google.com/document/d/1kWTqndtytenyt_u5e_1mP2gpzXys6bUj/edit?usp=sharing&ouid=105809650003881430913&rtpof=true&sd=true",
+    "seed_url": "https://ictu.edu.vn/cac-van-ban-phap-quy-8/",
+    "local_path": "data/raw/ICTU_DAO_TAO_PHAP_QUY_c8c95a.docx",
+    "file_ext": ".docx",
+    "download_status": "ok",
+    "error": null
+  }
+]

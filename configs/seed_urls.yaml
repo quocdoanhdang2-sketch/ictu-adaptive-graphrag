@@ -1,0 +1,28 @@
+# Danh sách nguồn văn bản quy chế chính thức của Trường Đại học Công nghệ Thông tin và Truyền thông (ICTU)
+# Dùng làm đầu vào cho module Crawler (src/crawler/) ở Giai đoạn 1.
+
+seed_urls:
+  - url: "https://ictu.edu.vn/cac-van-ban-quan-ly-noi-bo-4/"
+    category: "cong_tac_hssv_noi_bo"
+    description: "Các văn bản quản lý nội bộ về công tác học sinh, sinh viên (ICTU)"
+    enabled: true
+
+  - url: "https://ictu.edu.vn/cac-van-ban-quan-ly-noi-bo-5/"
+    category: "dao_tao_noi_bo"
+    description: "Các văn bản quản lý nội bộ về công tác đào tạo (ICTU)"
+    enabled: true
+
+  - url: "https://ictu.edu.vn/cac-van-ban-phap-quy-5/"
+    category: "cong_tac_hssv_phap_quy"
+    description: "Các văn bản pháp quy về công tác học sinh, sinh viên"
+    enabled: true
+
+  - url: "https://ictu.edu.vn/cac-van-ban-phap-quy-8/"
+    category: "dao_tao_phap_quy"
+    description: "Các văn bản pháp quy về công tác đào tạo"
+    enabled: true
+
+  - url: "https://ictu.edu.vn/category/cong-thong-tin-sinh-vien/"
+    category: "cong_thong_tin_sv"
+    description: "Cổng thông tin sinh viên ICTU (thông báo, hướng dẫn học vụ, học bổng, tốt nghiệp)"
+    enabled: true

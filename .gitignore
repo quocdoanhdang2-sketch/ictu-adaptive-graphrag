@@ -1,0 +1,32 @@
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+
+# Neo4j local volumes & logs
+neo4j_data/
+neo4j_logs/
+
+# Python environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+dist/
+build/
+
+# Raw downloaded documents (large binaries)
+data/raw/*.pdf
+data/raw/*.docx
+data/raw/*.doc
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

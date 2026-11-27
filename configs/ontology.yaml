@@ -1,0 +1,246 @@
+# Ontology chuẩn cho Đồ thị Tri thức Quy chế ICTU (Neo4j 5.x)
+# Mọi pipeline ingestion và truy vấn Cypher (neo4j-cypher-auditor) bắt buộc khớp chính xác với schema này.
+
+version: "1.0"
+domain: "ICTU Academic & Student Regulations (Vietnam Higher Education)"
+
+structural_nodes:
+  VanBan:
+    description: "Văn bản quy chế, quy định, quyết định hoặc hướng dẫn ban hành bởi ICTU / ĐH Thái Nguyên / Bộ GD&ĐT."
+    key_property: "doc_id"
+    properties:
+      - name: "doc_id"
+        type: "STRING"
+        required: true
+      - name: "so_hieu"
+        type: "STRING"
+        required: false
+      - name: "title"
+        type: "STRING"
+        required: true
+      - name: "category"
+        type: "STRING"
+        required: true
+      - name: "source_url"
+        type: "STRING"
+        required: false
+      - name: "effective_date"
+        type: "STRING"
+        required: false
+      - name: "status"
+        type: "STRING"
+        default: "active" # active | amended | repealed
+
+  Chuong:
+    description: "Chương trong văn bản quy chế."
+    key_property: "node_id"
+    properties:
+      - name: "node_id"
+        type: "STRING"
+        required: true
+      - name: "number"
+        type: "STRING"
+        required: true
+      - name: "title"
+        type: "STRING"
+        required: true
+      - name: "order_index"
+        type: "INTEGER"
+        required: true
+
+  Dieu:
+    description: "Điều luật/quy định trong văn bản quy chế."
+    key_property: "node_id"
+    properties:
+      - name: "node_id"
+        type: "STRING"
+        required: true
+      - name: "number"
+        type: "STRING"
+        required: true
+      - name: "title"
+        type: "STRING"
+        required: true
+      - name: "content"
+        type: "STRING"
+        required: false
+      - name: "order_index"
+        type: "INTEGER"
+        required: true
+
+  Khoan:
+    description: "Khoản (kèm các Điểm a, b, c... và bảng biểu Markdown trực thuộc) — đơn vị truy xuất chính có vector embedding và full-text index."
+    key_property: "node_id"
+    properties:
+      - name: "node_id"
+        type: "STRING"
+        required: true
+      - name: "number"
+        type: "STRING"
+        required: true
+      - name: "content"
+        type: "STRING"
+        required: true
+      - name: "has_table"
+        type: "BOOLEAN"
+        default: false
+      - name: "points"
+        type: "LIST<STRING>"
+        required: false
+      - name: "embedding"
+        type: "LIST<FLOAT>"
+        dimension: 768
+        similarity: "cosine"
+      - name: "order_index"
+        type: "INTEGER"
+        required: true
+
+semantic_nodes:
+  DoiTuong:
+    description: "Đối tượng áp dụng của quy định (ví dụ: sinh viên chính quy, sinh viên năm cuối, sinh viên diện chính sách, giảng viên, cố vấn học tập)."
+    key_property: "entity_id"
+    properties:
+      - name: "entity_id"
+        type: "STRING"
+        required: true
+      - name: "name"
+        type: "STRING"
+        required: true
+      - name: "description"
+        type: "STRING"
+        required: false
+
+  DieuKien:
+    description: "Điều kiện, ngưỡng định lượng hoặc yêu cầu tiên quyết (ví dụ: GPA >= 3.2, điểm rèn luyện >= 80, tối thiểu 15 tín chỉ/học kỳ)."
+    key_property: "entity_id"
+    properties:
+      - name: "entity_id"
+        type: "STRING"
+        required: true
+      - name: "name"
+        type: "STRING"
+        required: true
+      - name: "expression"
+        type: "STRING"
+        required: false
+      - name: "description"
+        type: "STRING"
+        required: false
+
+  QuyenLoi_NghiaVu:
+    description: "Quyền lợi, chính sách hỗ trợ hoặc nghĩa vụ (ví dụ: học bổng khuyến khích học tập loại Giỏi, bảo lưu kết quả, đóng học phí đúng hạn)."
+    key_property: "entity_id"
+    properties:
+      - name: "entity_id"
+        type: "STRING"
+        required: true
+      - name: "name"
+        type: "STRING"
+        required: true
+      - name: "kind"
+        type: "STRING"
+        required: false # quyen_loi | nghia_vu
+      - name: "description"
+        type: "STRING"
+        required: false
+
+  CheTai:
+    description: "Hình thức xử lý, kỷ luật hoặc cảnh báo học vụ (ví dụ: khiển trách, cảnh cáo, đình chỉ học tập, buộc thôi học, hạ bậc xếp loại tốt nghiệp)."
+    key_property: "entity_id"
+    properties:
+      - name: "entity_id"
+        type: "STRING"
+        required: true
+      - name: "name"
+        type: "STRING"
+        required: true
+      - name: "severity"
+        type: "STRING"
+        required: false
+      - name: "description"
+        type: "STRING"
+        required: false
+
+  NgoaiLe:
+    description: "Trường hợp ngoại lệ, miễn trừ hoặc điều khoản loại trừ làm thay đổi kết luận mặc định."
+    key_property: "entity_id"
+    properties:
+      - name: "entity_id"
+        type: "STRING"
+        required: true
+      - name: "name"
+        type: "STRING"
+        required: true
+      - name: "description"
+        type: "STRING"
+        required: false
+
+relationships:
+  CHUA:
+    description: "Quan hệ phân cấp cấu trúc từ trên xuống trong văn bản pháp quy."
+    patterns:
+      - { from: "VanBan", to: "Chuong" }
+      - { from: "VanBan", to: "Dieu" }
+      - { from: "Chuong", to: "Dieu" }
+      - { from: "Dieu", to: "Khoan" }
+
+  THAM_CHIEU:
+    description: "Tham chiếu chéo giữa các Khoản hoặc Điều (nội bộ cùng văn bản hoặc liên văn bản)."
+    patterns:
+      - { from: "Khoan", to: "Dieu" }
+      - { from: "Khoan", to: "Khoan" }
+      - { from: "Dieu", to: "Dieu" }
+      - { from: "Khoan", to: "VanBan" }
+    properties:
+      - "raw_text"
+
+  SUA_DOI_BO_SUNG:
+    description: "Văn bản/Điều/Khoản mới sửa đổi, bổ sung, thay thế hoặc bãi bỏ văn bản/điều khoản cũ."
+    patterns:
+      - { from: "VanBan", to: "VanBan" }
+      - { from: "Dieu", to: "Dieu" }
+      - { from: "Khoan", to: "Khoan" }
+    properties:
+      - "action" # sua_doi | bo_sung | thay_the | bai_bo
+      - "effective_date"
+
+  AP_DUNG_CHO:
+    description: "Quy định (Điều/Khoản) áp dụng cho đối tượng cụ thể."
+    patterns:
+      - { from: "Dieu", to: "DoiTuong" }
+      - { from: "Khoan", to: "DoiTuong" }
+
+  YEU_CAU_DIEU_KIEN:
+    description: "Quy định hoặc Quyền lợi/Chế tài yêu cầu thỏa mãn điều kiện cụ thể."
+    patterns:
+      - { from: "Khoan", to: "DieuKien" }
+      - { from: "QuyenLoi_NghiaVu", to: "DieuKien" }
+      - { from: "CheTai", to: "DieuKien" }
+
+  DAN_DEN_KET_QUA:
+    description: "Điều khoản hoặc tập điều kiện dẫn đến quyền lợi, nghĩa vụ hoặc chế tài."
+    patterns:
+      - { from: "Khoan", to: "QuyenLoi_NghiaVu" }
+      - { from: "Khoan", to: "CheTai" }
+      - { from: "DieuKien", to: "QuyenLoi_NghiaVu" }
+      - { from: "DieuKien", to: "CheTai" }
+
+  CO_NGOAI_LE:
+    description: "Gắn kết trường hợp ngoại lệ với Điều, Khoản, Quyền lợi/Nghĩa vụ hoặc Chế tài để Verifier kiểm tra."
+    patterns:
+      - { from: "Dieu", to: "NgoaiLe" }
+      - { from: "Khoan", to: "NgoaiLe" }
+      - { from: "QuyenLoi_NghiaVu", to: "NgoaiLe" }
+      - { from: "CheTai", to: "NgoaiLe" }
+
+indexes:
+  vector:
+    - name: "khoan_embedding_idx"
+      label: "Khoan"
+      property: "embedding"
+      dimensions: 768
+      similarity_function: "cosine"
+  fulltext:
+    - name: "khoan_fulltext_idx"
+      labels: ["Khoan", "Dieu"]
+      properties: ["content", "title"]
