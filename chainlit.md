@@ -1,14 +1,10 @@
-# Welcome to Chainlit! 🚀🤖
+# Trợ lý Hỏi Đáp Quy Chế ICTU (Multi-Agent Adaptive GraphRAG)
 
-Hi there, Developer! 👋 We're excited to have you on board. Chainlit is a powerful tool designed to help you prototype, debug and share applications built on top of LLMs.
+Chào mừng bạn đến với hệ thống tra cứu và lập luận quy chế **Trường Đại học Công nghệ Thông tin và Truyền thông (ICTU — Đại học Thái Nguyên)**.
 
-## Useful Links 🔗
+### Tính năng nổi bật
+- **Định tuyến thích ứng (Adaptive Router)**: Tự động chọn chiến lược tra cứu tối ưu theo độ phức tạp câu hỏi và hồ sơ sinh viên.
+- **Đồ thị Tri thức hợp nhất Neo4j 5.x**: Kết hợp tìm kiếm Vector, BM25 (RRF) và duyệt đồ thị tham chiếu chéo (`THAM_CHIEU`, `CO_NGOAI_LE`, `SUA_DOI_BO_SUNG`).
+- **Kiểm chứng Giả thuyết (Hypothesis Verification)**: Tự động đối chiếu từng mệnh đề với nguyên văn điều khoản, kèm huy hiệu **Độ tin cậy (`Confidence Score`)** và trích dẫn chuẩn `[Tên Văn Bản - Điều X, Khoản Y]`.
 
-- **Documentation:** Get started with our comprehensive [Chainlit Documentation](https://docs.chainlit.io) 📚
-- **Discord Community:** Join our friendly [Chainlit Discord](https://discord.gg/k73SQ3FyUh) to ask questions, share your projects, and connect with other developers! 💬
-
-We can't wait to see what you create with Chainlit! Happy coding! 💻😊
-
-## Welcome screen
-
-To modify the welcome screen, edit the `chainlit.md` file at the root of your project. If you do not want a welcome screen, just leave this file empty.
+> 💡 **Mẹo sử dụng:** Nhấn biểu tượng **Cài đặt (⚙)** cạnh ô nhập để chọn **Hệ đào tạo** (*Cơ chế đặc thù* / *Đại trà*), **Khóa sinh viên**, hoặc chuyển đổi nhanh giữa **Full Multi-Agent** và **Naive RAG** để so sánh trực tiếp!

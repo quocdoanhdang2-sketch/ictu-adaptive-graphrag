@@ -2,24 +2,21 @@
   {
     "file": "ICTU_08_2016_TT_BGD_T_66d37b.docx",
     "output": "data/parsed_md/ICTU_08_2016_TT_BGD_T_66d37b.md",
-    "method": "docling",
-    "chars": 10604,
+    "method": "skipped",
     "status": "ok",
     "doc_id": "ICTU_08_2016_TT_BGD_T_66d37b"
   },
   {
     "file": "ICTU_1121_1997_Q_TTg_0da624.docx",
     "output": "data/parsed_md/ICTU_1121_1997_Q_TTg_0da624.md",
-    "method": "docling",
-    "chars": 22734,
+    "method": "skipped",
     "status": "ok",
     "doc_id": "ICTU_1121_1997_Q_TTg_0da624"
   },
   {
     "file": "ICTU_135_Q_HTN_2bad11.docx",
     "output": "data/parsed_md/ICTU_135_Q_HTN_2bad11.md",
-    "method": "docling",
-    "chars": 73590,
+    "method": "skipped",
     "status": "ok",
     "doc_id": "ICTU_135_Q_HTN_2bad11"
   },
@@ -33,16 +30,14 @@
   {
     "file": "ICTU_57_2017_N_CP_bf24c5.docx",
     "output": "data/parsed_md/ICTU_57_2017_N_CP_bf24c5.md",
-    "method": "docling",
-    "chars": 28510,
+    "method": "skipped",
     "status": "ok",
     "doc_id": "ICTU_57_2017_N_CP_bf24c5"
   },
   {
     "file": "ICTU_58_2007_Q_BGD_T_840181.docx",
     "output": "data/parsed_md/ICTU_58_2007_Q_BGD_T_840181.md",
-    "method": "docling",
-    "chars": 1518,
+    "method": "skipped",
     "status": "ok",
     "doc_id": "ICTU_58_2007_Q_BGD_T_840181"
   },
@@ -56,32 +51,28 @@
   {
     "file": "ICTU_DAO_TAO_PHAP_QUY_4e75ab.docx",
     "output": "data/parsed_md/ICTU_DAO_TAO_PHAP_QUY_4e75ab.md",
-    "method": "docling",
-    "chars": 88853,
+    "method": "skipped",
     "status": "ok",
     "doc_id": "ICTU_DAO_TAO_PHAP_QUY_4e75ab"
   },
   {
     "file": "ICTU_DAO_TAO_PHAP_QUY_b7f280.docx",
     "output": "data/parsed_md/ICTU_DAO_TAO_PHAP_QUY_b7f280.md",
-    "method": "docling",
-    "chars": 10156,
+    "method": "skipped",
     "status": "ok",
     "doc_id": "ICTU_DAO_TAO_PHAP_QUY_b7f280"
   },
   {
     "file": "ICTU_DAO_TAO_PHAP_QUY_c4be80.docx",
     "output": "data/parsed_md/ICTU_DAO_TAO_PHAP_QUY_c4be80.md",
-    "method": "docling",
-    "chars": 16522,
+    "method": "skipped",
     "status": "ok",
     "doc_id": "ICTU_DAO_TAO_PHAP_QUY_c4be80"
   },
   {
     "file": "ICTU_DAO_TAO_PHAP_QUY_c5f3c3.docx",
     "output": "data/parsed_md/ICTU_DAO_TAO_PHAP_QUY_c5f3c3.md",
-    "method": "docling",
-    "chars": 19508,
+    "method": "skipped",
     "status": "ok",
     "doc_id": "ICTU_DAO_TAO_PHAP_QUY_c5f3c3"
   },
@@ -95,48 +86,42 @@
   {
     "file": "ICTU_DAO_TAO_PHAP_QUY_ecab8b.docx",
     "output": "data/parsed_md/ICTU_DAO_TAO_PHAP_QUY_ecab8b.md",
-    "method": "docling",
-    "chars": 24965,
+    "method": "skipped",
     "status": "ok",
     "doc_id": "ICTU_DAO_TAO_PHAP_QUY_ecab8b"
   },
   {
     "file": "ICTU_DAO_TAO_PHAP_QUY_94ac7d.pdf",
     "output": "data/parsed_md/ICTU_DAO_TAO_PHAP_QUY_94ac7d.md",
-    "method": "docling+gemini_ocr",
-    "chars": 95126,
+    "method": "skipped",
     "status": "ok",
     "doc_id": "ICTU_DAO_TAO_PHAP_QUY_94ac7d"
   },
   {
     "file": "ICTU_DAO_TAO_PHAP_QUY_ea37ca.pdf",
     "output": "data/parsed_md/ICTU_DAO_TAO_PHAP_QUY_ea37ca.md",
-    "method": "docling+gemini_ocr",
-    "chars": 113052,
+    "method": "skipped",
     "status": "ok",
     "doc_id": "ICTU_DAO_TAO_PHAP_QUY_ea37ca"
   },
   {
     "file": "ICTU_1010_Q_4da147.pdf",
     "output": "data/parsed_md/ICTU_1010_Q_4da147.md",
-    "method": "gemini_ocr",
-    "chars": 26797,
+    "method": "skipped",
     "status": "ok",
     "doc_id": "ICTU_1010_Q_4da147"
   },
   {
     "file": "ICTU_1052_Q_HCNTT_TT_ccd8c3.pdf",
     "output": "data/parsed_md/ICTU_1052_Q_HCNTT_TT_ccd8c3.md",
-    "method": "gemini_ocr",
-    "chars": 6900,
+    "method": "skipped",
     "status": "ok",
     "doc_id": "ICTU_1052_Q_HCNTT_TT_ccd8c3"
   },
   {
     "file": "ICTU_10_2016_TT_BGD_T_810db6.pdf",
     "output": "data/parsed_md/ICTU_10_2016_TT_BGD_T_810db6.md",
-    "method": "gemini_ocr",
-    "chars": 38174,
+    "method": "skipped",
     "status": "ok",
     "doc_id": "ICTU_10_2016_TT_BGD_T_810db6"
   },
@@ -150,209 +135,203 @@
   {
     "file": "ICTU_112_Q_HCNTT_TT_6965df.pdf",
     "output": "data/parsed_md/ICTU_112_Q_HCNTT_TT_6965df.md",
-    "method": "gemini_ocr",
-    "chars": 28228,
+    "method": "skipped",
     "status": "ok",
     "doc_id": "ICTU_112_Q_HCNTT_TT_6965df"
   },
   {
     "file": "ICTU_113_Q_HCNTT_TT_735403.pdf",
     "output": "data/parsed_md/ICTU_113_Q_HCNTT_TT_735403.md",
-    "method": "gemini_ocr",
-    "chars": 20860,
+    "method": "skipped",
     "status": "ok",
     "doc_id": "ICTU_113_Q_HCNTT_TT_735403"
   },
   {
     "file": "ICTU_1146_Q_HCNTT_TT_d32226.pdf",
     "output": "data/parsed_md/ICTU_1146_Q_HCNTT_TT_d32226.md",
-    "method": "gemini_ocr",
-    "chars": 8313,
+    "method": "skipped",
     "status": "ok",
     "doc_id": "ICTU_1146_Q_HCNTT_TT_d32226"
   },
   {
     "file": "ICTU_1175_Q_05ec75.pdf",
     "output": "data/parsed_md/ICTU_1175_Q_05ec75.md",
-    "method": "gemini_ocr",
-    "chars": 1061409,
+    "method": "skipped",
     "status": "ok",
     "doc_id": "ICTU_1175_Q_05ec75"
   },
   {
     "file": "ICTU_1333_Q_HCNTT_TT_13cb10.pdf",
     "output": "data/parsed_md/ICTU_1333_Q_HCNTT_TT_13cb10.md",
-    "method": "gemini_ocr",
-    "chars": 10492,
+    "method": "skipped",
     "status": "ok",
     "doc_id": "ICTU_1333_Q_HCNTT_TT_13cb10"
   },
   {
     "file": "ICTU_1468_Q_HCNTT_TT_c338ff.pdf",
     "output": "data/parsed_md/ICTU_1468_Q_HCNTT_TT_c338ff.md",
-    "method": "gemini_ocr",
-    "chars": 36555,
+    "method": "skipped",
     "status": "ok",
     "doc_id": "ICTU_1468_Q_HCNTT_TT_c338ff"
   },
   {
     "file": "ICTU_21_2019_TT_BGD_T_2cbd3e.pdf",
-    "output": null,
-    "method": "error",
-    "status": "failed",
-    "error": "Gemini OCR failed on page 21: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}",
+    "output": "data/parsed_md/ICTU_21_2019_TT_BGD_T_2cbd3e.md",
+    "method": "gemini_ocr",
+    "chars": 33385,
+    "status": "ok",
     "doc_id": "ICTU_21_2019_TT_BGD_T_2cbd3e"
   },
   {
     "file": "ICTU_223_Q_ad879c.pdf",
-    "output": null,
-    "method": "error",
-    "status": "failed",
-    "error": "ALL_OCR_MODELS_QUOTA_EXHAUSTED",
+    "output": "data/parsed_md/ICTU_223_Q_ad879c.md",
+    "method": "gemini_ocr",
+    "chars": 16649,
+    "status": "ok",
     "doc_id": "ICTU_223_Q_ad879c"
   },
   {
     "file": "ICTU_238_2025_N_CP_3cdc96.pdf",
-    "output": null,
-    "method": "error",
-    "status": "failed",
-    "error": "ALL_OCR_MODELS_QUOTA_EXHAUSTED",
+    "output": "data/parsed_md/ICTU_238_2025_N_CP_3cdc96.md",
+    "method": "gemini_ocr",
+    "chars": 40080,
+    "status": "ok",
     "doc_id": "ICTU_238_2025_N_CP_3cdc96"
   },
   {
     "file": "ICTU_256_Q_HCNTT_TT_976a7a.pdf",
-    "output": null,
-    "method": "error",
-    "status": "failed",
-    "error": "ALL_OCR_MODELS_QUOTA_EXHAUSTED",
+    "output": "data/parsed_md/ICTU_256_Q_HCNTT_TT_976a7a.md",
+    "method": "gemini_ocr",
+    "chars": 47974,
+    "status": "ok",
     "doc_id": "ICTU_256_Q_HCNTT_TT_976a7a"
   },
   {
     "file": "ICTU_346_Q_HCNTT_TT_4d9eb2.pdf",
-    "output": null,
-    "method": "error",
-    "status": "failed",
-    "error": "ALL_OCR_MODELS_QUOTA_EXHAUSTED",
+    "output": "data/parsed_md/ICTU_346_Q_HCNTT_TT_4d9eb2.md",
+    "method": "gemini_ocr",
+    "chars": 7530,
+    "status": "ok",
     "doc_id": "ICTU_346_Q_HCNTT_TT_4d9eb2"
   },
   {
     "file": "ICTU_364_Q_HCNTT_TT_c90d03.pdf",
-    "output": null,
-    "method": "error",
-    "status": "failed",
-    "error": "ALL_OCR_MODELS_QUOTA_EXHAUSTED",
+    "output": "data/parsed_md/ICTU_364_Q_HCNTT_TT_c90d03.md",
+    "method": "gemini_ocr",
+    "chars": 16645,
+    "status": "ok",
     "doc_id": "ICTU_364_Q_HCNTT_TT_c90d03"
   },
   {
     "file": "ICTU_365_Q_HCNTT_TT_04cfaf.pdf",
-    "output": null,
-    "method": "error",
-    "status": "failed",
-    "error": "ALL_OCR_MODELS_QUOTA_EXHAUSTED",
+    "output": "data/parsed_md/ICTU_365_Q_HCNTT_TT_04cfaf.md",
+    "method": "gemini_ocr",
+    "chars": 40262,
+    "status": "ok",
     "doc_id": "ICTU_365_Q_HCNTT_TT_04cfaf"
   },
   {
     "file": "ICTU_395_Q_f16d49.pdf",
-    "output": null,
-    "method": "error",
-    "status": "failed",
-    "error": "ALL_OCR_MODELS_QUOTA_EXHAUSTED",
+    "output": "data/parsed_md/ICTU_395_Q_f16d49.md",
+    "method": "gemini_ocr",
+    "chars": 40899,
+    "status": "ok",
     "doc_id": "ICTU_395_Q_f16d49"
   },
   {
     "file": "ICTU_466_Q_HCNTT_TT_5fff62.pdf",
-    "output": null,
-    "method": "error",
-    "status": "failed",
-    "error": "ALL_OCR_MODELS_QUOTA_EXHAUSTED",
+    "output": "data/parsed_md/ICTU_466_Q_HCNTT_TT_5fff62.md",
+    "method": "gemini_ocr",
+    "chars": 15102,
+    "status": "ok",
     "doc_id": "ICTU_466_Q_HCNTT_TT_5fff62"
   },
   {
     "file": "ICTU_472_Q_1814eb.pdf",
-    "output": null,
-    "method": "error",
-    "status": "failed",
-    "error": "ALL_OCR_MODELS_QUOTA_EXHAUSTED",
+    "output": "data/parsed_md/ICTU_472_Q_1814eb.md",
+    "method": "gemini_ocr",
+    "chars": 20138,
+    "status": "ok",
     "doc_id": "ICTU_472_Q_1814eb"
   },
   {
     "file": "ICTU_47_2014_TT_BGD_T_de2d22.pdf",
-    "output": null,
-    "method": "error",
-    "status": "failed",
-    "error": "ALL_OCR_MODELS_QUOTA_EXHAUSTED",
+    "output": "data/parsed_md/ICTU_47_2014_TT_BGD_T_de2d22.md",
+    "method": "gemini_ocr",
+    "chars": 10996,
+    "status": "ok",
     "doc_id": "ICTU_47_2014_TT_BGD_T_de2d22"
   },
   {
     "file": "ICTU_488_Q_HCNTT_TT_b827c3.pdf",
-    "output": null,
-    "method": "error",
-    "status": "failed",
-    "error": "ALL_OCR_MODELS_QUOTA_EXHAUSTED",
+    "output": "data/parsed_md/ICTU_488_Q_HCNTT_TT_b827c3.md",
+    "method": "gemini_ocr",
+    "chars": 17456,
+    "status": "ok",
     "doc_id": "ICTU_488_Q_HCNTT_TT_b827c3"
   },
   {
     "file": "ICTU_520_Q_HCNTT_TT_ba4054.pdf",
-    "output": null,
-    "method": "error",
-    "status": "failed",
-    "error": "ALL_OCR_MODELS_QUOTA_EXHAUSTED",
+    "output": "data/parsed_md/ICTU_520_Q_HCNTT_TT_ba4054.md",
+    "method": "gemini_ocr",
+    "chars": 4261,
+    "status": "ok",
     "doc_id": "ICTU_520_Q_HCNTT_TT_ba4054"
   },
   {
     "file": "ICTU_521_Q_HCNTT_TT_f7c926.pdf",
-    "output": null,
-    "method": "error",
-    "status": "failed",
-    "error": "ALL_OCR_MODELS_QUOTA_EXHAUSTED",
+    "output": "data/parsed_md/ICTU_521_Q_HCNTT_TT_f7c926.md",
+    "method": "gemini_ocr",
+    "chars": 13018,
+    "status": "ok",
     "doc_id": "ICTU_521_Q_HCNTT_TT_f7c926"
   },
   {
     "file": "ICTU_568_Q_HCNTT_TT_b7d4f6.pdf",
-    "output": null,
-    "method": "error",
-    "status": "failed",
-    "error": "ALL_OCR_MODELS_QUOTA_EXHAUSTED",
+    "output": "data/parsed_md/ICTU_568_Q_HCNTT_TT_b7d4f6.md",
+    "method": "gemini_ocr",
+    "chars": 193493,
+    "status": "ok",
     "doc_id": "ICTU_568_Q_HCNTT_TT_b7d4f6"
   },
   {
     "file": "ICTU_580_Q_HCNTT_TT_7589ee.pdf",
-    "output": null,
-    "method": "error",
-    "status": "failed",
-    "error": "ALL_OCR_MODELS_QUOTA_EXHAUSTED",
+    "output": "data/parsed_md/ICTU_580_Q_HCNTT_TT_7589ee.md",
+    "method": "gemini_ocr",
+    "chars": 46188,
+    "status": "ok",
     "doc_id": "ICTU_580_Q_HCNTT_TT_7589ee"
   },
   {
     "file": "ICTU_585_Q_HCNTT_TT_5bebb1.pdf",
-    "output": null,
-    "method": "error",
-    "status": "failed",
-    "error": "ALL_OCR_MODELS_QUOTA_EXHAUSTED",
+    "output": "data/parsed_md/ICTU_585_Q_HCNTT_TT_5bebb1.md",
+    "method": "gemini_ocr",
+    "chars": 45003,
+    "status": "ok",
     "doc_id": "ICTU_585_Q_HCNTT_TT_5bebb1"
   },
   {
     "file": "ICTU_648_Q_HCNTT_TT_4adea7.pdf",
-    "output": null,
-    "method": "error",
-    "status": "failed",
-    "error": "ALL_OCR_MODELS_QUOTA_EXHAUSTED",
+    "output": "data/parsed_md/ICTU_648_Q_HCNTT_TT_4adea7.md",
+    "method": "gemini_ocr",
+    "chars": 10012,
+    "status": "ok",
     "doc_id": "ICTU_648_Q_HCNTT_TT_4adea7"
   },
   {
     "file": "ICTU_679_Q_HCNTT_TT_5c49cf.pdf",
-    "output": null,
-    "method": "error",
-    "status": "failed",
-    "error": "ALL_OCR_MODELS_QUOTA_EXHAUSTED",
+    "output": "data/parsed_md/ICTU_679_Q_HCNTT_TT_5c49cf.md",
+    "method": "gemini_ocr",
+    "chars": 78692,
+    "status": "ok",
     "doc_id": "ICTU_679_Q_HCNTT_TT_5c49cf"
   },
   {
     "file": "ICTU_715_Q_HCNTT_TT_305564.pdf",
-    "output": null,
-    "method": "error",
-    "status": "failed",
-    "error": "ALL_OCR_MODELS_QUOTA_EXHAUSTED",
+    "output": "data/parsed_md/ICTU_715_Q_HCNTT_TT_305564.md",
+    "method": "gemini_ocr",
+    "chars": 27164,
+    "status": "ok",
     "doc_id": "ICTU_715_Q_HCNTT_TT_305564"
   },
   {
@@ -360,31 +339,31 @@
     "output": null,
     "method": "error",
     "status": "failed",
-    "error": "ALL_OCR_MODELS_QUOTA_EXHAUSTED",
+    "error": "Server disconnected without sending a response.",
     "doc_id": "ICTU_813_Q_HCNTT_TT_9f54f1"
   },
   {
     "file": "ICTU_84_2020_N_CP_4088e0.pdf",
-    "output": null,
-    "method": "error",
-    "status": "failed",
-    "error": "ALL_OCR_MODELS_QUOTA_EXHAUSTED",
+    "output": "data/parsed_md/ICTU_84_2020_N_CP_4088e0.md",
+    "method": "gemini_ocr",
+    "chars": 27633,
+    "status": "ok",
     "doc_id": "ICTU_84_2020_N_CP_4088e0"
   },
   {
     "file": "ICTU_989_Q_HCNTT_TT_899467.pdf",
-    "output": null,
-    "method": "error",
-    "status": "failed",
-    "error": "ALL_OCR_MODELS_QUOTA_EXHAUSTED",
+    "output": "data/parsed_md/ICTU_989_Q_HCNTT_TT_899467.md",
+    "method": "gemini_ocr",
+    "chars": 15245,
+    "status": "ok",
     "doc_id": "ICTU_989_Q_HCNTT_TT_899467"
   },
   {
     "file": "ICTU_DAO_TAO_NOI_BO_521bdb.pdf",
-    "output": null,
-    "method": "error",
-    "status": "failed",
-    "error": "ALL_OCR_MODELS_QUOTA_EXHAUSTED",
+    "output": "data/parsed_md/ICTU_DAO_TAO_NOI_BO_521bdb.md",
+    "method": "gemini_ocr",
+    "chars": 10084,
+    "status": "ok",
     "doc_id": "ICTU_DAO_TAO_NOI_BO_521bdb"
   },
   {
@@ -392,39 +371,39 @@
     "output": null,
     "method": "error",
     "status": "failed",
-    "error": "ALL_OCR_MODELS_QUOTA_EXHAUSTED",
+    "error": "504 DEADLINE_EXCEEDED. {'error': {'code': 504, 'message': 'Deadline expired before operation could complete.', 'status': 'DEADLINE_EXCEEDED'}}",
     "doc_id": "ICTU_DAO_TAO_NOI_BO_549daf"
   },
   {
     "file": "ICTU_DAO_TAO_NOI_BO_641466.pdf",
-    "output": null,
-    "method": "error",
-    "status": "failed",
-    "error": "ALL_OCR_MODELS_QUOTA_EXHAUSTED",
+    "output": "data/parsed_md/ICTU_DAO_TAO_NOI_BO_641466.md",
+    "method": "gemini_ocr",
+    "chars": 17865,
+    "status": "ok",
     "doc_id": "ICTU_DAO_TAO_NOI_BO_641466"
   },
   {
     "file": "ICTU_DAO_TAO_NOI_BO_8ede8e.pdf",
-    "output": null,
-    "method": "error",
-    "status": "failed",
-    "error": "ALL_OCR_MODELS_QUOTA_EXHAUSTED",
+    "output": "data/parsed_md/ICTU_DAO_TAO_NOI_BO_8ede8e.md",
+    "method": "gemini_ocr",
+    "chars": 5993,
+    "status": "ok",
     "doc_id": "ICTU_DAO_TAO_NOI_BO_8ede8e"
   },
   {
     "file": "ICTU_DAO_TAO_NOI_BO_be91d1.pdf",
-    "output": null,
-    "method": "error",
-    "status": "failed",
-    "error": "ALL_OCR_MODELS_QUOTA_EXHAUSTED",
+    "output": "data/parsed_md/ICTU_DAO_TAO_NOI_BO_be91d1.md",
+    "method": "gemini_ocr",
+    "chars": 6063,
+    "status": "ok",
     "doc_id": "ICTU_DAO_TAO_NOI_BO_be91d1"
   },
   {
     "file": "ICTU_DAO_TAO_NOI_BO_ce0f4a.pdf",
-    "output": null,
-    "method": "error",
-    "status": "failed",
-    "error": "ALL_OCR_MODELS_QUOTA_EXHAUSTED",
+    "output": "data/parsed_md/ICTU_DAO_TAO_NOI_BO_ce0f4a.md",
+    "method": "gemini_ocr",
+    "chars": 14541,
+    "status": "ok",
     "doc_id": "ICTU_DAO_TAO_NOI_BO_ce0f4a"
   },
   {
@@ -432,7 +411,7 @@
     "output": null,
     "method": "error",
     "status": "failed",
-    "error": "ALL_OCR_MODELS_QUOTA_EXHAUSTED",
+    "error": "504 DEADLINE_EXCEEDED. {'error': {'code': 504, 'message': 'Deadline expired before operation could complete.', 'status': 'DEADLINE_EXCEEDED'}}",
     "doc_id": "ICTU_DAO_TAO_NOI_BO_f45265"
   },
   {
@@ -440,7 +419,7 @@
     "output": null,
     "method": "error",
     "status": "failed",
-    "error": "ALL_OCR_MODELS_QUOTA_EXHAUSTED",
+    "error": "504 DEADLINE_EXCEEDED. {'error': {'code': 504, 'message': 'Deadline expired before operation could complete.', 'status': 'DEADLINE_EXCEEDED'}}",
     "doc_id": "ICTU_DAO_TAO_PHAP_QUY_50d355"
   }
 ]

@@ -31,6 +31,7 @@ from google import genai
 from google.genai import types
 from pydantic import BaseModel, Field
 
+from src.agents.state import DEFAULT_FAST_FALLBACKS, resolve_gemini_candidates
 from src.graph.neo4j_client import Neo4jClient
 from src.ingestion.entity_resolver import EntityResolver, normalize_ictu_text
 
@@ -183,6 +184,20 @@ class CheckpointStore:
             with self.path.open("a", encoding="utf-8") as fh:
                 fh.write(key + "\n")
 
+    def clear_phase(self, phase: str) -> int:
+        """Remove all checkpoint entries for ``phase`` (e.g. 'B') and rewrite the file."""
+        prefix = f"{phase}:"
+        to_remove = {k for k in self.completed if k.startswith(prefix)}
+        if not to_remove:
+            return 0
+        self.completed -= to_remove
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        content = "\n".join(sorted(self.completed))
+        if content:
+            content += "\n"
+        self.path.write_text(content, encoding="utf-8")
+        return len(to_remove)
+
 
 # ---------------------------------------------------------------------------
 # Gemini Embedding & Batched Extraction helpers
@@ -197,14 +212,7 @@ class GeminiClientHelper:
         self.embedding_model = os.getenv("EMBEDDING_MODEL", "models/gemini-embedding-001").strip()
         self.embedding_dim = int(os.getenv("EMBEDDING_DIM", "768"))
         self.fast_model = os.getenv("GEMINI_FAST_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
-        self._fallback_models = [
-            "gemini-3.5-flash-lite",
-            "gemini-3.1-flash-lite",
-            "gemini-3.5-flash",
-            "gemini-3.6-flash",
-            "gemini-3.7-flash",
-            "gemini-3.8-flash",
-        ]
+        self._fallback_models = resolve_gemini_candidates(self.fast_model, DEFAULT_FAST_FALLBACKS)
         self._exhausted_models: set[str] = set()
         self._embed_cache: dict[str, list[float]] = {}
 
@@ -235,9 +243,11 @@ class GeminiClientHelper:
                 vec = list(resp.embeddings[0].values)
                 self._embed_cache[key] = vec
                 return vec
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:
                 last_err = exc
                 err_str = str(exc)
+                if "perday" in err_str.lower() or "requests per day" in err_str.lower():
+                    raise RuntimeError(f"Embedding daily quota exceeded: {err_str}") from exc
                 wait_s = self._parse_retry_delay(err_str, wait_default)
                 logger.warning("Embedding error (%s); retrying in %ds...", err_str[:80], wait_s)
                 time.sleep(wait_s)
@@ -284,7 +294,7 @@ class GeminiClientHelper:
             f"- node_id=\"{c['node_id']}\" | Breadcrumb={c.get('breadcrumb', '')}\n{c.get('content', '')[:1800]}"
             for c in article_batch
         )
-        prompt = BATCH_SEMANTIC_EXTRACTION_PROMPT.format(clauses_block=clauses_block)
+        prompt = BATCH_SEMANTIC_EXTRACTION_PROMPT.replace("{clauses_block}", clauses_block)
 
         last_err: Exception | None = None
         backoff_idx = 0
@@ -522,7 +532,8 @@ def run_phase_b(
                     """
                     MATCH (src:Khoan {node_id: $src_id})
                     MATCH (vb:VanBan)
-                    WHERE vb.so_hieu IS NOT NULL AND toLower(vb.so_hieu) CONTAINS toLower($target_doc)
+                    WHERE (vb.so_hieu IS NOT NULL AND toLower(vb.so_hieu) CONTAINS toLower($target_doc))
+                       OR (vb.title IS NOT NULL AND toLower(vb.title) CONTAINS toLower($target_doc))
                     MERGE (src)-[r:THAM_CHIEU {raw_text: $raw_text}]->(vb)
                     RETURN count(r) AS cnt
                     """,
@@ -577,8 +588,10 @@ def run_phase_b(
                     MATCH (src:VanBan {doc_id: $doc_id})
                     MATCH (dst:VanBan)
                     WHERE dst.doc_id <> src.doc_id
-                      AND dst.so_hieu IS NOT NULL
-                      AND toLower(dst.so_hieu) CONTAINS toLower($target_doc)
+                      AND (
+                          (dst.so_hieu IS NOT NULL AND toLower(dst.so_hieu) CONTAINS toLower($target_doc))
+                          OR (dst.title IS NOT NULL AND toLower(dst.title) CONTAINS toLower($target_doc))
+                      )
                     MERGE (src)-[r:SUA_DOI_BO_SUNG {action: $action}]->(dst)
                     SET r.raw_text = $raw_text,
                         r.effective_date = coalesce($effective_date, r.effective_date),
@@ -764,6 +777,7 @@ def run_kg_builder(
     skip_phase_c: bool = False,
     concurrency: int = 5,
     max_clauses_per_batch: int = 4,
+    force_phase_b: bool = False,
 ) -> dict[str, Any]:
     chunks = load_chunks(chunks_path, limit_chunks=limit_chunks)
     doc_meta_map: dict[str, dict[str, Any]] = {}
@@ -780,6 +794,9 @@ def run_kg_builder(
         if phase_norm in ("all", "a"):
             run_phase_a(chunks, neo4j, gemini, checkpoint, doc_meta_map)
         if phase_norm in ("all", "b"):
+            if force_phase_b:
+                cleared = checkpoint.clear_phase("B")
+                logger.info("[Phase B] --force-phase-b cleared %d checkpoint entries.", cleared)
             run_phase_b(chunks, neo4j, checkpoint)
         if phase_norm in ("all", "c", "c-only") and not skip_phase_c:
             asyncio.run(
@@ -811,6 +828,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         default="all",
         help="Execution phase: all | a | b | c | c-only (resume semantic extraction only).",
     )
+    parser.add_argument(
+        "--force-phase-b",
+        action="store_true",
+        help="Clear Phase B entries in ingested_ids.txt and re-link THAM_CHIEU / SUA_DOI_BO_SUNG without re-running Phase A.",
+    )
     parser.add_argument("--skip-phase-c", action="store_true", help="Skip Phase C LLM semantic extraction.")
     parser.add_argument("--concurrency", type=int, default=5, help="Async semaphore size for Phase C.")
     parser.add_argument(
@@ -833,6 +855,7 @@ def main() -> None:
         skip_phase_c=args.skip_phase_c,
         concurrency=args.concurrency,
         max_clauses_per_batch=args.batch_clauses,
+        force_phase_b=args.force_phase_b,
     )
     print("\n=== NEO4J LIVE GRAPH STATISTICS ===")
     print(f"Total Nodes: {stats['total_nodes']}")

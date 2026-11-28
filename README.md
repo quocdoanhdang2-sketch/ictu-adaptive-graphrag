@@ -76,8 +76,8 @@ uv run python -m src.evaluation.plot_results
 <!-- RESULTS_START -->
 ### Quy mô Đồ thị Tri thức ICTU (Neo4j 5.26)
 
-- **Tổng nút:** `1812` (`VanBan`: 23, `Chuong`: 54, `Dieu`: 377, `Khoan`: 1283, `SemanticEntity`: 75 — `DoiTuong`: 28, `DieuKien`: 19, `QuyenLoi_NghiaVu`: 28, `CheTai`: 0, `NgoaiLe`: 0)
-- **Tổng cạnh:** `1937` (`CHUA`: 1749, `THAM_CHIEU`: 107, `SUA_DOI_BO_SUNG`: 0, `AP_DUNG_CHO`: 33, `YEU_CAU_DIEU_KIEN`: 20, `DAN_DEN_KET_QUA`: 28, `CO_NGOAI_LE`: 0)
+- **Tổng nút:** `3051` (`VanBan`: 45, `Chuong`: 111, `Dieu`: 658, `Khoan`: 2161, `SemanticEntity`: 76 — `DoiTuong`: 29, `DieuKien`: 19, `QuyenLoi_NghiaVu`: 28, `CheTai`: 0, `NgoaiLe`: 0)
+- **Tổng cạnh:** `3238` (`CHUA`: 2998, `THAM_CHIEU`: 157, `SUA_DOI_BO_SUNG`: 1, `AP_DUNG_CHO`: 34, `YEU_CAU_DIEU_KIEN`: 20, `DAN_DEN_KET_QUA`: 28, `CO_NGOAI_LE`: 0)
 
 ### Bảng Kết Quả Ablation Study (Judge: OpenAI `gpt-4o-mini`)
 

@@ -155,43 +155,124 @@ def accumulate_latency(
     return out
 
 
-class ResilientGeminiLLM:
-    """Thin wrapper over google-genai with automatic 404/429 model fallback & token tracking."""
+RPM_BACKOFF_SCHEDULE: tuple[int, ...] = (2, 5, 15, 30)
 
-    def __init__(self, tier: Literal["fast", "strong"] = "fast") -> None:
+DEFAULT_FAST_FALLBACKS: tuple[str, ...] = (
+    "gemini-2.5-flash",
+    "gemini-2.5-flash-lite",
+    "gemini-2.0-flash",
+)
+DEFAULT_STRONG_FALLBACKS: tuple[str, ...] = (
+    "gemini-2.5-pro",
+    "gemini-2.5-flash",
+)
+
+
+def resolve_gemini_candidates(
+    primary: str,
+    defaults: tuple[str, ...],
+    env_var: str = "GEMINI_FALLBACK_MODELS",
+) -> list[str]:
+    """Build ordered, deduplicated Gemini candidate list with optional env override."""
+    env_raw = os.getenv(env_var, "").strip()
+    extras = [m.strip() for m in env_raw.split(",") if m.strip()] if env_raw else list(defaults)
+    ordered = [primary, *extras]
+    seen: set[str] = set()
+    return [m for m in ordered if m and not (m in seen or seen.add(m))]
+
+
+def _is_daily_quota_error(err_str: str) -> bool:
+    low = err_str.lower()
+    return "perday" in low or "requests per day" in low or "per_day" in low
+
+
+class ResilientGeminiLLM:
+    """Thin wrapper over google-genai with 429 RPM backoff & daily-quota model rotation."""
+
+    def __init__(
+        self,
+        tier: Literal["fast", "strong"] = "fast",
+        client: Any | None = None,
+        sleep_fn: Any = time.sleep,
+    ) -> None:
         load_dotenv()
-        api_key = os.getenv("GOOGLE_API_KEY", "").strip()
-        if not api_key:
-            raise RuntimeError("GOOGLE_API_KEY is missing in .env")
-        self.client = genai.Client(api_key=api_key, http_options={"timeout": 45000})
-        self.tier = tier
-        if tier == "strong":
-            primary = os.getenv("GEMINI_STRONG_MODEL", "gemini-2.5-pro").strip()
-            self.candidates = [
-                primary,
-                "gemini-3.5-flash-lite",
-                "gemini-3.1-flash-lite",
-                "gemini-3.5-flash",
-                "gemini-3.6-flash",
-                "gemini-3.7-flash",
-                "gemini-3.8-flash",
-            ]
+        if client is not None:
+            self.client = client
         else:
-            primary = os.getenv("GEMINI_FAST_MODEL", "gemini-2.5-flash").strip()
-            self.candidates = [
-                primary,
-                "gemini-3.5-flash-lite",
-                "gemini-3.1-flash-lite",
-                "gemini-3.5-flash",
-                "gemini-3.6-flash",
-                "gemini-3.7-flash",
-                "gemini-3.8-flash",
-            ]
-        # Deduplicate while preserving order
-        seen: set[str] = set()
-        self.candidates = [m for m in self.candidates if m and not (m in seen or seen.add(m))]
+            api_key = os.getenv("GOOGLE_API_KEY", "").strip()
+            if not api_key:
+                raise RuntimeError("GOOGLE_API_KEY is missing in .env")
+            self.client = genai.Client(api_key=api_key, http_options={"timeout": 45000})
+
+        self.tier = tier
+        self._sleep = sleep_fn
+        if tier == "strong":
+            primary = os.getenv("GEMINI_STRONG_MODEL", "gemini-2.5-pro").strip() or "gemini-2.5-pro"
+            self.candidates = resolve_gemini_candidates(primary, DEFAULT_STRONG_FALLBACKS)
+        else:
+            primary = os.getenv("GEMINI_FAST_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
+            self.candidates = resolve_gemini_candidates(primary, DEFAULT_FAST_FALLBACKS)
         self.active_model = self.candidates[0]
         self._exhausted: set[str] = set()
+
+    def _call_with_resilience(self, invoke_fn: Any) -> tuple[Any, str]:
+        """Execute ``invoke_fn(model)`` with RPM exponential backoff (2s->5s->15s->30s) vs daily rotation."""
+        last_err: Exception | None = None
+        available = [m for m in self.candidates if m not in self._exhausted]
+        if not available:
+            raise RuntimeError("All Gemini models exhausted (daily quota or 404).")
+
+        for model in available:
+            if model in self._exhausted:
+                continue
+            rpm_attempt = 0
+            while True:
+                try:
+                    resp = invoke_fn(model)
+                    self.active_model = model
+                    return resp, model
+                except Exception as exc:
+                    last_err = exc
+                    err_s = str(exc)
+
+                    if "404" in err_s or "NOT_FOUND" in err_s:
+                        logger.warning("Gemini model %s returned 404; marking unavailable and rotating.", model)
+                        self._exhausted.add(model)
+                        break
+
+                    if "429" in err_s or "RESOURCE_EXHAUSTED" in err_s:
+                        if _is_daily_quota_error(err_s):
+                            logger.warning("Gemini model %s hit daily quota; rotating to next model.", model)
+                            self._exhausted.add(model)
+                            break
+                        if rpm_attempt < len(RPM_BACKOFF_SCHEDULE):
+                            wait_s = RPM_BACKOFF_SCHEDULE[rpm_attempt]
+                            rpm_attempt += 1
+                            logger.warning(
+                                "Gemini model %s hit temporary 429 RPM; backing off %ds (attempt %d/%d)...",
+                                model,
+                                wait_s,
+                                rpm_attempt,
+                                len(RPM_BACKOFF_SCHEDULE),
+                            )
+                            self._sleep(wait_s)
+                            continue
+                        # Exhausted RPM retries for this call -> try next model without permanently blacklisting
+                        logger.warning("Gemini model %s RPM retries exhausted for this call; trying next candidate.", model)
+                        break
+
+                    if "503" in err_s or "UNAVAILABLE" in err_s:
+                        if rpm_attempt < len(RPM_BACKOFF_SCHEDULE):
+                            wait_s = RPM_BACKOFF_SCHEDULE[rpm_attempt]
+                            rpm_attempt += 1
+                            logger.warning("Gemini model %s returned 503; backing off %ds...", model, wait_s)
+                            self._sleep(wait_s)
+                            continue
+                        break
+
+                    raise
+
+        raise RuntimeError(f"All Gemini models failed: {last_err}")
 
     def generate_text(
         self,
@@ -200,39 +281,22 @@ class ResilientGeminiLLM:
         temperature: float = 0.1,
     ) -> tuple[str, dict[str, int], str]:
         """Generate plain text; returns (text, token_dict, model_used)."""
-        last_err: Exception | None = None
-        for _ in range(len(self.candidates) + 2):
-            model = next((m for m in self.candidates if m not in self._exhausted), None)
-            if model is None:
-                raise RuntimeError(f"All Gemini models exhausted: {last_err}")
-            try:
-                resp = self.client.models.generate_content(
-                    model=model,
-                    contents=user_prompt,
-                    config=types.GenerateContentConfig(
-                        system_instruction=system_prompt,
-                        temperature=temperature,
-                    ),
-                )
-                self.active_model = model
-                usage = getattr(resp, "usage_metadata", None)
-                tokens = {
-                    "prompt_tokens": int(getattr(usage, "prompt_token_count", 0) or 0),
-                    "completion_tokens": int(getattr(usage, "candidates_token_count", 0) or 0),
-                }
-                return (resp.text or "").strip(), tokens, model
-            except Exception as exc:
-                last_err = exc
-                err_s = str(exc)
-                if "404" in err_s or "NOT_FOUND" in err_s or "429" in err_s or "RESOURCE_EXHAUSTED" in err_s:
-                    logger.warning("Gemini model %s unavailable/429; rotating...", model)
-                    self._exhausted.add(model)
-                    continue
-                if "503" in err_s or "UNAVAILABLE" in err_s:
-                    time.sleep(2)
-                    continue
-                raise
-        raise RuntimeError(f"Gemini generate_text failed: {last_err}")
+        resp, model = self._call_with_resilience(
+            lambda m: self.client.models.generate_content(
+                model=m,
+                contents=user_prompt,
+                config=types.GenerateContentConfig(
+                    system_instruction=system_prompt,
+                    temperature=temperature,
+                ),
+            )
+        )
+        usage = getattr(resp, "usage_metadata", None)
+        tokens = {
+            "prompt_tokens": int(getattr(usage, "prompt_token_count", 0) or 0),
+            "completion_tokens": int(getattr(usage, "candidates_token_count", 0) or 0),
+        }
+        return (resp.text or "").strip(), tokens, model
 
     def generate_structured(
         self,
@@ -242,40 +306,23 @@ class ResilientGeminiLLM:
         temperature: float = 0.0,
     ) -> tuple[BaseModel, dict[str, int], str]:
         """Generate Pydantic Structured Output; returns (parsed_obj, token_dict, model_used)."""
-        last_err: Exception | None = None
-        for _ in range(len(self.candidates) + 2):
-            model = next((m for m in self.candidates if m not in self._exhausted), None)
-            if model is None:
-                raise RuntimeError(f"All Gemini models exhausted: {last_err}")
-            try:
-                resp = self.client.models.generate_content(
-                    model=model,
-                    contents=user_prompt,
-                    config=types.GenerateContentConfig(
-                        system_instruction=system_prompt,
-                        temperature=temperature,
-                        response_mime_type="application/json",
-                        response_schema=schema,
-                    ),
-                )
-                self.active_model = model
-                usage = getattr(resp, "usage_metadata", None)
-                tokens = {
-                    "prompt_tokens": int(getattr(usage, "prompt_token_count", 0) or 0),
-                    "completion_tokens": int(getattr(usage, "candidates_token_count", 0) or 0),
-                }
-                if resp.parsed is not None and isinstance(resp.parsed, schema):
-                    return resp.parsed, tokens, model
-                return schema.model_validate_json((resp.text or "{}").strip()), tokens, model
-            except Exception as exc:
-                last_err = exc
-                err_s = str(exc)
-                if "404" in err_s or "NOT_FOUND" in err_s or "429" in err_s or "RESOURCE_EXHAUSTED" in err_s:
-                    logger.warning("Gemini model %s unavailable/429; rotating...", model)
-                    self._exhausted.add(model)
-                    continue
-                if "503" in err_s or "UNAVAILABLE" in err_s:
-                    time.sleep(2)
-                    continue
-                raise
-        raise RuntimeError(f"Gemini generate_structured failed: {last_err}")
+        resp, model = self._call_with_resilience(
+            lambda m: self.client.models.generate_content(
+                model=m,
+                contents=user_prompt,
+                config=types.GenerateContentConfig(
+                    system_instruction=system_prompt,
+                    temperature=temperature,
+                    response_mime_type="application/json",
+                    response_schema=schema,
+                ),
+            )
+        )
+        usage = getattr(resp, "usage_metadata", None)
+        tokens = {
+            "prompt_tokens": int(getattr(usage, "prompt_token_count", 0) or 0),
+            "completion_tokens": int(getattr(usage, "candidates_token_count", 0) or 0),
+        }
+        if resp.parsed is not None and isinstance(resp.parsed, schema):
+            return resp.parsed, tokens, model
+        return schema.model_validate_json((resp.text or "{}").strip()), tokens, model

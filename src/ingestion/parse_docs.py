@@ -107,57 +107,79 @@ def ocr_pdf_with_gemini(
     model_name: str,
     exhausted_models: set[str] | None = None,
 ) -> str:
-    """OCR specified PDF pages using Gemini vision (with multi-model rotation & fast quota exit)."""
+    """OCR specified PDF pages using Gemini vision (with RPM backoff & daily-quota rotation)."""
     import time
 
+    from src.agents.state import (
+        DEFAULT_FAST_FALLBACKS,
+        RPM_BACKOFF_SCHEDULE,
+        resolve_gemini_candidates,
+    )
+
     page_markdowns: list[str] = []
-    fallback_models = [
-        model_name,
-        "gemini-3.5-flash-lite",
-        "gemini-3.1-flash-lite",
-        "gemini-3.5-flash",
-        "gemini-3.6-flash",
-        "gemini-3.8-flash",
-    ]
-    seen: set[str] = set()
-    fallback_models = [m for m in fallback_models if m and not (m in seen or seen.add(m))]
+    fallback_models = resolve_gemini_candidates(model_name, DEFAULT_FAST_FALLBACKS)
     exhausted = exhausted_models if exhausted_models is not None else set()
 
     for p_idx in page_indices:
-        png_bytes = render_pdf_page_png(pdf_path, p_idx, scale=2.0)
+        png_bytes = render_pdf_page_png(pdf_path, p_idx, scale=1.5)
         response = None
         last_err: Exception | None = None
 
-        for attempt in range(len(fallback_models) + 3):
-            active_model = next((m for m in fallback_models if m not in exhausted), None)
-            if active_model is None:
-                raise RuntimeError("ALL_OCR_MODELS_QUOTA_EXHAUSTED")
-            logger.info("  [Gemini OCR] %s — page %d (model=%s)", pdf_path.name, p_idx + 1, active_model)
-            try:
-                response = client.models.generate_content(
-                    model=active_model,
-                    contents=[
-                        types.Part.from_bytes(data=png_bytes, mime_type="image/png"),
-                        OCR_PROMPT,
-                    ],
-                    config=types.GenerateContentConfig(temperature=0.0),
-                )
+        for active_model in fallback_models:
+            if active_model in exhausted:
+                continue
+            rpm_attempt = 0
+            while True:
+                logger.info("  [Gemini OCR] %s — page %d (model=%s)", pdf_path.name, p_idx + 1, active_model)
+                try:
+                    response = client.models.generate_content(
+                        model=active_model,
+                        contents=[
+                            types.Part.from_bytes(data=png_bytes, mime_type="image/png"),
+                            OCR_PROMPT,
+                        ],
+                        config=types.GenerateContentConfig(temperature=0.0),
+                    )
+                    break
+                except Exception as exc:
+                    last_err = exc
+                    err_str = str(exc)
+                    if "404" in err_str or "NOT_FOUND" in err_str:
+                        logger.warning("OCR model %s returned 404; rotating...", active_model)
+                        exhausted.add(active_model)
+                        break
+                    if "429" in err_str or "RESOURCE_EXHAUSTED" in err_str:
+                        if "perday" in err_str.lower() or "requests per day" in err_str.lower():
+                            logger.warning("OCR model %s hit daily quota; rotating...", active_model)
+                            exhausted.add(active_model)
+                            break
+                        if rpm_attempt < len(RPM_BACKOFF_SCHEDULE):
+                            wait_s = RPM_BACKOFF_SCHEDULE[rpm_attempt]
+                            rpm_attempt += 1
+                            logger.warning("OCR model %s hit 429 RPM; backing off %ds...", active_model, wait_s)
+                            time.sleep(wait_s)
+                            continue
+                        break
+                    if (
+                        "503" in err_str
+                        or "UNAVAILABLE" in err_str
+                        or "timed out" in err_str.lower()
+                        or "timeout" in err_str.lower()
+                    ):
+                        if rpm_attempt < len(RPM_BACKOFF_SCHEDULE):
+                            wait_s = RPM_BACKOFF_SCHEDULE[rpm_attempt]
+                            rpm_attempt += 1
+                            logger.warning("Transient Gemini 503/timeout; backing off %ds...", wait_s)
+                            time.sleep(wait_s)
+                            continue
+                        break
+                    raise
+            if response is not None:
                 break
-            except Exception as exc:
-                last_err = exc
-                err_str = str(exc)
-                if "404" in err_str or "NOT_FOUND" in err_str or "PerDay" in err_str or "429" in err_str or "RESOURCE_EXHAUSTED" in err_str:
-                    logger.warning("OCR model %s unavailable/quota-limited; rotating...", active_model)
-                    exhausted.add(active_model)
-                    continue
-                if "503" in err_str or "UNAVAILABLE" in err_str:
-                    wait_s = min(2 ** (attempt + 1), 8)
-                    logger.warning("Transient Gemini 503; retrying in %ds...", wait_s)
-                    time.sleep(wait_s)
-                    continue
-                raise
 
         if response is None:
+            if all(m in exhausted for m in fallback_models):
+                raise RuntimeError("ALL_OCR_MODELS_QUOTA_EXHAUSTED")
             raise RuntimeError(f"Gemini OCR failed on page {p_idx + 1}: {last_err}")
 
         page_text = (response.text or "").strip()
@@ -293,7 +315,9 @@ def run_parser(raw_dir: Path, output_dir: Path, force: bool = False) -> list[dic
     load_dotenv()
     api_key = os.getenv("GOOGLE_API_KEY", "").strip()
     gemini_model = os.getenv("GEMINI_FAST_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
-    gemini_client = genai.Client(api_key=api_key) if api_key else None
+    gemini_client = (
+        genai.Client(api_key=api_key, http_options={"timeout": 45000}) if api_key else None
+    )
 
     output_dir.mkdir(parents=True, exist_ok=True)
     metadata_path = raw_dir / "metadata.json"

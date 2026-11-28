@@ -129,22 +129,28 @@ class EntityResolver:
 
         vec: np.ndarray | None = None
         if self.embed_fn is not None:
-            raw_vec = self.embed_fn(clean_name)
-            vec = np.asarray(raw_vec, dtype=np.float32)
-            candidates = self._registry.get(label, [])
-            best_entity: CanonicalEntity | None = None
-            best_sim = -1.0
-            for cand in candidates:
-                if cand.embedding is None:
-                    continue
-                sim = _cosine_similarity(vec, cand.embedding)
-                if sim > best_sim:
-                    best_sim = sim
-                    best_entity = cand
-            if best_entity is not None and best_sim > self.similarity_threshold:
-                self._exact_index[exact_key] = best_entity
-                self.merged_count += 1
-                return best_entity
+            try:
+                raw_vec = self.embed_fn(clean_name)
+                vec = np.asarray(raw_vec, dtype=np.float32)
+            except Exception:  # noqa: BLE001
+                # Gracefully degrade to exact normalized matching if embedding API hits daily quota
+                self.embed_fn = None
+                vec = None
+            if vec is not None:
+                candidates = self._registry.get(label, [])
+                best_entity: CanonicalEntity | None = None
+                best_sim = -1.0
+                for cand in candidates:
+                    if cand.embedding is None:
+                        continue
+                    sim = _cosine_similarity(vec, cand.embedding)
+                    if sim > best_sim:
+                        best_sim = sim
+                        best_entity = cand
+                if best_entity is not None and best_sim > self.similarity_threshold:
+                    self._exact_index[exact_key] = best_entity
+                    self.merged_count += 1
+                    return best_entity
 
         entity = CanonicalEntity(
             entity_id=make_entity_id(label, clean_name),

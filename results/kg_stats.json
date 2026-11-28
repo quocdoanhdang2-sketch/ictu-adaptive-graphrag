@@ -1,28 +1,28 @@
 {
-  "audited_at_utc": "2026-11-27T08:49:11.949813+00:00",
+  "audited_at_utc": "2026-11-28T21:08:01.988993+00:00",
   "summary": {
-    "total_nodes": 1812,
-    "total_edges": 1937,
-    "semantic_entity_total": 75
+    "total_nodes": 3051,
+    "total_edges": 3238,
+    "semantic_entity_total": 76
   },
   "structural_nodes": {
-    "VanBan": 23,
-    "Chuong": 54,
-    "Dieu": 377,
-    "Khoan": 1283
+    "VanBan": 45,
+    "Chuong": 111,
+    "Dieu": 658,
+    "Khoan": 2161
   },
   "semantic_nodes": {
-    "DoiTuong": 28,
+    "DoiTuong": 29,
     "DieuKien": 19,
     "QuyenLoi_NghiaVu": 28,
     "CheTai": 0,
     "NgoaiLe": 0
   },
   "edges_by_type": {
-    "CHUA": 1749,
-    "THAM_CHIEU": 107,
-    "SUA_DOI_BO_SUNG": 0,
-    "AP_DUNG_CHO": 33,
+    "CHUA": 2998,
+    "THAM_CHIEU": 157,
+    "SUA_DOI_BO_SUNG": 1,
+    "AP_DUNG_CHO": 34,
     "YEU_CAU_DIEU_KIEN": 20,
     "DAN_DEN_KET_QUA": 28,
     "CO_NGOAI_LE": 0
@@ -34,9 +34,9 @@
     "vanban_without_khoan": [],
     "cross_references_audit": {
       "chunks_file_found": true,
-      "total_cross_references": 141,
-      "resolved_count": 123,
-      "dangling_count": 18,
+      "total_cross_references": 245,
+      "resolved_count": 188,
+      "dangling_count": 57,
       "dangling_references": [
         {
           "source_node_id": "ICTU_08_2016_TT_BGD_T_66d37b_D2_K1",
@@ -84,15 +84,6 @@
           "reason": "Không tìm thấy VanBan.so_hieu khớp '18/2007/QĐ-BGDĐT' trên Neo4j"
         },
         {
-          "source_node_id": "ICTU_08_2016_TT_BGD_T_66d37b_D5_K2",
-          "doc_id": "ICTU_08_2016_TT_BGD_T_66d37b",
-          "raw_text": "Điều 6 Thông tư số 47/2014/TT-BGDĐT",
-          "target_article": "6",
-          "target_clause": null,
-          "target_doc": "47/2014/TT-BGDĐT",
-          "reason": "Không tìm thấy VanBan.so_hieu khớp '47/2014/TT-BGDĐT' trên Neo4j"
-        },
-        {
           "source_node_id": "ICTU_1121_1997_Q_TTg_0da624_D0_K0",
           "doc_id": "ICTU_1121_1997_Q_TTg_0da624",
           "raw_text": "theo Điều 66",
@@ -118,6 +109,366 @@
           "target_clause": null,
           "target_doc": null,
           "reason": "Không tìm thấy nút đích 'ICTU_1121_1997_Q_TTg_0da624_D2' (hoặc 'ICTU_1121_1997_Q_TTg_0da624_D2') trong cùng văn bản"
+        },
+        {
+          "source_node_id": "ICTU_21_2019_TT_BGD_T_2cbd3e_D2_K2",
+          "doc_id": "ICTU_21_2019_TT_BGD_T_2cbd3e",
+          "raw_text": "quy định tại Điều 18 của Quy chế này",
+          "target_article": "18",
+          "target_clause": null,
+          "target_doc": null,
+          "reason": "Không tìm thấy nút đích 'ICTU_21_2019_TT_BGD_T_2cbd3e_D18' (hoặc 'ICTU_21_2019_TT_BGD_T_2cbd3e_D18') trong cùng văn bản"
+        },
+        {
+          "source_node_id": "ICTU_21_2019_TT_BGD_T_2cbd3e_D5_K2",
+          "doc_id": "ICTU_21_2019_TT_BGD_T_2cbd3e",
+          "raw_text": "quy định tại Điều 25 của Quy chế này",
+          "target_article": "25",
+          "target_clause": null,
+          "target_doc": null,
+          "reason": "Không tìm thấy nút đích 'ICTU_21_2019_TT_BGD_T_2cbd3e_D25' (hoặc 'ICTU_21_2019_TT_BGD_T_2cbd3e_D25') trong cùng văn bản"
+        },
+        {
+          "source_node_id": "ICTU_21_2019_TT_BGD_T_2cbd3e_D5_K2",
+          "doc_id": "ICTU_21_2019_TT_BGD_T_2cbd3e",
+          "raw_text": "Điều 22",
+          "target_article": "22",
+          "target_clause": null,
+          "target_doc": null,
+          "reason": "Không tìm thấy nút đích 'ICTU_21_2019_TT_BGD_T_2cbd3e_D22' (hoặc 'ICTU_21_2019_TT_BGD_T_2cbd3e_D22') trong cùng văn bản"
+        },
+        {
+          "source_node_id": "ICTU_21_2019_TT_BGD_T_2cbd3e_D5_K2",
+          "doc_id": "ICTU_21_2019_TT_BGD_T_2cbd3e",
+          "raw_text": "Điều 23",
+          "target_article": "23",
+          "target_clause": null,
+          "target_doc": null,
+          "reason": "Không tìm thấy nút đích 'ICTU_21_2019_TT_BGD_T_2cbd3e_D23' (hoặc 'ICTU_21_2019_TT_BGD_T_2cbd3e_D23') trong cùng văn bản"
+        },
+        {
+          "source_node_id": "ICTU_21_2019_TT_BGD_T_2cbd3e_D5_K2",
+          "doc_id": "ICTU_21_2019_TT_BGD_T_2cbd3e",
+          "raw_text": "Điều 24 của Quy chế này",
+          "target_article": "24",
+          "target_clause": null,
+          "target_doc": null,
+          "reason": "Không tìm thấy nút đích 'ICTU_21_2019_TT_BGD_T_2cbd3e_D24' (hoặc 'ICTU_21_2019_TT_BGD_T_2cbd3e_D24') trong cùng văn bản"
+        },
+        {
+          "source_node_id": "ICTU_21_2019_TT_BGD_T_2cbd3e_D5_K2",
+          "doc_id": "ICTU_21_2019_TT_BGD_T_2cbd3e",
+          "raw_text": "quy định tại Điều 18 của Quy chế này",
+          "target_article": "18",
+          "target_clause": null,
+          "target_doc": null,
+          "reason": "Không tìm thấy nút đích 'ICTU_21_2019_TT_BGD_T_2cbd3e_D18' (hoặc 'ICTU_21_2019_TT_BGD_T_2cbd3e_D18') trong cùng văn bản"
+        },
+        {
+          "source_node_id": "ICTU_238_2025_N_CP_3cdc96_D6_K2",
+          "doc_id": "ICTU_238_2025_N_CP_3cdc96",
+          "raw_text": "Điều 9",
+          "target_article": "9",
+          "target_clause": null,
+          "target_doc": null,
+          "reason": "Không tìm thấy nút đích 'ICTU_238_2025_N_CP_3cdc96_D9' (hoặc 'ICTU_238_2025_N_CP_3cdc96_D9') trong cùng văn bản"
+        },
+        {
+          "source_node_id": "ICTU_238_2025_N_CP_3cdc96_D18_K5",
+          "doc_id": "ICTU_238_2025_N_CP_3cdc96",
+          "raw_text": "khoản 11 Điều 15",
+          "target_article": "15",
+          "target_clause": "11",
+          "target_doc": null,
+          "reason": "Không tìm thấy nút đích 'ICTU_238_2025_N_CP_3cdc96_D15_K11' (hoặc 'ICTU_238_2025_N_CP_3cdc96_D15') trong cùng văn bản"
+        },
+        {
+          "source_node_id": "ICTU_472_Q_1814eb_D10_K0",
+          "doc_id": "ICTU_472_Q_1814eb",
+          "raw_text": "quy định tại Điều 11 của Quy định này",
+          "target_article": "11",
+          "target_clause": null,
+          "target_doc": null,
+          "reason": "Không tìm thấy nút đích 'ICTU_472_Q_1814eb_D11' (hoặc 'ICTU_472_Q_1814eb_D11') trong cùng văn bản"
+        },
+        {
+          "source_node_id": "ICTU_472_Q_1814eb_D19_K1",
+          "doc_id": "ICTU_472_Q_1814eb",
+          "raw_text": "quy định tại khoản 3 điều 13 của Quy định này",
+          "target_article": "13",
+          "target_clause": "3",
+          "target_doc": null,
+          "reason": "Không tìm thấy nút đích 'ICTU_472_Q_1814eb_D13_K3' (hoặc 'ICTU_472_Q_1814eb_D13') trong cùng văn bản"
+        },
+        {
+          "source_node_id": "ICTU_472_Q_1814eb_D31_K1",
+          "doc_id": "ICTU_472_Q_1814eb",
+          "raw_text": "theo Điều 14",
+          "target_article": "14",
+          "target_clause": null,
+          "target_doc": null,
+          "reason": "Không tìm thấy nút đích 'ICTU_472_Q_1814eb_D14' (hoặc 'ICTU_472_Q_1814eb_D14') trong cùng văn bản"
+        },
+        {
+          "source_node_id": "ICTU_472_Q_1814eb_D32_K1",
+          "doc_id": "ICTU_472_Q_1814eb",
+          "raw_text": "điều 5",
+          "target_article": "5",
+          "target_clause": null,
+          "target_doc": null,
+          "reason": "Không tìm thấy nút đích 'ICTU_472_Q_1814eb_D5' (hoặc 'ICTU_472_Q_1814eb_D5') trong cùng văn bản"
+        },
+        {
+          "source_node_id": "ICTU_472_Q_1814eb_D32_K1",
+          "doc_id": "ICTU_472_Q_1814eb",
+          "raw_text": "quy định tại khoản 3 Điều 27 của Quy định này",
+          "target_article": "27",
+          "target_clause": "3",
+          "target_doc": null,
+          "reason": "Không tìm thấy nút đích 'ICTU_472_Q_1814eb_D27_K3' (hoặc 'ICTU_472_Q_1814eb_D27') trong cùng văn bản"
+        },
+        {
+          "source_node_id": "ICTU_520_Q_HCNTT_TT_ba4054_D1_K1",
+          "doc_id": "ICTU_520_Q_HCNTT_TT_ba4054",
+          "raw_text": "Điều 14 của Quyết định số 472/QĐ-ĐHCNTT&TT",
+          "target_article": "14",
+          "target_clause": null,
+          "target_doc": "472/QĐ-ĐHCNTT&TT",
+          "reason": "Không tìm thấy VanBan.so_hieu khớp '472/QĐ-ĐHCNTT&TT' trên Neo4j"
+        },
+        {
+          "source_node_id": "ICTU_520_Q_HCNTT_TT_ba4054_D1_K1",
+          "doc_id": "ICTU_520_Q_HCNTT_TT_ba4054",
+          "raw_text": "Điều 14",
+          "target_article": "14",
+          "target_clause": null,
+          "target_doc": null,
+          "reason": "Không tìm thấy nút đích 'ICTU_520_Q_HCNTT_TT_ba4054_D14' (hoặc 'ICTU_520_Q_HCNTT_TT_ba4054_D14') trong cùng văn bản"
+        },
+        {
+          "source_node_id": "ICTU_520_Q_HCNTT_TT_ba4054_D1_K2",
+          "doc_id": "ICTU_520_Q_HCNTT_TT_ba4054",
+          "raw_text": "Điều 14 của Quyết định số 472/QĐ-ĐHCNTT&TT",
+          "target_article": "14",
+          "target_clause": null,
+          "target_doc": "472/QĐ-ĐHCNTT&TT",
+          "reason": "Không tìm thấy VanBan.so_hieu khớp '472/QĐ-ĐHCNTT&TT' trên Neo4j"
+        },
+        {
+          "source_node_id": "ICTU_520_Q_HCNTT_TT_ba4054_D1_K3",
+          "doc_id": "ICTU_520_Q_HCNTT_TT_ba4054",
+          "raw_text": "Điều 14 của Quyết định số 472/QĐ-ĐHCNTT&TT",
+          "target_article": "14",
+          "target_clause": null,
+          "target_doc": "472/QĐ-ĐHCNTT&TT",
+          "reason": "Không tìm thấy VanBan.so_hieu khớp '472/QĐ-ĐHCNTT&TT' trên Neo4j"
+        },
+        {
+          "source_node_id": "ICTU_520_Q_HCNTT_TT_ba4054_D1_K4",
+          "doc_id": "ICTU_520_Q_HCNTT_TT_ba4054",
+          "raw_text": "Điều 14 của Quyết định số 472/QĐ-ĐHCNTT&TT",
+          "target_article": "14",
+          "target_clause": null,
+          "target_doc": "472/QĐ-ĐHCNTT&TT",
+          "reason": "Không tìm thấy VanBan.so_hieu khớp '472/QĐ-ĐHCNTT&TT' trên Neo4j"
+        },
+        {
+          "source_node_id": "ICTU_520_Q_HCNTT_TT_ba4054_D1_K5",
+          "doc_id": "ICTU_520_Q_HCNTT_TT_ba4054",
+          "raw_text": "Điều 14 của Quyết định số 472/QĐ-ĐHCNTT&TT",
+          "target_article": "14",
+          "target_clause": null,
+          "target_doc": "472/QĐ-ĐHCNTT&TT",
+          "reason": "Không tìm thấy VanBan.so_hieu khớp '472/QĐ-ĐHCNTT&TT' trên Neo4j"
+        },
+        {
+          "source_node_id": "ICTU_580_Q_HCNTT_TT_7589ee_D22_K4",
+          "doc_id": "ICTU_580_Q_HCNTT_TT_7589ee",
+          "raw_text": "quy định tại khoản 1 Điều 19 của Quy định này",
+          "target_article": "19",
+          "target_clause": "1",
+          "target_doc": null,
+          "reason": "Không tìm thấy nút đích 'ICTU_580_Q_HCNTT_TT_7589ee_D19_K1' (hoặc 'ICTU_580_Q_HCNTT_TT_7589ee_D19') trong cùng văn bản"
+        },
+        {
+          "source_node_id": "ICTU_989_Q_HCNTT_TT_899467_D4_K3",
+          "doc_id": "ICTU_989_Q_HCNTT_TT_899467",
+          "raw_text": "theo Điều 8",
+          "target_article": "8",
+          "target_clause": null,
+          "target_doc": null,
+          "reason": "Không tìm thấy nút đích 'ICTU_989_Q_HCNTT_TT_899467_D8' (hoặc 'ICTU_989_Q_HCNTT_TT_899467_D8') trong cùng văn bản"
+        },
+        {
+          "source_node_id": "ICTU_989_Q_HCNTT_TT_899467_D8_K1",
+          "doc_id": "ICTU_989_Q_HCNTT_TT_899467",
+          "raw_text": "quy định tại Điều 4",
+          "target_article": "4",
+          "target_clause": null,
+          "target_doc": null,
+          "reason": "Không tìm thấy nút đích 'ICTU_989_Q_HCNTT_TT_899467_D4' (hoặc 'ICTU_989_Q_HCNTT_TT_899467_D4') trong cùng văn bản"
+        },
+        {
+          "source_node_id": "ICTU_989_Q_HCNTT_TT_899467_D8_K1",
+          "doc_id": "ICTU_989_Q_HCNTT_TT_899467",
+          "raw_text": "Điều 5",
+          "target_article": "5",
+          "target_clause": null,
+          "target_doc": null,
+          "reason": "Không tìm thấy nút đích 'ICTU_989_Q_HCNTT_TT_899467_D5' (hoặc 'ICTU_989_Q_HCNTT_TT_899467_D5') trong cùng văn bản"
+        },
+        {
+          "source_node_id": "ICTU_989_Q_HCNTT_TT_899467_D8_K1",
+          "doc_id": "ICTU_989_Q_HCNTT_TT_899467",
+          "raw_text": "Điều 6 của Quy định này",
+          "target_article": "6",
+          "target_clause": null,
+          "target_doc": null,
+          "reason": "Không tìm thấy nút đích 'ICTU_989_Q_HCNTT_TT_899467_D6' (hoặc 'ICTU_989_Q_HCNTT_TT_899467_D6') trong cùng văn bản"
+        },
+        {
+          "source_node_id": "ICTU_989_Q_HCNTT_TT_899467_D9_K1",
+          "doc_id": "ICTU_989_Q_HCNTT_TT_899467",
+          "raw_text": "quy định tại Điều 4",
+          "target_article": "4",
+          "target_clause": null,
+          "target_doc": null,
+          "reason": "Không tìm thấy nút đích 'ICTU_989_Q_HCNTT_TT_899467_D4' (hoặc 'ICTU_989_Q_HCNTT_TT_899467_D4') trong cùng văn bản"
+        },
+        {
+          "source_node_id": "ICTU_989_Q_HCNTT_TT_899467_D9_K1",
+          "doc_id": "ICTU_989_Q_HCNTT_TT_899467",
+          "raw_text": "Điều 5",
+          "target_article": "5",
+          "target_clause": null,
+          "target_doc": null,
+          "reason": "Không tìm thấy nút đích 'ICTU_989_Q_HCNTT_TT_899467_D5' (hoặc 'ICTU_989_Q_HCNTT_TT_899467_D5') trong cùng văn bản"
+        },
+        {
+          "source_node_id": "ICTU_989_Q_HCNTT_TT_899467_D9_K1",
+          "doc_id": "ICTU_989_Q_HCNTT_TT_899467",
+          "raw_text": "Điều 6 của Quy định này",
+          "target_article": "6",
+          "target_clause": null,
+          "target_doc": null,
+          "reason": "Không tìm thấy nút đích 'ICTU_989_Q_HCNTT_TT_899467_D6' (hoặc 'ICTU_989_Q_HCNTT_TT_899467_D6') trong cùng văn bản"
+        },
+        {
+          "source_node_id": "ICTU_989_Q_HCNTT_TT_899467_D9_K2",
+          "doc_id": "ICTU_989_Q_HCNTT_TT_899467",
+          "raw_text": "quy định tại Điều 7 của Quy định này",
+          "target_article": "7",
+          "target_clause": null,
+          "target_doc": null,
+          "reason": "Không tìm thấy nút đích 'ICTU_989_Q_HCNTT_TT_899467_D7' (hoặc 'ICTU_989_Q_HCNTT_TT_899467_D7') trong cùng văn bản"
+        },
+        {
+          "source_node_id": "ICTU_989_Q_HCNTT_TT_899467_D14_K1",
+          "doc_id": "ICTU_989_Q_HCNTT_TT_899467",
+          "raw_text": "quy định tại Điều 4",
+          "target_article": "4",
+          "target_clause": null,
+          "target_doc": null,
+          "reason": "Không tìm thấy nút đích 'ICTU_989_Q_HCNTT_TT_899467_D4' (hoặc 'ICTU_989_Q_HCNTT_TT_899467_D4') trong cùng văn bản"
+        },
+        {
+          "source_node_id": "ICTU_989_Q_HCNTT_TT_899467_D14_K1",
+          "doc_id": "ICTU_989_Q_HCNTT_TT_899467",
+          "raw_text": "Điều 5 của Quy định này",
+          "target_article": "5",
+          "target_clause": null,
+          "target_doc": null,
+          "reason": "Không tìm thấy nút đích 'ICTU_989_Q_HCNTT_TT_899467_D5' (hoặc 'ICTU_989_Q_HCNTT_TT_899467_D5') trong cùng văn bản"
+        },
+        {
+          "source_node_id": "ICTU_989_Q_HCNTT_TT_899467_D14_K2",
+          "doc_id": "ICTU_989_Q_HCNTT_TT_899467",
+          "raw_text": "tại Điều 5",
+          "target_article": "5",
+          "target_clause": null,
+          "target_doc": null,
+          "reason": "Không tìm thấy nút đích 'ICTU_989_Q_HCNTT_TT_899467_D5' (hoặc 'ICTU_989_Q_HCNTT_TT_899467_D5') trong cùng văn bản"
+        },
+        {
+          "source_node_id": "ICTU_989_Q_HCNTT_TT_899467_D14_K2",
+          "doc_id": "ICTU_989_Q_HCNTT_TT_899467",
+          "raw_text": "Điều 6",
+          "target_article": "6",
+          "target_clause": null,
+          "target_doc": null,
+          "reason": "Không tìm thấy nút đích 'ICTU_989_Q_HCNTT_TT_899467_D6' (hoặc 'ICTU_989_Q_HCNTT_TT_899467_D6') trong cùng văn bản"
+        },
+        {
+          "source_node_id": "ICTU_DAO_TAO_NOI_BO_641466_D3_K3",
+          "doc_id": "ICTU_DAO_TAO_NOI_BO_641466",
+          "raw_text": "Điều 2 của Quy định này",
+          "target_article": "2",
+          "target_clause": null,
+          "target_doc": null,
+          "reason": "Không tìm thấy nút đích 'ICTU_DAO_TAO_NOI_BO_641466_D2' (hoặc 'ICTU_DAO_TAO_NOI_BO_641466_D2') trong cùng văn bản"
+        },
+        {
+          "source_node_id": "ICTU_DAO_TAO_NOI_BO_8ede8e_D3_K0",
+          "doc_id": "ICTU_DAO_TAO_NOI_BO_8ede8e",
+          "raw_text": "điều 3",
+          "target_article": "3",
+          "target_clause": null,
+          "target_doc": null,
+          "reason": "Không tìm thấy nút đích 'ICTU_DAO_TAO_NOI_BO_8ede8e_D3' (hoặc 'ICTU_DAO_TAO_NOI_BO_8ede8e_D3') trong cùng văn bản"
+        },
+        {
+          "source_node_id": "ICTU_DAO_TAO_NOI_BO_be91d1_D3_K0",
+          "doc_id": "ICTU_DAO_TAO_NOI_BO_be91d1",
+          "raw_text": "điều 3",
+          "target_article": "3",
+          "target_clause": null,
+          "target_doc": null,
+          "reason": "Không tìm thấy nút đích 'ICTU_DAO_TAO_NOI_BO_be91d1_D3' (hoặc 'ICTU_DAO_TAO_NOI_BO_be91d1_D3') trong cùng văn bản"
+        },
+        {
+          "source_node_id": "ICTU_DAO_TAO_NOI_BO_ce0f4a_D3_K0",
+          "doc_id": "ICTU_DAO_TAO_NOI_BO_ce0f4a",
+          "raw_text": "điều 3",
+          "target_article": "3",
+          "target_clause": null,
+          "target_doc": null,
+          "reason": "Không tìm thấy nút đích 'ICTU_DAO_TAO_NOI_BO_ce0f4a_D3' (hoặc 'ICTU_DAO_TAO_NOI_BO_ce0f4a_D3') trong cùng văn bản"
+        },
+        {
+          "source_node_id": "ICTU_DAO_TAO_NOI_BO_ce0f4a_D14_K6",
+          "doc_id": "ICTU_DAO_TAO_NOI_BO_ce0f4a",
+          "raw_text": "quy định tại Điều 18 Quy định này",
+          "target_article": "18",
+          "target_clause": null,
+          "target_doc": null,
+          "reason": "Không tìm thấy nút đích 'ICTU_DAO_TAO_NOI_BO_ce0f4a_D18' (hoặc 'ICTU_DAO_TAO_NOI_BO_ce0f4a_D18') trong cùng văn bản"
+        },
+        {
+          "source_node_id": "ICTU_DAO_TAO_NOI_BO_ce0f4a_D14_K7",
+          "doc_id": "ICTU_DAO_TAO_NOI_BO_ce0f4a",
+          "raw_text": "quy định tại Điều 4 của Quy định này",
+          "target_article": "4",
+          "target_clause": null,
+          "target_doc": null,
+          "reason": "Không tìm thấy nút đích 'ICTU_DAO_TAO_NOI_BO_ce0f4a_D4' (hoặc 'ICTU_DAO_TAO_NOI_BO_ce0f4a_D4') trong cùng văn bản"
+        },
+        {
+          "source_node_id": "ICTU_DAO_TAO_NOI_BO_ce0f4a_D20_K4",
+          "doc_id": "ICTU_DAO_TAO_NOI_BO_ce0f4a",
+          "raw_text": "quy định tại khoản 2 Điều 6 Quy định này",
+          "target_article": "6",
+          "target_clause": "2",
+          "target_doc": null,
+          "reason": "Không tìm thấy nút đích 'ICTU_DAO_TAO_NOI_BO_ce0f4a_D6_K2' (hoặc 'ICTU_DAO_TAO_NOI_BO_ce0f4a_D6') trong cùng văn bản"
+        },
+        {
+          "source_node_id": "ICTU_DAO_TAO_NOI_BO_ce0f4a_D22_K0",
+          "doc_id": "ICTU_DAO_TAO_NOI_BO_ce0f4a",
+          "raw_text": "điều 3",
+          "target_article": "3",
+          "target_clause": null,
+          "target_doc": null,
+          "reason": "Không tìm thấy nút đích 'ICTU_DAO_TAO_NOI_BO_ce0f4a_D3' (hoặc 'ICTU_DAO_TAO_NOI_BO_ce0f4a_D3') trong cùng văn bản"
         },
         {
           "source_node_id": "ICTU_DAO_TAO_PHAP_QUY_c4be80_D9_K3",
@@ -225,6 +576,16 @@
       "total_degree": 29
     },
     {
+      "id": "ICTU_679_Q_HCNTT_TT_5c49cf_D3",
+      "labels": [
+        "Dieu"
+      ],
+      "title": "Thủ trưởng các đơn vị và các cá nhân có liên quan chịu trách nhiệm thi hành Quyết định này./.",
+      "in_degree": 1,
+      "out_degree": 20,
+      "total_degree": 21
+    },
+    {
       "id": "ICTU_25_2006_Q_BGD_T_4c02b0",
       "labels": [
         "VanBan"
@@ -232,6 +593,16 @@
       "title": "Trích Quyết định số 25/2006/QĐ-BGDĐT: Quy chế đào tạo đại học cao đẳng hệ chính quy của Bộ trưởng bộ giáo dục và Đào tạo",
       "in_degree": 0,
       "out_degree": 19,
+      "total_degree": 19
+    },
+    {
+      "id": "ICTU_488_Q_HCNTT_TT_b827c3_CI",
+      "labels": [
+        "Chuong"
+      ],
+      "title": "### QUY ĐỊNH CHUNG",
+      "in_degree": 1,
+      "out_degree": 18,
       "total_degree": 19
     },
     {
@@ -265,6 +636,26 @@
       "total_degree": 15
     },
     {
+      "id": "ICTU_256_Q_HCNTT_TT_976a7a_D5",
+      "labels": [
+        "Dieu"
+      ],
+      "title": "Quyền của người học",
+      "in_degree": 1,
+      "out_degree": 14,
+      "total_degree": 15
+    },
+    {
+      "id": "ICTU_238_2025_N_CP_3cdc96_D10",
+      "labels": [
+        "Dieu"
+      ],
+      "title": "Học phí đối với giáo dục đại học",
+      "in_degree": 2,
+      "out_degree": 13,
+      "total_degree": 15
+    },
+    {
       "id": "ICTU_1010_Q_4da147_D3",
       "labels": [
         "Dieu"
@@ -295,6 +686,16 @@
       "total_degree": 14
     },
     {
+      "id": "ICTU_256_Q_HCNTT_TT_976a7a_D6",
+      "labels": [
+        "Dieu"
+      ],
+      "title": "Nhiệm vụ của người học",
+      "in_degree": 1,
+      "out_degree": 13,
+      "total_degree": 14
+    },
+    {
       "id": "ICTU_DAO_TAO_PHAP_QUY_c8c95a_CII",
       "labels": [
         "Chuong"
@@ -303,56 +704,6 @@
       "in_degree": 1,
       "out_degree": 13,
       "total_degree": 14
-    },
-    {
-      "id": "ICTU_1468_Q_HCNTT_TT_c338ff_D8",
-      "labels": [
-        "Dieu"
-      ],
-      "title": "Quyền hạn của chủ nhiệm lớp và hỗ trợ sinh viên",
-      "in_degree": 1,
-      "out_degree": 12,
-      "total_degree": 13
-    },
-    {
-      "id": "ICTU_113_Q_HCNTT_TT_735403",
-      "labels": [
-        "VanBan"
-      ],
-      "title": "Xem tại đây",
-      "in_degree": 0,
-      "out_degree": 12,
-      "total_degree": 12
-    },
-    {
-      "id": "ICTU_10_2016_TT_BGD_T_810db6_D4",
-      "labels": [
-        "Dieu"
-      ],
-      "title": "Nhiệm vụ của sinh viên",
-      "in_degree": 1,
-      "out_degree": 11,
-      "total_degree": 12
-    },
-    {
-      "id": "ICTU_1117_Q_HCNTT_TT_a74e17_D3_K1",
-      "labels": [
-        "Khoan"
-      ],
-      "title": "[QĐ số 1117/QĐ-ĐHCNTT&TT V/v ban hành Quy định đào tạo trình độ đại học áp dụng cơ chế đặc thù tại Trường ĐH CNTT&TT > Chương I > Điều 3 > Khoản 1]",
-      "in_degree": 1,
-      "out_degree": 11,
-      "total_degree": 12
-    },
-    {
-      "id": "ICTU_DAO_TAO_PHAP_QUY_94ac7d_CIV",
-      "labels": [
-        "Chuong"
-      ],
-      "title": "HOẠT ĐỘNG ĐÀO TẠO",
-      "in_degree": 1,
-      "out_degree": 11,
-      "total_degree": 12
     }
   ],
   "indexes": [

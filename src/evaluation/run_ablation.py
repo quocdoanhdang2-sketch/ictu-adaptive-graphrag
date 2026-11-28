@@ -96,6 +96,21 @@ def append_checkpoint(ckpt_path: Path, record: dict[str, Any]) -> None:
         fh.write(json.dumps(record, ensure_ascii=False) + "\n")
 
 
+def save_checkpoint_all(ckpt_path: Path, records: list[dict[str, Any]]) -> None:
+    """Overwrite a mode checkpoint JSONL file with all records (including RAGAS scores)."""
+    ckpt_path.parent.mkdir(parents=True, exist_ok=True)
+    lines = [json.dumps(rec, ensure_ascii=False) for rec in records]
+    content = "\n".join(lines) + ("\n" if lines else "")
+    ckpt_path.write_text(content, encoding="utf-8")
+
+
+def _is_ragas_scored(rec: dict[str, Any]) -> bool:
+    """Return True if a checkpoint record already has persisted RAGAS Judge scores."""
+    if rec.get("ragas_scored"):
+        return True
+    return float(rec.get("faithfulness", 0.0)) > 0.0 or float(rec.get("answer_correctness", 0.0)) > 0.0
+
+
 def compute_router_accuracy(records: list[dict[str, Any]]) -> float | None:
     """Compute fraction of labeled items whose predicted strategy matches expected_strategy."""
     labeled = [r for r in records if r.get("expected_strategy")]
@@ -425,7 +440,10 @@ def run_ablation_study(
             for item in eval_items:
                 qid = item["id"]
                 if qid in done_map:
-                    mode_records.append(done_map[qid])
+                    cached = done_map[qid]
+                    cached.setdefault("user_profile", item.get("user_profile") or {})
+                    cached.setdefault("chat_history", item.get("chat_history") or [])
+                    mode_records.append(cached)
                     continue
                 state = run_query(
                     question=item["question"],
@@ -445,6 +463,8 @@ def run_ablation_study(
                     "mode": mode,
                     "question": item["question"],
                     "ground_truth": item["ground_truth"],
+                    "user_profile": item.get("user_profile") or {},
+                    "chat_history": item.get("chat_history") or [],
                     "answer": state.get("final_answer", ""),
                     "contexts": [c.get("content", "") for c in (state.get("retrieved_chunks") or [])],
                     "strategy": state.get("strategy", ""),
@@ -466,11 +486,42 @@ def run_ablation_study(
                     "context_recall": 0.0,
                 }
                 for rec in mode_records:
-                    rec.update(ragas_means)
+                    for metric_k, metric_v in ragas_means.items():
+                        rec.setdefault(metric_k, metric_v)
             else:
-                ragas_means, per_sample = evaluate_mode_with_ragas(mode_records)
-                for rec, sc in zip(mode_records, per_sample, strict=True):
-                    rec.update(sc)
+                unscored = [r for r in mode_records if not _is_ragas_scored(r)]
+                if unscored:
+                    logger.info(
+                        "[RAGAS] Mode=%s | scoring %d/%d unscored records (skipping %d already scored)",
+                        mode,
+                        len(unscored),
+                        len(mode_records),
+                        len(mode_records) - len(unscored),
+                    )
+                    _, per_sample = evaluate_mode_with_ragas(unscored)
+                    for rec, sc in zip(unscored, per_sample, strict=True):
+                        rec.update(sc)
+                        rec["ragas_scored"] = True
+                    save_checkpoint_all(ckpt_path, mode_records)
+                else:
+                    logger.info(
+                        "[RAGAS] Mode=%s | all %d records already scored in checkpoint — skipping OpenAI Judge.",
+                        mode,
+                        len(mode_records),
+                    )
+                n_rec = max(len(mode_records), 1)
+                ragas_means = {
+                    "faithfulness": round(sum(float(r.get("faithfulness", 0.0)) for r in mode_records) / n_rec, 4),
+                    "answer_correctness": round(
+                        sum(float(r.get("answer_correctness", 0.0)) for r in mode_records) / n_rec, 4
+                    ),
+                    "context_precision": round(
+                        sum(float(r.get("context_precision", 0.0)) for r in mode_records) / n_rec, 4
+                    ),
+                    "context_recall": round(
+                        sum(float(r.get("context_recall", 0.0)) for r in mode_records) / n_rec, 4
+                    ),
+                }
 
             records_by_mode[mode] = mode_records
             avg_lat = round(sum(r["latency_sec"] for r in mode_records) / max(len(mode_records), 1), 3)
