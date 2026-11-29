@@ -178,7 +178,12 @@ def resolve_gemini_candidates(
     extras = [m.strip() for m in env_raw.split(",") if m.strip()] if env_raw else list(defaults)
     ordered = [primary, *extras]
     seen: set[str] = set()
-    return [m for m in ordered if m and not (m in seen or seen.add(m))]
+    result: list[str] = []
+    for m in ordered:
+        if m and m not in seen:
+            seen.add(m)
+            result.append(m)
+    return result
 
 
 def _is_daily_quota_error(err_str: str) -> bool:

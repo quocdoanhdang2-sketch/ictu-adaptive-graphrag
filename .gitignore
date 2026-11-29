@@ -9,8 +9,11 @@ neo4j_data/
 neo4j_logs/
 backups/*.dump
 
-# Local Demo SQLite cache
+# Local Demo SQLite cache & Chainlit uploads
 data/demo_cache.sqlite
+.files/
+project_snapshot.md
+results/checkpoints/
 
 # Python environments & caches
 .venv/

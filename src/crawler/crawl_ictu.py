@@ -205,7 +205,7 @@ def extract_issued_date(text: str) -> str | None:
 
 
 def make_doc_id(decision_number: str | None, url: str, category: str) -> str:
-    short_hash = hashlib.md5(url.encode("utf-8")).hexdigest()[:6]
+    short_hash = hashlib.md5(url.encode("utf-8"), usedforsecurity=False).hexdigest()[:6]
     if decision_number:
         slug = re.sub(r"[^A-Za-z0-9]+", "_", decision_number).strip("_")
         slug = slug[:36]
@@ -233,7 +233,8 @@ def extract_links_from_html(html: str, page_url: str, category: str) -> list[Doc
     found: dict[str, DocumentMetadata] = {}
 
     for a_tag in soup.find_all("a", href=True):
-        raw_href = a_tag.get("href", "").strip()
+        href_val = a_tag.get("href")
+        raw_href = (href_val[0] if isinstance(href_val, list) else str(href_val or "")).strip()
         full_url = urljoin(page_url, raw_href)
         if not is_document_link(full_url):
             continue
@@ -360,7 +361,7 @@ def download_via_httpx(doc: DocumentMetadata, output_dir: Path, timeout: float =
         )
     }
     try:
-        with httpx.Client(follow_redirects=True, timeout=timeout, verify=False, headers=headers) as client:
+        with httpx.Client(follow_redirects=True, timeout=timeout, verify=True, headers=headers) as client:
             resp = client.get(doc.source_url)
             if resp.status_code != 200:
                 return False, f"HTTP {resp.status_code}", None

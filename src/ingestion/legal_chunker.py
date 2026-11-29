@@ -39,9 +39,51 @@ CHUONG_RE = re.compile(
 )
 
 DIEU_RE = re.compile(
-    r"^(?:#{1,4}\s*)?(?:\*{1,2})?Điều\s+(\d+[a-zA-Z]?)\s*[\.:–\-]\s*(.+?)(?:\*{1,2})?\s*$",
-    re.MULTILINE | re.UNICODE,
+    r"^(?:#{1,4}\s*)?(?:\*{1,2})?Điều\s+(\d+[a-zA-Z]?)\s*[\.:–\-]\s*(.*?)(?:\*{1,2})?\s*$",
+    re.MULTILINE | re.IGNORECASE | re.UNICODE,
 )
+
+GENERIC_BUTTON_TITLES: frozenset[str] = frozenset(
+    {
+        "xem tại đây",
+        "tải về",
+        "chi tiết",
+        "download",
+        "xem chi tiết",
+        "tại đây",
+        "xem thêm",
+        "xem văn bản",
+    }
+)
+
+
+def resolve_document_title(doc_title: str, markdown_text: str) -> str:
+    """Replace generic button titles (e.g. 'Xem tại đây') with the real heading from Markdown."""
+    clean = normalize_nfc(doc_title).strip()
+    if clean and clean.lower() not in GENERIC_BUTTON_TITLES and len(clean) >= 8:
+        return clean
+
+    skip_prefixes = (
+        "cộng hòa xã hội",
+        "cộng hoà xã hội",
+        "độc lập - tự do",
+        "độc lập – tự do",
+        "đại học thái nguyên",
+        "trường đại học công nghệ",
+        "bộ giáo dục",
+        "số:",
+        "---",
+    )
+    for raw_line in normalize_nfc(markdown_text).splitlines()[:40]:
+        line = re.sub(r"^[#*\-\s_]+|[#*\s_]+$", "", raw_line).strip()
+        if len(line) < 12 or line.startswith("|"):
+            continue
+        low = line.lower()
+        if any(low.startswith(p) for p in skip_prefixes):
+            continue
+        if any(kw in low for kw in ("quy chế", "quy định", "quyết định", "hướng dẫn", "thông tư", "nghị định")):
+            return line[:200]
+    return clean or "Văn bản quy chế ICTU"
 
 # Clause numbering at start of line (avoiding Markdown table lines starting with |)
 KHOAN_RE = re.compile(
@@ -225,9 +267,9 @@ def extract_amendments(text: str) -> list[AmendmentSignal]:
     for m in AMENDMENT_DOC_RE.finditer(text):
         action = _normalize_action(m.group(1))
         doc_num = m.group(2).strip(".,;:) ")
-        key = (action, None, None, doc_num)
-        if key not in seen:
-            seen.add(key)
+        doc_key: tuple[str, str | None, str | None, str | None] = (action, None, None, doc_num)
+        if doc_key not in seen:
+            seen.add(doc_key)
             signals.append(
                 AmendmentSignal(
                     action=action,
@@ -264,9 +306,9 @@ def extract_temporal_relations(text: str) -> list[TemporalRelation]:
     for m in TEMPORAL_EXPIRY_RE.finditer(text):
         action = "het_hieu_luc" if "hết" in m.group(1).lower() else "co_hieu_luc"
         eff_date = m.group(2).strip(".,;:) ")
-        key = (action, None, eff_date)
-        if key not in seen:
-            seen.add(key)
+        exp_key: tuple[str, str | None, str | None] = (action, None, eff_date)
+        if exp_key not in seen:
+            seen.add(exp_key)
             relations.append(
                 TemporalRelation(
                     action=action,
@@ -413,7 +455,7 @@ def chunk_legal_markdown(
 ) -> list[LegalChunk]:
     """Parse a Vietnamese legal Markdown document into hierarchical LegalChunks."""
     text = normalize_nfc(markdown_text)
-    doc_title = normalize_nfc(doc_title)
+    doc_title = resolve_document_title(doc_title, text)
 
     # Collect chapter positions so each article inherits its enclosing chapter
     chapters: list[tuple[int, str, str]] = []
@@ -444,7 +486,7 @@ def chunk_legal_markdown(
     if article_matches:
         for i, m in enumerate(article_matches):
             art_num = m.group(1).strip()
-            art_title = m.group(2).strip(" *#")
+            art_title = (m.group(2) or "").strip(" *#")
             start_body = m.end()
             end_body = article_matches[i + 1].start() if i + 1 < len(article_matches) else len(text)
             # Trim next chapter heading if it appears before the next article
@@ -453,6 +495,14 @@ def chunk_legal_markdown(
             if next_ch:
                 body = body[: next_ch.start()]
             body = body.strip()
+
+            # Support "Điều X." where the title appears on the immediately following line
+            if not art_title and body:
+                body_lines = body.splitlines()
+                first_cand = body_lines[0].strip(" *#")
+                if first_cand and not KHOAN_RE.match(body_lines[0]) and not first_cand.startswith("|"):
+                    art_title = first_cand
+                    body = "\n".join(body_lines[1:]).strip()
 
             ch_num, ch_title = find_chapter_for_pos(m.start())
             clause_pairs = _split_article_into_clauses(body)

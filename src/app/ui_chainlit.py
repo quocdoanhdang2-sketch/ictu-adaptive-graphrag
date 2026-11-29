@@ -158,7 +158,7 @@ def _get_or_init_workflow():
 
 
 @cl.set_starters
-async def set_starters() -> list[cl.Starter]:
+async def set_starters(_user: Any = None) -> list[cl.Starter]:
     """4 quick-click defense demo starters covering all major ICTU query archetypes."""
     return [
         cl.Starter(
@@ -201,28 +201,27 @@ async def on_chat_start() -> None:
     )
     cl.user_session.set("chat_history", [])
 
-    await cl.ChatSettings(
-        [
-            Select(
-                id="mode_selector",
-                label="Chế độ hệ thống (So sánh trực tiếp)",
-                values=list(MODE_LABELS.keys()),
-                initial_index=0,
-            ),
-            Select(
-                id="program_type",
-                label="Hệ đào tạo (User Profile)",
-                values=PROGRAM_OPTIONS,
-                initial_index=0,
-            ),
-            Select(
-                id="cohort",
-                label="Khóa sinh viên (User Profile)",
-                values=list(COHORT_MAP.keys()),
-                initial_index=1,
-            ),
-        ]
-    ).send()
+    settings_widgets: list[Any] = [
+        Select(
+            id="mode_selector",
+            label="Chế độ hệ thống (So sánh trực tiếp)",
+            values=list(MODE_LABELS.keys()),
+            initial_index=0,
+        ),
+        Select(
+            id="program_type",
+            label="Hệ đào tạo (User Profile)",
+            values=PROGRAM_OPTIONS,
+            initial_index=0,
+        ),
+        Select(
+            id="cohort",
+            label="Khóa sinh viên (User Profile)",
+            values=list(COHORT_MAP.keys()),
+            initial_index=1,
+        ),
+    ]
+    await cl.ChatSettings(settings_widgets).send()
 
     await cl.Message(
         content=(
@@ -276,7 +275,8 @@ async def on_message(message: cl.Message) -> None:
     history: list[dict[str, str]] = cl.user_session.get("chat_history") or []
 
     cache = DemoCache()
-    cached = cache.get(user_query, mode, user_profile)
+    recent_for_cache = history[-4:]
+    cached = cache.get(user_query, mode, user_profile, chat_history=recent_for_cache)
     cache_hit = cached is not None
     if cached is not None:
         result: AgentState = cached  # type: ignore[assignment]
@@ -294,7 +294,7 @@ async def on_message(message: cl.Message) -> None:
             init_state,
             {"recursion_limit": 15},
         )
-        cache.set(user_query, mode, user_profile, dict(result))
+        cache.set(user_query, mode, user_profile, dict(result), chat_history=recent_for_cache)
 
     # Render each executed Agent step using cl.Step
     for log_item in result.get("trace_logs") or []:

@@ -235,12 +235,12 @@ relationships:
 
 indexes:
   vector:
-    - name: "khoan_embedding_idx"
+    - name: "khoan_vector_index"
       label: "Khoan"
       property: "embedding"
       dimensions: 768
       similarity_function: "cosine"
   fulltext:
-    - name: "khoan_fulltext_idx"
-      labels: ["Khoan", "Dieu"]
-      properties: ["content", "title"]
+    - name: "khoan_fulltext_index"
+      labels: ["Khoan"]
+      properties: ["content", "breadcrumb"]

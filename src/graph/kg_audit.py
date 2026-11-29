@@ -62,12 +62,11 @@ def detect_dangling_cross_references(
         for r in neo4j.execute_read_only("MATCH (d:Dieu) RETURN d.node_id AS id")
         if r.get("id")
     }
-    so_hieu_list = [
-        str(r["so_hieu"]).lower()
+    vanban_refs = [
+        (str(r.get("so_hieu") or "").lower(), str(r.get("title") or "").lower())
         for r in neo4j.execute_read_only(
-            "MATCH (v:VanBan) WHERE v.so_hieu IS NOT NULL RETURN v.so_hieu AS so_hieu"
+            "MATCH (v:VanBan) RETURN v.so_hieu AS so_hieu, v.title AS title"
         )
-        if r.get("so_hieu")
     ]
 
     total_refs = 0
@@ -92,10 +91,10 @@ def detect_dangling_cross_references(
             reason = ""
             if target_doc:
                 td_low = str(target_doc).lower()
-                if any(td_low in sh for sh in so_hieu_list):
+                if any((sh and td_low in sh) or (tt and td_low in tt) for sh, tt in vanban_refs):
                     found = True
                 else:
-                    reason = f"Không tìm thấy VanBan.so_hieu khớp '{target_doc}' trên Neo4j"
+                    reason = f"Không tìm thấy VanBan.so_hieu hoặc VanBan.title khớp '{target_doc}' trên Neo4j"
             elif target_art:
                 k_id = f"{doc_id}_D{target_art}_K{target_clause}" if target_clause else None
                 d_id = f"{doc_id}_D{target_art}"

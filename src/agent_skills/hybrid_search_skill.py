@@ -11,6 +11,7 @@ from __future__ import annotations
 import logging
 import os
 import re
+import time
 import unicodedata
 from collections.abc import Callable
 from typing import Any
@@ -25,6 +26,9 @@ logger = logging.getLogger("skills.hybrid_search")
 
 # Lucene special characters to escape for Neo4j fulltext queryNodes
 _LUCENE_SPECIAL_RE = re.compile(r'([+\-&|!(){}\[\]^"~*?:\\/])')
+_EMBED_BACKOFF_SCHEDULE: tuple[int, ...] = (2, 5, 15, 30)
+_GEMINI_EMBED_CLIENT: genai.Client | None = None
+_GEMINI_EMBED_API_KEY: str = ""
 
 
 def escape_lucene_query(text: str) -> str:
@@ -64,18 +68,49 @@ def reciprocal_rank_fusion(
     return fused
 
 
-def _default_embed_query(query: str) -> list[float]:
+def _get_embed_client(api_key: str) -> genai.Client:
+    """Return a cached singleton genai.Client for query embeddings."""
+    global _GEMINI_EMBED_CLIENT, _GEMINI_EMBED_API_KEY
+    if _GEMINI_EMBED_CLIENT is None or _GEMINI_EMBED_API_KEY != api_key:
+        _GEMINI_EMBED_CLIENT = genai.Client(api_key=api_key, http_options={"timeout": 30000})
+        _GEMINI_EMBED_API_KEY = api_key
+    return _GEMINI_EMBED_CLIENT
+
+
+def _default_embed_query(
+    query: str,
+    sleep_fn: Callable[[float], None] = time.sleep,
+) -> list[float]:
     load_dotenv()
     api_key = os.getenv("GOOGLE_API_KEY", "").strip()
     model = os.getenv("EMBEDDING_MODEL", "models/gemini-embedding-001").strip()
     dim = int(os.getenv("EMBEDDING_DIM", "768"))
-    client = genai.Client(api_key=api_key)
-    resp = client.models.embed_content(
-        model=model,
-        contents=unicodedata.normalize("NFC", query),
-        config=types.EmbedContentConfig(output_dimensionality=dim),
-    )
-    return list(resp.embeddings[0].values)
+    client = _get_embed_client(api_key)
+    nfc_query = unicodedata.normalize("NFC", query)
+
+    attempt = 0
+    while True:
+        try:
+            resp = client.models.embed_content(
+                model=model,
+                contents=nfc_query,
+                config=types.EmbedContentConfig(output_dimensionality=dim),
+            )
+            if not resp.embeddings or not resp.embeddings[0].values:
+                raise RuntimeError("Empty embedding response from Gemini API.")
+            return [float(v) for v in resp.embeddings[0].values]
+        except Exception as exc:
+            err_str = str(exc)
+            low = err_str.lower()
+            is_transient = "429" in err_str or "503" in err_str or "resource_exhausted" in low or "unavailable" in low
+            is_daily = "perday" in low or "requests per day" in low
+            if is_transient and not is_daily and attempt < len(_EMBED_BACKOFF_SCHEDULE):
+                wait_s = _EMBED_BACKOFF_SCHEDULE[attempt]
+                attempt += 1
+                logger.warning("Query embedding transient 429/503; backing off %ds...", wait_s)
+                sleep_fn(wait_s)
+                continue
+            raise
 
 
 def vector_search(

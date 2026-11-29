@@ -1,0 +1,6 @@
+﻿mode,faithfulness,answer_correctness,context_precision,context_recall,router_accuracy,self_correction_rate,avg_latency_sec,avg_tokens,num_samples
+naive_rag,0.0,0.0,0.0,0.0,0.2,0.0,11.73,2063.6,5
+static_graph,0.0,0.0,0.0,0.0,0.6,0.0,5.151,5355.6,5
+adaptive_only,0.0,0.0,0.0,0.0,0.2,0.0,6.58,5849.6,5
+adaptive_graph_no_verify,0.0,0.0,0.0,0.0,0.6,0.0,7.939,6620.2,5
+full_system,0.0,0.0,0.0,0.0,0.6,0.0,18.055,15539.6,5

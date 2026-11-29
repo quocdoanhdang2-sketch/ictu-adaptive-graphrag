@@ -10,6 +10,7 @@ Exposes:
 from __future__ import annotations
 
 import logging
+from collections import OrderedDict
 from contextlib import asynccontextmanager
 from typing import Any
 
@@ -24,8 +25,21 @@ from src.graph.neo4j_client import Neo4jClient
 
 logger = logging.getLogger("app.api")
 
-_SESSION_HISTORIES: dict[str, list[dict[str, str]]] = {}
+_MAX_SESSIONS = 200
+_SESSION_HISTORIES: OrderedDict[str, list[dict[str, str]]] = OrderedDict()
 _APP_STATE: dict[str, Any] = {}
+
+
+def _get_session_history(session_id: str) -> list[dict[str, str]]:
+    """Retrieve or create a session history list with LRU eviction capped at 200 sessions."""
+    if session_id in _SESSION_HISTORIES:
+        _SESSION_HISTORIES.move_to_end(session_id)
+        return _SESSION_HISTORIES[session_id]
+    while len(_SESSION_HISTORIES) >= _MAX_SESSIONS:
+        _SESSION_HISTORIES.popitem(last=False)
+    history: list[dict[str, str]] = []
+    _SESSION_HISTORIES[session_id] = history
+    return history
 
 
 class ChatRequest(BaseModel):
@@ -155,9 +169,10 @@ def health_check() -> dict[str, Any]:
 @app.post("/api/chat", response_model=ChatResponse)
 def chat_endpoint(req: ChatRequest) -> ChatResponse:
     cache = DemoCache()
-    history = _SESSION_HISTORIES.setdefault(req.session_id, [])
+    history = _get_session_history(req.session_id)
+    recent_for_cache = history[-4:]
 
-    cached = cache.get(req.query, req.ablation_mode, req.user_profile)
+    cached = cache.get(req.query, req.ablation_mode, req.user_profile, chat_history=recent_for_cache)
     cache_hit = cached is not None
     if cached is not None:
         result: AgentState = cached  # type: ignore[assignment]
@@ -181,7 +196,7 @@ def chat_endpoint(req: ChatRequest) -> ChatResponse:
             user_profile=req.user_profile,
         )
         result = workflow.invoke(init_state, config={"recursion_limit": 15})
-        cache.set(req.query, req.ablation_mode, req.user_profile, dict(result))
+        cache.set(req.query, req.ablation_mode, req.user_profile, dict(result), chat_history=recent_for_cache)
 
     final_answer = result.get("final_answer", "")
     history.append({"role": "user", "content": req.query})

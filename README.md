@@ -1,6 +1,12 @@
 # Hệ thống Hỏi Đáp Quy Chế ICTU sử dụng Multi-Agent Adaptive Graph RAG kết hợp Kiểm Chứng Giả Thuyết
 
-[![CI — Lint & Unit Tests](https://github.com/quocdoanhdang2-sketch/ictu-adaptive-graphrag/actions/workflows/ci.yml/badge.svg)](https://github.com/quocdoanhdang2-sketch/ictu-adaptive-graphrag/actions/workflows/ci.yml)
+[![CI — Quality Gates](https://github.com/quocdoanhdang2-sketch/ictu-adaptive-graphrag/actions/workflows/ci.yml/badge.svg)](https://github.com/quocdoanhdang2-sketch/ictu-adaptive-graphrag/actions/workflows/ci.yml)
+![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
+![Ruff](https://img.shields.io/badge/Linter-Ruff-D7FF64?logo=ruff&logoColor=black)
+![Pytest](https://img.shields.io/badge/Tests-Pytest-0A9EDC?logo=pytest&logoColor=white)
+![Neo4j 5.26](https://img.shields.io/badge/Graph%20DB-Neo4j%205.26-008CC1?logo=neo4j&logoColor=white)
+![LangGraph](https://img.shields.io/badge/Orchestration-LangGraph-1C3C3C)
+![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
 
 Hệ thống trợ lý tra cứu và lập luận quy chế đào tạo, công tác học sinh – sinh viên của **Trường Đại học Công nghệ Thông tin và Truyền thông (ICTU — Đại học Thái Nguyên)**, xây dựng trên nền tảng **Neo4j 5.x hợp nhất (Vector + BM25 + Knowledge Graph)** và **LangGraph Multi-Agent StateGraph** với vòng lặp **Kiểm chứng Giả thuyết (Hypothesis Verification)**.
 
@@ -91,3 +97,24 @@ uv run python -m src.evaluation.plot_results
 <!-- RESULTS_END -->
 
 Biểu đồ so sánh và đường biên Pareto được lưu tự động tại `results/figures/ablation_quality_bars.png` và `results/figures/pareto_correctness_vs_cost.png`.
+
+---
+
+## Nhóm Tác Giả & Phân Công
+
+Dự án do 2 sinh viên lớp **Khoa học máy tính K23A — Trường Đại học Công nghệ Thông tin và Truyền thông (ICTU, Đại học Thái Nguyên)** cùng phát triển (chi tiết xem tại [AUTHORS.md](AUTHORS.md)). Cả hai thành viên đều có quyền **Write**, cùng lên ý tưởng, viết code, tự kiểm tra và gộp code linh hoạt:
+
+- **Đặng Quốc Doanh** ([@quocdoanhdang2-sketch](https://github.com/quocdoanhdang2-sketch)): Kiến trúc hệ thống, Crawler/OCR/KG Builder 3 pha, LangGraph Multi-Agent, FastAPI & Chainlit UI.
+- **Ngô Quang Minh** ([@dtc245160017-arch](https://github.com/dtc245160017-arch)): Kiểm toán đồ thị (KG Audit), đối chiếu ngưỡng quy chế ICTU, bộ Benchmark Gold & Cohen's Kappa, Agent Harness, huấn luyện Local Adaptive Router.
+
+## Trích dẫn (Citation)
+
+```bibtex
+@misc{dang2026ictugraphrag,
+  title  = {Multi-Agent Adaptive GraphRAG with Context-Awareness and Hypothesis Verification for Vietnamese University Regulations},
+  author = {Dang, Quoc Doanh and Ngo, Quang Minh},
+  year   = {2026},
+  school = {University of Information and Communication Technology (ICTU), Thai Nguyen University},
+  url    = {https://github.com/quocdoanhdang2-sketch/ictu-adaptive-graphrag}
+}
+```

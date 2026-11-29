@@ -27,6 +27,8 @@ import argparse
 import json
 import logging
 import os
+import random
+import re
 from pathlib import Path
 from typing import Any
 
@@ -311,6 +313,74 @@ def export_error_analysis(
     return out_path
 
 
+_CITATION_BRACKET_RE = re.compile(r"\[[^\]]{3,160}\]")
+_ARTICLE_NUM_RE = re.compile(r"điều\s+(\d+[a-z]?)", re.IGNORECASE | re.UNICODE)
+
+
+def format_ragas_question(record: dict[str, Any]) -> str:
+    """Prepend compact user_profile & chat_history context to question for fair RAGAS judging."""
+    base_q = str(record.get("question", "")).strip()
+    profile = record.get("user_profile") or {}
+    history = record.get("chat_history") or []
+    prefix_parts: list[str] = []
+    if profile:
+        prof_items = ", ".join(f"{k}={v}" for k, v in profile.items() if v)
+        if prof_items:
+            prefix_parts.append(f"Hồ sơ người dùng: {prof_items}")
+    if history:
+        recent = [f"{m.get('role', 'user')}: {str(m.get('content', ''))[:120]}" for m in history[-4:]]
+        if recent:
+            prefix_parts.append("Lịch sử hội thoại: " + " | ".join(recent))
+    if not prefix_parts:
+        return base_q
+    return f"[Ngữ cảnh: {'; '.join(prefix_parts)}] {base_q}"
+
+
+def compute_citation_grounding_rate(records: list[dict[str, Any]]) -> float:
+    """Deterministic ratio of bracketed citations grounded in retrieved contexts."""
+    total_cites = 0
+    grounded_cites = 0
+    for rec in records:
+        ans = str(rec.get("answer", ""))
+        ctx_blob = " ".join(str(c) for c in (rec.get("contexts") or [])).lower()
+        cites = _CITATION_BRACKET_RE.findall(ans)
+        for cite in cites:
+            total_cites += 1
+            arts = _ARTICLE_NUM_RE.findall(cite)
+            if arts:
+                if any(f"điều {a.lower()}" in ctx_blob for a in arts):
+                    grounded_cites += 1
+            else:
+                inner = cite.strip("[] ").lower()
+                tokens = [t for t in re.split(r"[\s,\-–:/]+", inner) if len(t) >= 3]
+                if tokens and sum(1 for t in tokens if t in ctx_blob) / len(tokens) >= 0.4:
+                    grounded_cites += 1
+    return round(grounded_cites / total_cites, 4) if total_cites > 0 else 0.0
+
+
+def bootstrap_ci_95(
+    scores: list[float],
+    n_resamples: int = 1000,
+    seed: int = 42,
+) -> dict[str, float]:
+    """Compute non-parametric 95% bootstrap confidence interval for a metric list."""
+    if not scores:
+        return {"mean": 0.0, "ci_low": 0.0, "ci_high": 0.0}
+    n = len(scores)
+    mean_val = sum(scores) / n
+    if n == 1:
+        return {"mean": round(mean_val, 4), "ci_low": round(mean_val, 4), "ci_high": round(mean_val, 4)}
+    rng = random.Random(seed)
+    boot_means = sorted(sum(rng.choices(scores, k=n)) / n for _ in range(n_resamples))
+    low_idx = max(0, int(0.025 * n_resamples))
+    high_idx = min(n_resamples - 1, int(0.975 * n_resamples))
+    return {
+        "mean": round(mean_val, 4),
+        "ci_low": round(boot_means[low_idx], 4),
+        "ci_high": round(boot_means[high_idx], 4),
+    }
+
+
 def evaluate_mode_with_ragas(records: list[dict[str, Any]]) -> tuple[dict[str, float], list[dict[str, float]]]:
     """Run RAGAS evaluation using OpenAI as independent LLM-as-a-Judge.
 
@@ -322,6 +392,7 @@ def evaluate_mode_with_ragas(records: list[dict[str, Any]]) -> tuple[dict[str, f
     if not openai_key:
         raise RuntimeError("OPENAI_API_KEY is required for independent RAGAS Judge evaluation.")
 
+    from pydantic import SecretStr
     from ragas import evaluate as ragas_evaluate
     from ragas.embeddings import LangchainEmbeddingsWrapper
     from ragas.llms import LangchainLLMWrapper
@@ -334,17 +405,17 @@ def evaluate_mode_with_ragas(records: list[dict[str, Any]]) -> tuple[dict[str, f
 
     dataset = Dataset.from_dict(
         {
-            "question": [r["question"] for r in records],
+            "question": [format_ragas_question(r) for r in records],
             "answer": [r["answer"] for r in records],
             "contexts": [r["contexts"] or ["(empty)"] for r in records],
             "ground_truth": [r["ground_truth"] for r in records],
         }
     )
 
-    judge_llm = LangchainLLMWrapper(ChatOpenAI(model=judge_model, temperature=0.0, api_key=openai_key))
-    judge_emb = LangchainEmbeddingsWrapper(OpenAIEmbeddings(api_key=openai_key))
+    judge_llm = LangchainLLMWrapper(ChatOpenAI(model=judge_model, temperature=0.0, api_key=SecretStr(openai_key)))
+    judge_emb = LangchainEmbeddingsWrapper(OpenAIEmbeddings(api_key=SecretStr(openai_key)))
 
-    result = ragas_evaluate(
+    result: Any = ragas_evaluate(
         dataset=dataset,
         metrics=[faithfulness, answer_correctness, context_precision, context_recall],
         llm=judge_llm,
@@ -501,7 +572,15 @@ def run_ablation_study(
                     _, per_sample = evaluate_mode_with_ragas(unscored)
                     for rec, sc in zip(unscored, per_sample, strict=True):
                         rec.update(sc)
-                        rec["ragas_scored"] = True
+                        rec["ragas_scored"] = any(
+                            float(sc.get(k, 0.0)) > 0.0
+                            for k in (
+                                "faithfulness",
+                                "answer_correctness",
+                                "context_precision",
+                                "context_recall",
+                            )
+                        )
                     save_checkpoint_all(ckpt_path, mode_records)
                 else:
                     logger.info(
@@ -527,11 +606,19 @@ def run_ablation_study(
             avg_lat = round(sum(r["latency_sec"] for r in mode_records) / max(len(mode_records), 1), 3)
             avg_tok = round(sum(r["total_tokens"] for r in mode_records) / max(len(mode_records), 1), 1)
             r_acc = compute_router_accuracy(mode_records)
+            cite_rate = compute_citation_grounding_rate(mode_records)
+            faith_ci = bootstrap_ci_95([float(r.get("faithfulness", 0.0)) for r in mode_records])
+            corr_ci = bootstrap_ci_95([float(r.get("answer_correctness", 0.0)) for r in mode_records])
 
             summary_rows.append(
                 {
                     "mode": mode,
                     **ragas_means,
+                    "faithfulness_ci95_low": faith_ci["ci_low"],
+                    "faithfulness_ci95_high": faith_ci["ci_high"],
+                    "answer_correctness_ci95_low": corr_ci["ci_low"],
+                    "answer_correctness_ci95_high": corr_ci["ci_high"],
+                    "citation_grounding_rate": cite_rate,
                     "router_accuracy": r_acc if r_acc is not None else 0.0,
                     "self_correction_rate": 0.0,  # filled after adaptive_graph_no_verify & full_system complete
                     "avg_latency_sec": avg_lat,

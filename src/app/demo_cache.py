@@ -51,10 +51,23 @@ def make_cache_key(
     query: str,
     ablation_mode: str,
     user_profile: dict[str, str] | None = None,
+    chat_history: list[dict[str, str]] | None = None,
 ) -> str:
     norm_q = " ".join(unicodedata.normalize("NFC", query or "").strip().lower().split())
     prof_str = json.dumps(user_profile or {}, sort_keys=True, ensure_ascii=False)
-    payload = f"{norm_q}||{ablation_mode.strip().lower()}||{prof_str}".encode()
+    recent_hist = [
+        {
+            "role": str(m.get("role", "")).strip().lower(),
+            "content": " ".join(unicodedata.normalize("NFC", str(m.get("content", ""))).strip().lower().split()),
+        }
+        for m in (chat_history or [])[-4:]
+    ]
+    hist_hash = (
+        hashlib.sha256(json.dumps(recent_hist, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
+        if recent_hist
+        else ""
+    )
+    payload = f"{norm_q}||{ablation_mode.strip().lower()}||{prof_str}||{hist_hash}".encode()
     return hashlib.sha256(payload).hexdigest()
 
 
@@ -96,10 +109,11 @@ class DemoCache:
         query: str,
         ablation_mode: str,
         user_profile: dict[str, str] | None = None,
+        chat_history: list[dict[str, str]] | None = None,
     ) -> dict[str, Any] | None:
         if not self.enabled or not self.db_path.exists():
             return None
-        key = make_cache_key(query, ablation_mode, user_profile)
+        key = make_cache_key(query, ablation_mode, user_profile, chat_history)
         with sqlite3.connect(self.db_path) as conn:
             row = conn.execute(
                 "SELECT payload_json FROM demo_responses WHERE cache_key = ?",
@@ -115,11 +129,12 @@ class DemoCache:
         ablation_mode: str,
         user_profile: dict[str, str] | None,
         state: dict[str, Any],
+        chat_history: list[dict[str, str]] | None = None,
     ) -> None:
         if not self.enabled:
             return
         self._init_db()
-        key = make_cache_key(query, ablation_mode, user_profile)
+        key = make_cache_key(query, ablation_mode, user_profile, chat_history)
         snapshot = {k: state[k] for k in CACHED_STATE_KEYS if k in state}
         payload = json.dumps(snapshot, ensure_ascii=False)
         now = datetime.now(UTC).isoformat()

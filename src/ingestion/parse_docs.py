@@ -132,12 +132,13 @@ def ocr_pdf_with_gemini(
             while True:
                 logger.info("  [Gemini OCR] %s — page %d (model=%s)", pdf_path.name, p_idx + 1, active_model)
                 try:
+                    ocr_contents: list[Any] = [
+                        types.Part.from_bytes(data=png_bytes, mime_type="image/png"),
+                        OCR_PROMPT,
+                    ]
                     response = client.models.generate_content(
                         model=active_model,
-                        contents=[
-                            types.Part.from_bytes(data=png_bytes, mime_type="image/png"),
-                            OCR_PROMPT,
-                        ],
+                        contents=ocr_contents,
                         config=types.GenerateContentConfig(temperature=0.0),
                     )
                     break

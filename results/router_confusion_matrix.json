@@ -1,0 +1,64 @@
+{
+  "labels": [
+    "DIRECT",
+    "HYBRID_SEARCH",
+    "GRAPH_TRAVERSAL",
+    "DEEP_HYPOTHESIS"
+  ],
+  "matrix": [
+    [
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      1,
+      2,
+      0
+    ],
+    [
+      0,
+      1,
+      0,
+      0
+    ]
+  ],
+  "per_class": {
+    "DIRECT": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 0
+    },
+    "HYBRID_SEARCH": {
+      "precision": 0.3333,
+      "recall": 1.0,
+      "f1": 0.5,
+      "support": 1
+    },
+    "GRAPH_TRAVERSAL": {
+      "precision": 1.0,
+      "recall": 0.6667,
+      "f1": 0.8,
+      "support": 3
+    },
+    "DEEP_HYPOTHESIS": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 1
+    }
+  },
+  "accuracy": 0.6,
+  "macro_f1": 0.4333,
+  "weighted_f1": 0.58,
+  "total_labeled": 5
+}

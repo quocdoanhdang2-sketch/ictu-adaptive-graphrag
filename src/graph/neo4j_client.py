@@ -70,10 +70,11 @@ class Neo4jClient:
         embedding_dim: int | None = None,
     ) -> None:
         load_dotenv()
-        self.uri = uri or os.getenv("NEO4J_URI", "bolt://localhost:7687")
-        self.user = user or os.getenv("NEO4J_USER", "neo4j")
-        self.password = password or os.getenv("NEO4J_PASSWORD", "StrongPassword123!")
-        self.embedding_dim = int(embedding_dim or os.getenv("EMBEDDING_DIM", "768"))
+        self.uri: str = uri or os.getenv("NEO4J_URI") or "bolt://localhost:7687"
+        self.user: str = user or os.getenv("NEO4J_USER") or "neo4j"
+        self.password: str = password or os.getenv("NEO4J_PASSWORD") or "StrongPassword123!"
+        dim_raw = embedding_dim if embedding_dim is not None else (os.getenv("EMBEDDING_DIM") or "768")
+        self.embedding_dim = int(dim_raw)
         self._driver: Driver = GraphDatabase.driver(self.uri, auth=(self.user, self.password))
 
     def verify_connectivity(self) -> None:

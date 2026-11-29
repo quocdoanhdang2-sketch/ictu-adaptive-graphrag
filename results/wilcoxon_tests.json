@@ -1,0 +1,30 @@
+{
+  "full_system_vs_naive_rag": {
+    "faithfulness": {
+      "statistic": 0.0,
+      "p_value": 1.0,
+      "significant_0_05": false,
+      "note": "identical_distributions"
+    },
+    "answer_correctness": {
+      "statistic": 0.0,
+      "p_value": 1.0,
+      "significant_0_05": false,
+      "note": "identical_distributions"
+    }
+  },
+  "full_system_vs_static_graph": {
+    "faithfulness": {
+      "statistic": 0.0,
+      "p_value": 1.0,
+      "significant_0_05": false,
+      "note": "identical_distributions"
+    },
+    "answer_correctness": {
+      "statistic": 0.0,
+      "p_value": 1.0,
+      "significant_0_05": false,
+      "note": "identical_distributions"
+    }
+  }
+}

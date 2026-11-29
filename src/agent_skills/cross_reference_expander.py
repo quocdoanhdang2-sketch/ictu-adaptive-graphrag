@@ -30,12 +30,12 @@ def expand_cross_references(
     capped_limit = min(max(int(limit), 1), 20)
     unique_ids = list(dict.fromkeys(seed_node_ids))[:15]
 
-    # 1. Expand structural cross-references (THAM_CHIEU -> Khoan or Dieu->Khoan, up to 2 hops)
+    # 1. Expand structural cross-references (THAM_CHIEU -> Khoan, Dieu->Khoan, or VanBan->Khoan, up to 2 hops)
     cypher_refs = """
     MATCH (seed:Khoan)
     WHERE seed.node_id IN $seed_ids
     MATCH path = (seed)-[:THAM_CHIEU*1..2]->(target)
-    OPTIONAL MATCH (target)-[:CHUA]->(sub_k:Khoan)
+    OPTIONAL MATCH (target)-[:CHUA*1..3]->(sub_k:Khoan)
     WITH seed, target, coalesce(sub_k, target) AS resolved,
          [r IN relationships(path) | type(r)] AS rel_chain
     WHERE resolved:Khoan AND NOT resolved.node_id IN $seed_ids
@@ -64,14 +64,21 @@ def expand_cross_references(
         row["retrieval_sources"] = ["graph_cross_reference"]
         expanded_chunks.append(row)
 
-    # 2. Expand semantic context (CO_NGOAI_LE, YEU_CAU_DIEU_KIEN, DAN_DEN_KET_QUA, AP_DUNG_CHO, up to 2 hops)
+    # 2. Expand 2-hop semantic context across THAM_CHIEU -> (Dieu|Khoan) -> SemanticEntity
     cypher_sem = """
     MATCH (seed:Khoan)
     WHERE seed.node_id IN $seed_ids
-    MATCH path = (seed)-[r:CO_NGOAI_LE|YEU_CAU_DIEU_KIEN|DAN_DEN_KET_QUA|AP_DUNG_CHO*1..2]->(ent:SemanticEntity)
-    RETURN DISTINCT seed.node_id AS source_node_id,
-           seed.breadcrumb AS source_breadcrumb,
-           [rel IN relationships(path) | type(rel)] AS relation_path,
+    MATCH (seed)-[:THAM_CHIEU*0..1]->(target)
+    OPTIONAL MATCH (target)-[:CHUA]->(sub_k:Khoan)
+    WITH seed, coalesce(sub_k, target) AS k
+    WHERE k:Khoan
+    MATCH (k)-[r:CO_NGOAI_LE|YEU_CAU_DIEU_KIEN|DAN_DEN_KET_QUA|AP_DUNG_CHO]->(ent:SemanticEntity)
+    RETURN DISTINCT k.node_id AS source_node_id,
+           k.breadcrumb AS source_breadcrumb,
+           CASE
+               WHEN k.node_id = seed.node_id THEN [type(r)]
+               ELSE ['THAM_CHIEU', type(r)]
+           END AS relation_path,
            labels(ent) AS entity_labels,
            ent.entity_id AS entity_id,
            ent.name AS entity_name,

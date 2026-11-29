@@ -240,7 +240,9 @@ class GeminiClientHelper:
                     contents=key[:8000],
                     config=types.EmbedContentConfig(output_dimensionality=self.embedding_dim),
                 )
-                vec = list(resp.embeddings[0].values)
+                if not resp.embeddings or not resp.embeddings[0].values:
+                    raise RuntimeError("Empty embedding response.")
+                vec = [float(v) for v in resp.embeddings[0].values]
                 self._embed_cache[key] = vec
                 return vec
             except Exception as exc:
@@ -257,16 +259,18 @@ class GeminiClientHelper:
         """Batch embed texts with automatic rate-limit backoff."""
         results: list[list[float]] = []
         for i in range(0, len(texts), batch_size):
-            batch = [t[:8000] for t in texts[i : i + batch_size]]
+            batch_contents: Any = [t[:8000] for t in texts[i : i + batch_size]]
             last_err: Exception | None = None
             for wait_default in BACKOFF_SCHEDULE_SECONDS:
                 try:
                     resp = self.client.models.embed_content(
                         model=self.embedding_model,
-                        contents=batch,
+                        contents=batch_contents,
                         config=types.EmbedContentConfig(output_dimensionality=self.embedding_dim),
                     )
-                    vecs = [list(e.values) for e in resp.embeddings]
+                    if not resp.embeddings:
+                        raise RuntimeError("Empty batch embedding response.")
+                    vecs = [[float(v) for v in (e.values or [])] for e in resp.embeddings]
                     results.extend(vecs)
                     last_err = None
                     break
@@ -685,7 +689,7 @@ async def run_phase_c(
 
         quota_hit = False
         for res in raw_results:
-            if isinstance(res, Exception):
+            if isinstance(res, BaseException):
                 if "ALL_MODELS_QUOTA_EXHAUSTED" in str(res):
                     quota_hit = True
                 else:

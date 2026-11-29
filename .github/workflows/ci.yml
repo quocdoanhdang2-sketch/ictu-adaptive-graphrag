@@ -1,4 +1,4 @@
-name: CI — Lint & Unit Tests
+name: CI — Quality Gates (Ruff, Mypy, Bandit, Pytest & Harness)
 
 on:
   push:
@@ -7,7 +7,7 @@ on:
     branches: ["main", "master", "develop"]
 
 jobs:
-  lint-and-test:
+  quality-gates:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -21,8 +21,17 @@ jobs:
       - name: Sync dependencies
         run: uv sync
 
-      - name: Lint with Ruff
+      - name: Gate 1 — Lint with Ruff
         run: uv run ruff check src/ tests/
 
-      - name: Run Unit Tests with Pytest
+      - name: Gate 2 — Static Type Check with Mypy
+        run: uv run mypy src/
+
+      - name: Gate 3 — Security Audit with Bandit
+        run: uv run bandit -r src/ -ll
+
+      - name: Gate 4a — Unit & Adversarial Tests with Pytest
         run: uv run pytest -v
+
+      - name: Gate 4b — Agent Harness (6 Invariants, Offline Mode)
+        run: uv run python -m src.harness.agent_harness

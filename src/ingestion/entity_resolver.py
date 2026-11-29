@@ -78,7 +78,7 @@ def normalize_ictu_text(text: str) -> str:
 
 def make_entity_id(label: str, canonical_name: str) -> str:
     key = f"{label}:{canonical_name.lower()}".encode()
-    digest = hashlib.md5(key).hexdigest()[:10]
+    digest = hashlib.md5(key, usedforsecurity=False).hexdigest()[:10]
     return f"SEM_{label.upper()}_{digest}"
 
 

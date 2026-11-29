@@ -1,0 +1,45 @@
+{
+  "generated_at": "2026-11-29T01:28:57.239721+00:00",
+  "mode": "offline_mocked",
+  "passed": 6,
+  "total": 6,
+  "all_passed": true,
+  "invariants": [
+    {
+      "id": "INV-1",
+      "name": "Router Trajectory",
+      "passed": true,
+      "details": "All 4 routing strategies matched expected trajectories."
+    },
+    {
+      "id": "INV-2",
+      "name": "Tool Contract",
+      "passed": true,
+      "details": "hybrid_chunks=1, expanded=1, semantic_edges=1, calc_warned=True"
+    },
+    {
+      "id": "INV-3",
+      "name": "Bounded Retry Loop (<= 2)",
+      "passed": true,
+      "details": "retry_count=2, max_retries=2, retriever_calls=3"
+    },
+    {
+      "id": "INV-4",
+      "name": "Citation Grounding Integrity",
+      "passed": true,
+      "details": "grounded_verdict=SUPPORTED, fabricated_verdict=MISSING_EVIDENCE"
+    },
+    {
+      "id": "INV-5",
+      "name": "Cypher Prompt Injection Guard",
+      "passed": true,
+      "details": "Blocked 8/8 adversarial Cypher payloads."
+    },
+    {
+      "id": "INV-6",
+      "name": "Telemetry Completeness",
+      "passed": true,
+      "details": "missing=[], trace_steps=4, nodes_timed=['router', 'retriever', 'hypothesis', 'verifier']"
+    }
+  ]
+}

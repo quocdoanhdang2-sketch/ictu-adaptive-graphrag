@@ -1,0 +1,16 @@
+\begin{table}[htbp]
+\centering
+\caption{Ablation Study Results on ICTU Regulations QA Benchmark (Judge: OpenAI GPT-4o-mini)}
+\label{tab:ablation_results}
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Configuration} & \textbf{Faithfulness} & \textbf{Ans. Correct.} & \textbf{Ctx. Prec.} & \textbf{Ctx. Recall} & \textbf{Latency (s)} & \textbf{Avg. Tokens} \\
+\midrule
+Naive RAG (Vector Only) & \textbf{0.000} & \textbf{0.000} & \textbf{0.000} & \textbf{0.000} & 11.73 & \textbf{2,064} \\
+Static GraphRAG & \textbf{0.000} & \textbf{0.000} & \textbf{0.000} & \textbf{0.000} & \textbf{5.15} & 5,356 \\
+Adaptive RAG (No Graph) & \textbf{0.000} & \textbf{0.000} & \textbf{0.000} & \textbf{0.000} & 6.58 & 5,850 \\
+Adaptive GraphRAG (No Verifier) & \textbf{0.000} & \textbf{0.000} & \textbf{0.000} & \textbf{0.000} & 7.94 & 6,620 \\
+Full Multi-Agent GraphRAG (Ours) & \textbf{0.000} & \textbf{0.000} & \textbf{0.000} & \textbf{0.000} & 18.05 & 15,540 \\
+\bottomrule
+\end{tabular}
+\end{table}
