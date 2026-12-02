@@ -180,8 +180,11 @@ def make_router_node(llm: ResilientGeminiLLM | None = None):
         model_used = "heuristic"
 
         # Non-adaptive ablation modes force fixed routing without adaptive LLM routing
-        router_mode = os.getenv("ROUTER_MODE", "llm").strip().lower()
+        router_mode = os.getenv("ROUTER_MODE", "hybrid").strip().lower()
+        conf_threshold = float(os.getenv("ROUTER_CONFIDENCE_THRESHOLD", "0.75"))
         local_model_path = Path(os.getenv("LOCAL_ROUTER_MODEL_PATH", str(DEFAULT_MODEL_PATH)))
+        router_source = "llm_fallback"
+        router_confidence = 1.0
 
         if ablation_mode == "naive_rag":
             decision = RouterDecision(
@@ -189,12 +192,14 @@ def make_router_node(llm: ResilientGeminiLLM | None = None):
                 strategy="HYBRID_SEARCH",
                 reasoning="Ablation mode naive_rag forces vector-only retrieval.",
             )
+            router_source = "ablation_fixed"
         elif ablation_mode == "static_graph":
             decision = RouterDecision(
                 rewritten_query=normalize_ictu_text(raw_input),
                 strategy="GRAPH_TRAVERSAL",
                 reasoning="Ablation mode static_graph forces fixed graph traversal.",
             )
+            router_source = "ablation_fixed"
         elif router_mode == "local":
             base_dec = _heuristic_route(raw_input, user_profile=user_profile, chat_history=recent_history)
             local_pred = predict_local_strategy(base_dec.rewritten_query, model_path=local_model_path)
@@ -212,31 +217,39 @@ def make_router_node(llm: ResilientGeminiLLM | None = None):
                     reasoning=f"Local TF-IDF router (conf={pred_conf:.2f})",
                 )
                 model_used = "local_tfidf_router"
+                router_source = "local_fast"
+                router_confidence = round(float(pred_conf), 4)
             else:
                 decision = base_dec
                 model_used = "heuristic"
+                router_source = "heuristic_fallback"
+                router_confidence = 0.5
         else:
             used_local_hybrid = False
             if router_mode == "hybrid" and not recent_history:
                 base_dec = _heuristic_route(raw_input, user_profile=user_profile, chat_history=recent_history)
                 local_pred = predict_local_strategy(base_dec.rewritten_query, model_path=local_model_path)
-                if local_pred is not None and local_pred[1] >= 0.75:
+                if local_pred is not None:
                     pred_strat, pred_conf = local_pred
-                    valid_strat_h: StrategyType = (
-                        pred_strat  # type: ignore[assignment]
-                        if pred_strat in {"DIRECT", "HYBRID_SEARCH", "GRAPH_TRAVERSAL", "DEEP_HYPOTHESIS"}
-                        else base_dec.strategy
-                    )
-                    decision = RouterDecision(
-                        rewritten_query=base_dec.rewritten_query,
-                        strategy=valid_strat_h,
-                        prefer_doc_keyword=base_dec.prefer_doc_keyword,
-                        reasoning=f"Hybrid mode fast-path local router (conf={pred_conf:.2f})",
-                    )
-                    model_used = "local_tfidf_router"
-                    used_local_hybrid = True
+                    router_confidence = round(float(pred_conf), 4)
+                    if pred_conf >= conf_threshold:
+                        valid_strat_h: StrategyType = (
+                            pred_strat  # type: ignore[assignment]
+                            if pred_strat in {"DIRECT", "HYBRID_SEARCH", "GRAPH_TRAVERSAL", "DEEP_HYPOTHESIS"}
+                            else base_dec.strategy
+                        )
+                        decision = RouterDecision(
+                            rewritten_query=base_dec.rewritten_query,
+                            strategy=valid_strat_h,
+                            prefer_doc_keyword=base_dec.prefer_doc_keyword,
+                            reasoning=f"Hybrid cascade local_fast (conf={pred_conf:.2f} >= {conf_threshold:.2f})",
+                        )
+                        model_used = "local_tfidf_router"
+                        router_source = "local_fast"
+                        used_local_hybrid = True
 
             if not used_local_hybrid:
+                router_source = "llm_fallback"
                 user_prompt = prompt_cfg["user_prompt_template"].format(
                     user_profile=profile_str,
                     chat_history=history_str,
@@ -253,9 +266,11 @@ def make_router_node(llm: ResilientGeminiLLM | None = None):
                         decision = parsed
                     else:
                         decision = _heuristic_route(raw_input, user_profile=user_profile, chat_history=recent_history)
+                        router_source = "heuristic_fallback"
                 except Exception as exc:  # noqa: BLE001
                     logger.warning("Router LLM failed (%s); falling back to heuristic router.", exc)
                     decision = _heuristic_route(raw_input, user_profile=user_profile, chat_history=recent_history)
+                    router_source = "heuristic_fallback"
 
         context_filters = _derive_context_filters(user_profile, decision.rewritten_query)
         if decision.prefer_doc_keyword:
@@ -295,6 +310,8 @@ def make_router_node(llm: ResilientGeminiLLM | None = None):
             "history_turns_used": len(recent_history) // 2 + (len(recent_history) % 2),
             "reason": decision.reasoning,
             "model": model_used,
+            "router_source": router_source,
+            "router_confidence": router_confidence,
             "latency_ms": round(elapsed_ms, 2),
             "tokens": tokens,
         }

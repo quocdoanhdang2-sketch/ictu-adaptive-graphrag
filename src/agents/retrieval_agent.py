@@ -13,8 +13,10 @@ Selects skills adaptively based on ``strategy``, ``ablation_mode``, and retry
 from __future__ import annotations
 
 import logging
+import os
 import re
 import time
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
 from src.agent_skills.academic_calculator_skill import (
@@ -27,6 +29,10 @@ from src.agent_skills.cross_reference_expander import expand_cross_references
 from src.agent_skills.exact_clause_lookup_skill import exact_clause_lookup
 from src.agent_skills.hybrid_search_skill import hybrid_search
 from src.agent_skills.rerank_skill import rerank_chunks
+from src.agent_skills.structured_table_skill import (
+    format_table_hit_note,
+    query_structured_tables,
+)
 from src.agent_skills.temporal_conflict_checker import check_temporal_conflicts
 from src.agents.state import (
     AgentState,
@@ -135,18 +141,45 @@ def make_retrieval_node(neo4j: Neo4jClient, rerank_llm: ResilientGeminiLLM | Non
             strategy in ("GRAPH_TRAVERSAL", "DEEP_HYPOTHESIS") or ablation_mode == "static_graph" or retry_count > 0
         )
 
+        speculative_enabled = os.getenv("SPECULATIVE_RETRIEVAL", "false").strip().lower() in {
+            "1",
+            "true",
+            "yes",
+            "on",
+        }
+        table_hits_speculative: list[dict[str, Any]] = []
+
         for q in queries_to_run:
-            if not vector_only:
-                exact_hits = exact_clause_lookup(neo4j, q, limit=6)
+            if speculative_enabled and not vector_only:
+                with ThreadPoolExecutor(max_workers=3) as pool:
+                    fut_exact = pool.submit(exact_clause_lookup, neo4j, q, 6)
+                    fut_hybrid = pool.submit(hybrid_search, neo4j, q, 8, 60, None, False)
+                    fut_tables = pool.submit(query_structured_tables, q, top_k=2)
+
+                    exact_hits = fut_exact.result()
+                    hits = fut_hybrid.result()
+                    table_hits_speculative.extend(fut_tables.result())
+
+                skills_invoked.append("speculative_parallel_retrieval")
                 if exact_hits:
                     skills_invoked.append("exact_clause_lookup")
                     for item in exact_hits:
                         merged_chunks.setdefault(item["node_id"], item)
+                skills_invoked.append("hybrid_search_rrf")
+                for item in hits:
+                    merged_chunks.setdefault(item["node_id"], item)
+            else:
+                if not vector_only:
+                    exact_hits = exact_clause_lookup(neo4j, q, limit=6)
+                    if exact_hits:
+                        skills_invoked.append("exact_clause_lookup")
+                        for item in exact_hits:
+                            merged_chunks.setdefault(item["node_id"], item)
 
-            hits = hybrid_search(neo4j, q, top_k=8, rrf_k=60, vector_only=vector_only)
-            skills_invoked.append("vector_only_search" if vector_only else "hybrid_search_rrf")
-            for item in hits:
-                merged_chunks.setdefault(item["node_id"], item)
+                hits = hybrid_search(neo4j, q, top_k=8, rrf_k=60, vector_only=vector_only)
+                skills_invoked.append("vector_only_search" if vector_only else "hybrid_search_rrf")
+                for item in hits:
+                    merged_chunks.setdefault(item["node_id"], item)
 
         graph_context = list(state.get("graph_context") or [])
         temporal_warnings = list(state.get("temporal_warnings") or [])
@@ -172,13 +205,26 @@ def make_retrieval_node(neo4j: Neo4jClient, rerank_llm: ResilientGeminiLLM | Non
                     temporal_warnings.append(w)
 
         calc_notes = list(state.get("calculation_notes") or [])
-        if strategy == "DEEP_HYPOTHESIS" or any(ch.isdigit() for ch in rewritten_query):
+        if not vector_only and (strategy == "DEEP_HYPOTHESIS" or any(ch.isdigit() for ch in rewritten_query)):
             new_notes = _run_academic_calculations_from_query(rewritten_query)
             if new_notes:
                 skills_invoked.append("academic_calculator")
                 for n in new_notes:
                     if n not in calc_notes:
                         calc_notes.append(n)
+
+        # Structured Table-to-SQL lookup for tabular queries (grading scale, tuition, scholarship tiers)
+        table_trigger_kws = ("thang điểm", "quy đổi", "học phí", "mức học bổng", "bảng", "xếp loại", "mức thu")
+        if not vector_only and (
+            table_hits_speculative or any(kw in rewritten_query.lower() for kw in table_trigger_kws)
+        ):
+            table_hits = table_hits_speculative or query_structured_tables(rewritten_query, top_k=2)
+            if table_hits:
+                skills_invoked.append("structured_table_skill")
+                for th in table_hits:
+                    note = format_table_hit_note(th)
+                    if note not in calc_notes:
+                        calc_notes.append(note)
 
         candidate_chunks = list(merged_chunks.values())
         if not vector_only and len(candidate_chunks) > 1:

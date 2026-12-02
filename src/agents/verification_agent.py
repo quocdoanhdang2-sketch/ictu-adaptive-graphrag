@@ -23,6 +23,7 @@ from typing import Any
 import yaml
 
 from src.agent_skills.claim_grounding_skill import ground_claims
+from src.agent_skills.symbolic_verifier_skill import verify_hypothesis_symbolically
 from src.agents.hypothesis_agent import format_citation
 from src.agents.state import (
     AgentState,
@@ -98,6 +99,33 @@ def make_verifier_node(llm: ResilientGeminiLLM | None = None):
         )
         tokens["prompt_tokens"] += g_tok.get("prompt_tokens", 0)
         tokens["completion_tokens"] += g_tok.get("completion_tokens", 0)
+
+        # Step 1b: Neuro-Symbolic formal constraint verification (QĐ 488, QĐ 580, QĐ 1117)
+        # Strictly disabled for naive_rag baseline isolation.
+        ablation_mode = state.get("ablation_mode", "full_system")
+        if ablation_mode != "naive_rag":
+            sym_verdict = verify_hypothesis_symbolically(
+                query=rewritten_query,
+                hypothesis_answer=hypothesis_answer,
+                user_profile=dict(state.get("user_profile") or {}),
+            )
+            if not sym_verdict.consistent:
+                for idx_v, rule_msg in enumerate(sym_verdict.violated_rules, start=1):
+                    verifications.append(
+                        {
+                            "claim_id": f"SYM_{idx_v}",
+                            "statement": hypothesis_answer[:220],
+                            "verdict": "CONTRADICTED",
+                            "reason": rule_msg,
+                            "supporting_node_ids": [],
+                        }
+                    )
+                    suggested_refinements.append(rule_msg[:140])
+            sym_consistent = sym_verdict.consistent
+            sym_violated_rules = sym_verdict.violated_rules
+        else:
+            sym_consistent = True
+            sym_violated_rules = []
 
         supported_count = sum(1 for v in verifications if v.get("verdict") == "SUPPORTED")
         contradicted_count = sum(1 for v in verifications if v.get("verdict") == "CONTRADICTED")
@@ -223,6 +251,8 @@ def make_verifier_node(llm: ResilientGeminiLLM | None = None):
             "conclusion_revised": conclusion_revised,
             "draft_similarity": draft_similarity,
             "reason": f"supported={supported_count}, contradicted={contradicted_count}, missing={missing_count}",
+            "symbolic_consistent": sym_consistent,
+            "symbolic_violated_rules": sym_violated_rules,
             "model": model_used,
             "latency_ms": round(elapsed_ms, 2),
             "tokens": tokens,

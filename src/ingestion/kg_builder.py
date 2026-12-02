@@ -32,6 +32,7 @@ from google.genai import types
 from pydantic import BaseModel, Field
 
 from src.agents.state import DEFAULT_FAST_FALLBACKS, resolve_gemini_candidates
+from src.graph.multi_tenant import infer_hierarchy_and_tenant
 from src.graph.neo4j_client import Neo4jClient
 from src.ingestion.entity_resolver import EntityResolver, normalize_ictu_text
 
@@ -407,6 +408,14 @@ def run_phase_a(
             ch_node_id = f"{doc_id}_C{ch_num}" if ch_num else None
             dieu_node_id = f"{doc_id}_D{chunk['article_number']}"
 
+            doc_title_norm = normalize_ictu_text(chunk["doc_title"])
+            so_hieu_val = chunk.get("decision_number") or meta.get("decision_number")
+            doc_level, doc_tenant = infer_hierarchy_and_tenant(
+                doc_id=doc_id,
+                so_hieu=so_hieu_val,
+                title=doc_title_norm,
+            )
+
             neo4j.execute_write(
                 """
                 MERGE (vb:VanBan {doc_id: $doc_id})
@@ -415,15 +424,19 @@ def run_phase_a(
                     vb.category = $category,
                     vb.source_url = $source_url,
                     vb.effective_date = $effective_date,
+                    vb.level = $level,
+                    vb.tenant_id = $tenant_id,
                     vb.status = coalesce(vb.status, 'active')
                 """,
                 {
                     "doc_id": doc_id,
-                    "title": normalize_ictu_text(chunk["doc_title"]),
-                    "so_hieu": chunk.get("decision_number") or meta.get("decision_number"),
+                    "title": doc_title_norm,
+                    "so_hieu": so_hieu_val,
                     "category": chunk.get("category", "unknown"),
                     "source_url": chunk.get("source_url") or meta.get("source_url"),
                     "effective_date": meta.get("issued_date"),
+                    "level": doc_level,
+                    "tenant_id": doc_tenant,
                 },
             )
 
@@ -483,7 +496,10 @@ def run_phase_a(
                     k.points = $points,
                     k.order_index = $order_index,
                     k.doc_id = $doc_id,
-                    k.embedding = $embedding
+                    k.embedding = $embedding,
+                    k.valid_from = coalesce($valid_from, k.valid_from),
+                    k.valid_to = coalesce($valid_to, k.valid_to),
+                    k.tx_time = coalesce($tx_time, k.tx_time)
                 MERGE (d)-[:CHUA]->(k)
                 """,
                 {
@@ -497,6 +513,9 @@ def run_phase_a(
                     "order_index": int(chunk.get("order_index", 0)),
                     "doc_id": doc_id,
                     "embedding": emb,
+                    "valid_from": chunk.get("valid_from") or meta.get("issued_date"),
+                    "valid_to": chunk.get("valid_to"),
+                    "tx_time": chunk.get("tx_time"),
                 },
             )
 

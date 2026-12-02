@@ -135,46 +135,74 @@ def evaluate_academic_warning_ictu(
     semester_registered_credits: float | None = None,
     cumulative_failed_credits: float = 0.0,
     is_first_semester: bool = False,
+    consecutive_warnings: int = 0,
+    total_warnings: int = 0,
+    program_type: str = "dai_tra",
 ) -> dict[str, Any]:
-    """Evaluate ICTU / MOET Circular 08 academic warning thresholds."""
-    triggered_reasons: list[str] = []
+    """Evaluate ICTU academic warning & expulsion thresholds (QĐ 580/QĐ-ĐHCNTT&TT & QĐ 1117/QĐ-ĐHCNTT&TT).
 
-    # 1. Failed credits in semester (> 50% registered credits)
+    - QĐ 580/QĐ-ĐHCNTT&TT (Điều 13): Warning on >50% semester failed credits, >24 cumulative
+      failed credits, semester GPA < 0.80 (first term) / < 1.00 (subsequent), or cumulative CPA
+      < 1.20 (Y1) / < 1.40 (Y2) / < 1.60 (Y3) / < 1.80 (Y4+). Expulsion if warnings exceed
+      2 consecutive times or 3 total times across the course.
+    - QĐ 1117/QĐ-ĐHCNTT&TT (Cơ chế đặc thù, Điều 15): Warning when cumulative F credits > 24;
+      expulsion when consecutive warnings exceed 2 times.
+    - Registration bounds (QĐ 580 Điều 10 & QĐ 1117 Điều 10): Normal standing (CPA >= 2.00)
+      min 14 TC / max 25 TC; Weak standing (CPA < 2.00) min 10 TC / max 14 TC.
+    """
+    triggered_reasons: list[str] = []
+    expulsion_reasons: list[str] = []
+
+    # 1. Failed credits in semester (> 50% registered credits — QĐ 580 Điều 13.1a)
     if semester_registered_credits and semester_registered_credits > 0:
         debt = semester_failed_credits / semester_registered_credits
         if debt > 0.50:
             triggered_reasons.append(
                 f"Tổng số tín chỉ không đạt trong học kỳ vượt quá 50% khối lượng đăng ký "
-                f"({semester_failed_credits}/{semester_registered_credits} = {debt * 100:.1f}%)."
+                f"({semester_failed_credits}/{semester_registered_credits} = {debt * 100:.1f}%) [QĐ 580 Điều 13.1a]."
             )
 
-    # 2. Cumulative failed credits (> 24 credits)
+    # 2. Cumulative failed credits (> 24 credits — QĐ 580 Điều 13.1a & QĐ 1117 Điều 15.1)
     if cumulative_failed_credits > 24:
         triggered_reasons.append(
-            f"Tổng số tín chỉ nợ đọng từ đầu khóa vượt quá 24 tín chỉ ({cumulative_failed_credits} TC)."
+            f"Tổng số tín chỉ nợ đọng từ đầu khóa vượt quá 24 tín chỉ ({cumulative_failed_credits} TC) "
+            f"[QĐ 580 Điều 13.1a / QĐ 1117 Điều 15.1]."
         )
 
-    # 3. Semester GPA threshold (< 0.80 first semester, < 1.00 subsequent semesters)
+    # 3. Semester GPA threshold (< 0.80 first semester, < 1.00 subsequent — QĐ 580 Điều 13.1b)
     if semester_gpa_4 is not None:
         sem_threshold = 0.80 if is_first_semester else 1.00
         if semester_gpa_4 < sem_threshold:
             triggered_reasons.append(
-                f"Điểm trung bình học kỳ ({semester_gpa_4:.2f}) thấp hơn ngưỡng {sem_threshold:.2f}."
+                f"Điểm trung bình học kỳ ({semester_gpa_4:.2f}) thấp hơn ngưỡng {sem_threshold:.2f} [QĐ 580 Điều 13.1b]."
             )
 
-    # 4. Cumulative CPA threshold by study year (Y1 < 1.2, Y2 < 1.4, Y3 < 1.6, Y4+ < 1.8)
+    # 4. Cumulative CPA threshold by study year (Y1 < 1.2, Y2 < 1.4, Y3 < 1.6, Y4+ < 1.8 — QĐ 580 Điều 13.1c)
     if cumulative_gpa_4 is not None:
         cpa_thresholds = {1: 1.20, 2: 1.40, 3: 1.60}
         cpa_threshold = cpa_thresholds.get(study_year, 1.80)
         if cumulative_gpa_4 < cpa_threshold:
             triggered_reasons.append(
                 f"Điểm trung bình tích lũy năm {study_year} ({cumulative_gpa_4:.2f}) "
-                f"thấp hơn ngưỡng {cpa_threshold:.2f}."
+                f"thấp hơn ngưỡng {cpa_threshold:.2f} [QĐ 580 Điều 13.1c]."
             )
+
+    # 5. Expulsion thresholds (QĐ 580 Điều 13.1-13.2 & QĐ 1117 Điều 15.2a)
+    if consecutive_warnings > 2:
+        expulsion_reasons.append(
+            f"Số lần cảnh báo học tập liên tiếp ({consecutive_warnings}) vượt quá 02 lần liên tiếp "
+            f"[QĐ 580 Điều 13.2a / QĐ 1117 Điều 15.2a]."
+        )
+    if "đặc thù" not in program_type.lower() and total_warnings > 3:
+        expulsion_reasons.append(
+            f"Tổng số lần cảnh báo học tập toàn khóa ({total_warnings}) vượt quá 03 lần [QĐ 580 Điều 13.1]."
+        )
 
     return {
         "is_warned": len(triggered_reasons) > 0,
         "triggered_reasons": triggered_reasons,
+        "is_expelled": len(expulsion_reasons) > 0,
+        "expulsion_reasons": expulsion_reasons,
     }
 
 
@@ -185,21 +213,40 @@ def evaluate_scholarship_eligibility(
     min_credits_required: float = 15.0,
     has_failed_course: bool = False,
     has_disciplinary_action: bool = False,
+    prev_semester_warning_discipline: bool = False,
+    is_final_semester: bool = False,
+    cumulative_gpa_first_attempt_4: float | None = None,
 ) -> dict[str, Any]:
-    """Evaluate HBKKHT (Học bổng khuyến khích học tập) eligibility & tier."""
+    """Evaluate HBKKHT (Học bổng khuyến khích học tập) per QĐ 488/QĐ-ĐHCNTT&TT (23/03/2026).
+
+    - Điều 6.1: >= 15 first-attempt registered credits (or max opened for major), no F grade,
+      semester GPA >= 2.50 (Khá).
+    - Điều 6.3: Training score (ĐRL) >= 65 (Khá).
+    - Điều 6.4: No discipline >= khiển trách in current term; if >= cảnh cáo, next term ineligible.
+    - Điều 7.3: Final semester additionally requires first-attempt cumulative GPA >= 3.20.
+    - Điều 8: Xuất sắc (GPA >= 3.60 & ĐRL >= 90), Giỏi (GPA >= 3.20 & ĐRL >= 80), Khá (remaining).
+    """
     drl_info = classify_drl(drl_score)
     blockers: list[str] = []
 
     if registered_credits < min_credits_required:
-        blockers.append(f"Số tín chỉ đăng ký ({registered_credits}) thấp hơn mức tối thiểu ({min_credits_required} TC).")
+        blockers.append(
+            f"Số tín chỉ đăng ký lần đầu ({registered_credits}) thấp hơn mức tối thiểu ({min_credits_required} TC) [QĐ 488 Điều 6.1]."
+        )
     if has_failed_course:
-        blockers.append("Có học phần không đạt (điểm F) trong học kỳ xét học bổng.")
+        blockers.append("Có học phần không đạt (điểm F) trong học kỳ xét học bổng [QĐ 488 Điều 6.1].")
     if has_disciplinary_action:
-        blockers.append("Bị xử lý kỷ luật từ mức khiển trách trở lên.")
+        blockers.append("Bị xử lý kỷ luật từ mức khiển trách trở lên trong học kỳ xét [QĐ 488 Điều 6.4].")
+    if prev_semester_warning_discipline:
+        blockers.append("Bị kỷ luật từ mức cảnh cáo trở lên ở học kỳ trước nên không được xét học kỳ này [QĐ 488 Điều 6.4].")
     if semester_gpa_4 < 2.50:
-        blockers.append(f"Điểm trung bình học kỳ ({semester_gpa_4:.2f}) < 2.50 (chưa đạt loại Khá).")
+        blockers.append(f"Điểm trung bình học kỳ ({semester_gpa_4:.2f}) < 2.50 (chưa đạt loại Khá) [QĐ 488 Điều 6.1, 8].")
     if drl_score < 65:
-        blockers.append(f"Điểm rèn luyện ({drl_score}) < 65 (chưa đạt loại Khá).")
+        blockers.append(f"Điểm rèn luyện ({drl_score}) < 65 (chưa đạt loại Khá) [QĐ 488 Điều 6.3, 8].")
+    if is_final_semester and cumulative_gpa_first_attempt_4 is not None and cumulative_gpa_first_attempt_4 < 3.20:
+        blockers.append(
+            f"Học kỳ cuối khóa yêu cầu ĐTBC toàn khóa lần 1 >= 3.20 (hiện tại {cumulative_gpa_first_attempt_4:.2f}) [QĐ 488 Điều 7.3]."
+        )
 
     if blockers:
         return {

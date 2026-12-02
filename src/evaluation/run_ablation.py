@@ -494,10 +494,38 @@ def run_ablation_study(
     modes: list[AblationMode] | None = None,
     limit: int = 0,
     skip_ragas: bool = False,
+    router_mode: str = "llm",
 ) -> pd.DataFrame:
     eval_items = load_eval_dataset(dataset_path, limit=limit)
     active_modes = modes or ABLATION_MODES
     ckpt_dir = results_dir / "checkpoints"
+
+    prev_router_mode = os.environ.get("ROUTER_MODE")
+    os.environ["ROUTER_MODE"] = router_mode.strip().lower() or "llm"
+    logger.info("Ablation Study enforcing ROUTER_MODE=%s (anti-data-leakage guard)", os.environ["ROUTER_MODE"])
+
+    try:
+        return _run_ablation_study_body(
+            eval_items=eval_items,
+            active_modes=active_modes,
+            results_dir=results_dir,
+            ckpt_dir=ckpt_dir,
+            skip_ragas=skip_ragas,
+        )
+    finally:
+        if prev_router_mode is None:
+            os.environ.pop("ROUTER_MODE", None)
+        else:
+            os.environ["ROUTER_MODE"] = prev_router_mode
+
+
+def _run_ablation_study_body(
+    eval_items: list[dict[str, Any]],
+    active_modes: list[AblationMode],
+    results_dir: Path,
+    ckpt_dir: Path,
+    skip_ragas: bool,
+) -> pd.DataFrame:
     summary_rows: list[dict[str, Any]] = []
     records_by_mode: dict[str, list[dict[str, Any]]] = {}
 
@@ -688,6 +716,13 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--results-dir", type=Path, default=Path("results"))
     parser.add_argument("--limit", type=int, default=0, help="Optional cap on questions (0 = all).")
     parser.add_argument("--skip-ragas", action="store_true", help="Collect telemetry only without OpenAI Judge calls.")
+    parser.add_argument(
+        "--router-mode",
+        type=str,
+        choices=["llm", "hybrid", "local"],
+        default="llm",
+        help="Router mode for ablation study (default: 'llm' to prevent local router data leakage).",
+    )
     return parser.parse_args()
 
 
@@ -698,6 +733,7 @@ def main() -> None:
         results_dir=args.results_dir,
         limit=args.limit,
         skip_ragas=args.skip_ragas,
+        router_mode=args.router_mode,
     )
     print(df.to_string(index=False))
 

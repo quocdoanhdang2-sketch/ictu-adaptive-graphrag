@@ -36,6 +36,7 @@ from src.agents.hypothesis_agent import format_citation
 from src.agents.state import AblationMode, AgentState, default_initial_state
 from src.agents.workflow import build_workflow
 from src.app.demo_cache import DemoCache
+from src.app.escalation_store import EscalationStore
 from src.graph.neo4j_client import Neo4jClient
 
 MODE_LABELS: dict[str, AblationMode] = {
@@ -361,8 +362,47 @@ async def on_message(message: cl.Message) -> None:
         footer += "\n\n**Xem Đồ thị con & Nguyên văn điều khoản:** " + " · ".join(element_links)
 
     final_answer = result.get("final_answer", "")
-    await cl.Message(content=final_answer + footer, elements=elements).send()
+    conf_val = float(result.get("confidence_score", 0.0))
+    actions: list[cl.Action] = []
+    if conf_val < 0.5:
+        cl.user_session.set(
+            "last_low_conf_context",
+            {
+                "query": user_query,
+                "bot_answer": final_answer,
+                "confidence_score": conf_val,
+                "retrieved_chunks": list(result.get("retrieved_chunks") or [])[:5],
+            },
+        )
+        actions.append(
+            cl.Action(
+                name="escalate_to_ictu",
+                payload={"query": user_query},
+                label="Gửi phiếu hỏi tới Phòng Đào tạo ICTU",
+            )
+        )
+
+    await cl.Message(content=final_answer + footer, elements=elements, actions=actions).send()
 
     history.append({"role": "user", "content": user_query})
     history.append({"role": "assistant", "content": final_answer})
     cl.user_session.set("chat_history", history[-20:])
+
+
+@cl.action_callback("escalate_to_ictu")
+async def on_escalate_action(action: cl.Action) -> None:
+    ctx: dict[str, Any] = cl.user_session.get("last_low_conf_context") or {}
+    query = str(ctx.get("query") or (action.payload or {}).get("query") or "")
+    store = EscalationStore()
+    ticket = store.create_ticket(
+        query=query,
+        bot_answer=str(ctx.get("bot_answer") or ""),
+        confidence_score=float(ctx.get("confidence_score", 0.0)),
+        retrieved_chunks=list(ctx.get("retrieved_chunks") or []),
+    )
+    await cl.Message(
+        content=(
+            f"Đã tạo phiếu hỏi **`{ticket['ticket_id']}`** gửi tới Phòng Đào tạo / CTHSSV ICTU. "
+            f"Sau khi cán bộ phản hồi chính thức, câu trả lời sẽ tự động lưu vào kho Verified FAQ."
+        )
+    ).send()

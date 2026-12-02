@@ -69,12 +69,17 @@ def load_training_samples(dataset_path: Path) -> tuple[list[str], list[str]]:
 
 
 def train_local_router(
-    dataset_path: Path = Path("data/eval_dataset/ictu_qa_gold.jsonl"),
+    dataset_path: Path = Path("exports/ictu_multihop_legalqa/train.jsonl"),
     model_out: Path = DEFAULT_MODEL_PATH,
     benchmark_out: Path = DEFAULT_BENCHMARK_PATH,
     n_splits: int = 5,
+    test_dataset_path: Path | None = None,
 ) -> dict[str, Any]:
-    """Train & compare LogisticRegression vs LinearSVC via Stratified K-Fold CV, saving the best model."""
+    """Train & compare LogisticRegression vs LinearSVC via Stratified K-Fold CV, saving the best model.
+
+    If ``test_dataset_path`` is provided and exists, evaluates the fitted model on the unseen
+    hold-out test split and records both CV and hold-out metrics to prevent data leakage.
+    """
     texts, labels = load_training_samples(dataset_path)
     if len(texts) < 6 or len(set(labels)) < 2:
         raise ValueError("Need at least 6 labeled samples across >= 2 strategy classes to train local router.")
@@ -122,11 +127,14 @@ def train_local_router(
         output_dict=True,
         zero_division=0,
     )
-    benchmark = {
+    benchmark: dict[str, Any] = {
         "best_model": best_name,
+        "train_dataset": dataset_path.as_posix(),
         "num_samples": len(texts),
         "classes": sorted(set(labels)),
         "cv_folds": effective_splits,
+        "cv_accuracy": candidates_report[best_name]["accuracy"],
+        "cv_macro_f1": candidates_report[best_name]["macro_f1"],
         "accuracy": candidates_report[best_name]["accuracy"],
         "macro_f1": candidates_report[best_name]["macro_f1"],
         "avg_inference_latency_ms": avg_latency_ms,
@@ -134,6 +142,23 @@ def train_local_router(
         "classification_report": cls_report,
         "model_path": model_out.as_posix(),
     }
+
+    if test_dataset_path is not None and test_dataset_path.exists():
+        test_texts, test_labels = load_training_samples(test_dataset_path)
+        if test_texts:
+            test_preds = best_pipeline.predict(test_texts)
+            holdout_acc = round(float(accuracy_score(test_labels, test_preds)), 4)
+            holdout_f1 = round(float(f1_score(test_labels, test_preds, average="macro", zero_division=0)), 4)
+            benchmark["holdout_test_dataset"] = test_dataset_path.as_posix()
+            benchmark["holdout_test_samples"] = len(test_texts)
+            benchmark["holdout_test_accuracy"] = holdout_acc
+            benchmark["holdout_test_macro_f1"] = holdout_f1
+            benchmark["holdout_classification_report"] = classification_report(
+                test_labels,
+                test_preds,
+                output_dict=True,
+                zero_division=0,
+            )
 
     benchmark_out.parent.mkdir(parents=True, exist_ok=True)
     benchmark_out.write_text(json.dumps(benchmark, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -153,34 +178,76 @@ def load_local_router(model_path: Path = DEFAULT_MODEL_PATH) -> Any | None:
     return model
 
 
+def _calibrated_confidence_from_model(model: Any, norm_q: str) -> tuple[str, float, float]:
+    """Return ``(predicted_strategy, calibrated_confidence, decision_margin)``."""
+    pred = str(model.predict([norm_q])[0]).upper()
+    confidence = 0.75
+    margin = 0.0
+
+    if hasattr(model, "predict_proba"):
+        probs = np.asarray(model.predict_proba([norm_q])[0], dtype=float)
+        sorted_p = np.sort(probs)[::-1]
+        confidence = float(sorted_p[0])
+        margin = float(sorted_p[0] - sorted_p[1]) if sorted_p.size >= 2 else float(sorted_p[0])
+    elif hasattr(model, "decision_function"):
+        scores = np.asarray(model.decision_function([norm_q]), dtype=float).ravel()
+        if scores.size == 1:
+            margin = float(abs(scores[0]))
+            confidence = float(1.0 / (1.0 + np.exp(-2.0 * margin)))
+        elif scores.size > 1:
+            # Temperature-calibrated softmax + top-2 decision margin for LinearSVC
+            sorted_s = np.sort(scores)[::-1]
+            margin = float(sorted_s[0] - sorted_s[1])
+            temp = 0.5
+            shifted = (scores - np.max(scores)) / temp
+            exps = np.exp(shifted)
+            softmax_conf = float(np.max(exps / np.sum(exps)))
+            margin_conf = float(1.0 / (1.0 + np.exp(-2.0 * margin)))
+            confidence = 0.5 * softmax_conf + 0.5 * margin_conf
+
+    return pred, round(min(max(confidence, 0.0), 1.0), 4), round(margin, 4)
+
+
+def predict_local_strategy_detailed(
+    query: str,
+    model_path: Path = DEFAULT_MODEL_PATH,
+) -> dict[str, Any] | None:
+    """Predict strategy with calibrated confidence, margin, and inference latency (ms)."""
+    model = load_local_router(model_path)
+    if model is None:
+        return None
+    t0 = time.perf_counter()
+    norm_q = _normalize_query(query)
+    pred, confidence, margin = _calibrated_confidence_from_model(model, norm_q)
+    latency_ms = round((time.perf_counter() - t0) * 1000.0, 4)
+    return {
+        "strategy": pred,
+        "confidence": confidence,
+        "margin": margin,
+        "latency_ms": latency_ms,
+    }
+
+
 def predict_local_strategy(
     query: str,
     model_path: Path = DEFAULT_MODEL_PATH,
 ) -> tuple[str, float] | None:
     """Predict ``(strategy, confidence)`` using the local TF-IDF router, or ``None`` if unavailable."""
-    model = load_local_router(model_path)
-    if model is None:
+    detailed = predict_local_strategy_detailed(query, model_path=model_path)
+    if detailed is None:
         return None
-    norm_q = _normalize_query(query)
-    pred = str(model.predict([norm_q])[0]).upper()
-    confidence = 0.75
-    if hasattr(model, "predict_proba"):
-        probs = model.predict_proba([norm_q])[0]
-        confidence = round(float(np.max(probs)), 4)
-    elif hasattr(model, "decision_function"):
-        scores = np.asarray(model.decision_function([norm_q]), dtype=float).ravel()
-        if scores.size == 1:
-            confidence = round(float(1.0 / (1.0 + np.exp(-abs(scores[0])))), 4)
-        elif scores.size > 1:
-            shifted = scores - np.max(scores)
-            exps = np.exp(shifted)
-            confidence = round(float(np.max(exps / np.sum(exps))), 4)
-    return pred, confidence
+    return str(detailed["strategy"]), float(detailed["confidence"])
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Train Local Adaptive Router (TF-IDF + LogReg/LinearSVC).")
-    parser.add_argument("--dataset", type=Path, default=Path("data/eval_dataset/ictu_qa_gold.jsonl"))
+    parser.add_argument("--dataset", type=Path, default=Path("exports/ictu_multihop_legalqa/train.jsonl"))
+    parser.add_argument(
+        "--test-dataset",
+        type=Path,
+        default=Path("exports/ictu_multihop_legalqa/test.jsonl"),
+        help="Optional hold-out test JSONL for leakage-free evaluation.",
+    )
     parser.add_argument("--model-out", type=Path, default=DEFAULT_MODEL_PATH)
     parser.add_argument("--benchmark-out", type=Path, default=DEFAULT_BENCHMARK_PATH)
     parser.add_argument("--folds", type=int, default=5)
@@ -194,10 +261,17 @@ def main() -> None:
         model_out=args.model_out,
         benchmark_out=args.benchmark_out,
         n_splits=args.folds,
+        test_dataset_path=args.test_dataset,
     )
+    holdout_info = ""
+    if "holdout_test_accuracy" in report:
+        holdout_info = (
+            f" | holdout_acc={report['holdout_test_accuracy']} "
+            f"| holdout_f1={report['holdout_test_macro_f1']} (n={report['holdout_test_samples']})"
+        )
     print(
         f"Trained local router ({report['best_model']}): "
-        f"accuracy={report['accuracy']} | macro_f1={report['macro_f1']} | "
+        f"cv_acc={report['cv_accuracy']} | cv_f1={report['cv_macro_f1']}{holdout_info} | "
         f"latency={report['avg_inference_latency_ms']} ms/query -> {report['model_path']}"
     )
 

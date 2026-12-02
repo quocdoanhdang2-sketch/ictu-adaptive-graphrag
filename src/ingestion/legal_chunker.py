@@ -19,6 +19,7 @@ import json
 import logging
 import re
 import unicodedata
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -191,6 +192,9 @@ class LegalChunk(BaseModel):
     cross_references: list[CrossReference] = Field(default_factory=list)
     amendments: list[AmendmentSignal] = Field(default_factory=list)
     temporal_relations: list[TemporalRelation] = Field(default_factory=list)
+    valid_from: str | None = None
+    valid_to: str | None = None
+    tx_time: str = Field(default_factory=lambda: datetime.now(UTC).isoformat())
 
 
 # ---------------------------------------------------------------------------
