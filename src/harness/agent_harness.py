@@ -118,9 +118,15 @@ def _check_1_router_trajectory() -> dict[str, Any]:
     }
 
 
-def _check_2_tool_contract(neo4j: Any) -> dict[str, Any]:
-    chunks = hybrid_search(neo4j, "cảnh báo học tập", top_k=50, embed_fn=lambda _: [0.1] * 8)
-    exp = expand_cross_references(neo4j, ["ICTU_1117_D15_K1"], limit=50)
+def _check_2_tool_contract(neo4j: Any, live: bool = False) -> dict[str, Any]:
+    embed_fn = None if live else (lambda _: [0.1] * 8)
+    chunks = hybrid_search(neo4j, "cảnh báo học tập", top_k=50, embed_fn=embed_fn)
+    seed_ids = (
+        [c["node_id"] for c in chunks[:5] if c.get("node_id")]
+        if live
+        else ["ICTU_1117_D15_K1"]
+    )
+    exp = expand_cross_references(neo4j, seed_ids or ["ICTU_1117_D15_K1"], limit=50)
     calc = evaluate_academic_warning_ictu(
         semester_gpa_4=0.75,
         cumulative_gpa_4=1.1,
@@ -321,7 +327,7 @@ def run_harness(
         with Neo4jClient() as neo4j:
             checks = [
                 _check_1_router_trajectory(),
-                _check_2_tool_contract(neo4j),
+                _check_2_tool_contract(neo4j, live=True),
                 _check_3_bounded_retry_loop(neo4j),
                 _check_4_citation_grounding(),
                 _check_5_cypher_injection_guard(),

@@ -181,7 +181,7 @@ def make_router_node(llm: ResilientGeminiLLM | None = None):
 
         # Non-adaptive ablation modes force fixed routing without adaptive LLM routing
         router_mode = os.getenv("ROUTER_MODE", "hybrid").strip().lower()
-        conf_threshold = float(os.getenv("ROUTER_CONFIDENCE_THRESHOLD", "0.75"))
+        conf_threshold = float(os.getenv("ROUTER_CONFIDENCE_THRESHOLD", "0.60"))
         local_model_path = Path(os.getenv("LOCAL_ROUTER_MODEL_PATH", str(DEFAULT_MODEL_PATH)))
         router_source = "llm_fallback"
         router_confidence = 1.0
