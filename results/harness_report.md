@@ -2,7 +2,7 @@
 
 - **Chế độ chạy:** `offline_mocked`
 - **Kết quả tổng hợp:** `6/6` (PASS)
-- **Thời điểm:** `2026-12-02T17:21:16.990978+00:00`
+- **Thời điểm:** `2026-12-03T04:06:01.017537+00:00`
 
 | Mã | Bất biến (Invariant) | Trạng thái | Chi tiết kiểm chứng |
 |---|---|---|---|

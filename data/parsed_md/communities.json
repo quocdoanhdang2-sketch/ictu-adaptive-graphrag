@@ -1,6 +1,82 @@
 [
   {
     "community_id": "COMM_01",
+    "topic": "Điều khoản thực hiện (đại, đào, tạo)",
+    "keywords": [
+      "đại",
+      "đào",
+      "tạo",
+      "hành",
+      "ban",
+      "cao",
+      "hệ",
+      "trình"
+    ],
+    "representative_node_ids": [
+      "ICTU_223_Q_ad879c_D11_K2",
+      "ICTU_135_Q_HTN_2bad11_D18_K1",
+      "ICTU_135_Q_HTN_2bad11_D3_K2",
+      "ICTU_113_Q_HCNTT_TT_735403_D3_K1",
+      "ICTU_10_2016_TT_BGD_T_810db6_D8_K1",
+      "ICTU_113_Q_HCNTT_TT_735403_D3_K4",
+      "ICTU_223_Q_ad879c_D11_K1",
+      "ICTU_472_Q_1814eb_D4_K0"
+    ],
+    "doc_ids": [
+      "ICTU_223_Q_ad879c",
+      "ICTU_135_Q_HTN_2bad11",
+      "ICTU_113_Q_HCNTT_TT_735403",
+      "ICTU_10_2016_TT_BGD_T_810db6",
+      "ICTU_472_Q_1814eb",
+      "ICTU_989_Q_HCNTT_TT_899467",
+      "ICTU_580_Q_HCNTT_TT_7589ee",
+      "ICTU_DAO_TAO_PHAP_QUY_c8c95a",
+      "ICTU_DAO_TAO_PHAP_QUY_ecab8b",
+      "ICTU_DAO_TAO_PHAP_QUY_103864"
+    ],
+    "summary": "[QĐ số 223/QĐ_ĐHCNTT&TT V/v ban hành Quy định kiến tập đối với đào tạo đại học hệ chính quy theo hệ thống tín chỉ > Chương 4 > Điều 11 > Khoản 2]: Điều 11. Điều khoản thực hiện 2. Khó khăn IV. Đề xuất, kiến nghị ... ... ... ... ... Thái Nguyên, ngày ... tháng ... năm ... ... LÃNH ĐẠO KHOA | [Trích Quyết định số 135/QĐ-ĐHTN về việc ban hành “quy định đào tạo đại học và cao đẳng chính quy theo hệ thống tín chỉ” của Đại học Thái Nguyên. > Điều 18 > Khoản 1]: Điều 18. Chuyển trường 1. Sinh viên được xét chuyển trường nếu có đủ các điều kiện sau đây: a. Trong thời gian học tập, nếu gia đình chuyển nơi cư trú hoặc sinh viên có hoàn cảnh khó khăn, cần thiết phải chuyển đến trườn | [Trích Quyết định số 135/QĐ-ĐHTN về việc ban hành “quy định đào tạo đại học và cao đẳng chính quy theo hệ thống tín chỉ” của Đại học Thái Nguyên. > Điều 3 > Khoản 2]: Điều 3. Học phần và Tín chỉ 2. Có hai loại học phần chính: học phần bắt buộc và học phần tự chọn. a. Học phần bắt buộc là học phần chứa đựng những nội dung kiến thức chính yếu của mỗi chương trình và bắt buộc sinh viên p | [Về việc ban hành quy định tổ chức đánh giá hoạt động ngoại khóa cho sinh viên đại học hệ chính quy Trường Đại học Công nghệ Thông tin và Truyền thông > Điều 3 > Khoản 1]: Điều 3. Mục đích 1. Bổ trợ kiến thức, rèn luyện, bổ sung kỹ năng mềm và kinh nghiệm sống cho sinh viên, nâng cao tính chủ động, sáng tạo, giúp sinh viên trở thành những con người toàn diện.",
+    "node_count": 94
+  },
+  {
+    "community_id": "COMM_02",
+    "topic": "Nhiệm vụ của sinh viên (hành, ban, đào)",
+    "keywords": [
+      "hành",
+      "ban",
+      "đào",
+      "tạo",
+      "bằng",
+      "nghiệp",
+      "đại",
+      "liên"
+    ],
+    "representative_node_ids": [
+      "ICTU_10_2016_TT_BGD_T_810db6_D4_K6",
+      "ICTU_1175_Q_05ec75_D2_K0",
+      "ICTU_10_2016_TT_BGD_T_810db6_D4_K3",
+      "ICTU_10_2016_TT_BGD_T_810db6_D4_K8",
+      "ICTU_1468_Q_HCNTT_TT_c338ff_D23_K2",
+      "ICTU_10_2016_TT_BGD_T_810db6_D4_K10",
+      "ICTU_DAO_TAO_PHAP_QUY_c5f3c3_D7_K1",
+      "ICTU_10_2016_TT_BGD_T_810db6_D4_K4"
+    ],
+    "doc_ids": [
+      "ICTU_10_2016_TT_BGD_T_810db6",
+      "ICTU_1175_Q_05ec75",
+      "ICTU_1468_Q_HCNTT_TT_c338ff",
+      "ICTU_DAO_TAO_PHAP_QUY_c5f3c3",
+      "ICTU_472_Q_1814eb",
+      "ICTU_DAO_TAO_PHAP_QUY_c4be80",
+      "ICTU_256_Q_HCNTT_TT_976a7a",
+      "ICTU_715_Q_HCNTT_TT_305564",
+      "ICTU_238_2025_N_CP_3cdc96",
+      "ICTU_21_2019_TT_BGD_T_2cbd3e"
+    ],
+    "summary": "[Ban hành Quy chế công tác sinh viên đối với chương trình đào tạo đại học hệ chính quy > Chương II > Điều 4 > Khoản 6]: Điều 4. Nhiệm vụ của sinh viên 6. Đóng học phí, bảo hiểm y tế đầy đủ, đúng thời hạn. | [QĐ số 1175/QĐ_ĐHCNTT&TT V/v ban hành Quy định công tác thực tập tốt nghiệp đối với đào tạo đại học hệ chính quy theo hệ thống tín chỉ > Chương 4 > Điều 2 > Khoản 0]: Điều 2. Nguyên tắc - Các bên hợp tác trên cơ sở tự nguyện, bình đẳng, thiện chí. - Các bên hợp tác làm việc trên nguyên tắc đồng thuận. | [Ban hành Quy chế công tác sinh viên đối với chương trình đào tạo đại học hệ chính quy > Chương II > Điều 4 > Khoản 3]: Điều 4. Nhiệm vụ của sinh viên 3. Tôn trọng nhà giáo, cán bộ quản lý, viên chức và nhân viên của cơ sở giáo dục đại học; đoàn kết, giúp đỡ lẫn nhau trong quá trình học tập và rèn luyện; thực hiện tốt nếp sống văn hóa tro | [Ban hành Quy chế công tác sinh viên đối với chương trình đào tạo đại học hệ chính quy > Chương II > Điều 4 > Khoản 8]: Điều 4. Nhiệm vụ của sinh viên 8. Chấp hành nghĩa vụ làm việc có thời hạn theo sự điều động của Nhà nước khi được hưởng học bổng, chi phí đào tạo do Nhà nước cấp hoặc do nước ngoài tài trợ theo Hiệp định ký kết với Nhà n",
+    "node_count": 84
+  },
+  {
+    "community_id": "COMM_03",
     "topic": "Luận văn thạc sĩ (đào, tạo, thạc)",
     "keywords": [
       "đào",
@@ -16,8 +92,8 @@
       "ICTU_DAO_TAO_PHAP_QUY_94ac7d_D26_K1",
       "ICTU_DAO_TAO_PHAP_QUY_94ac7d_D27_K2",
       "ICTU_DAO_TAO_PHAP_QUY_94ac7d_D26_K2",
-      "ICTU_DAO_TAO_PHAP_QUY_94ac7d_D30_K3",
       "ICTU_715_Q_HCNTT_TT_305564_D15_K2",
+      "ICTU_DAO_TAO_PHAP_QUY_94ac7d_D30_K3",
       "ICTU_DAO_TAO_PHAP_QUY_94ac7d_D32_K2",
       "ICTU_DAO_TAO_PHAP_QUY_94ac7d_D3_K3",
       "ICTU_DAO_TAO_PHAP_QUY_94ac7d_D25_K6"
@@ -25,53 +101,15 @@
     "doc_ids": [
       "ICTU_DAO_TAO_PHAP_QUY_94ac7d",
       "ICTU_715_Q_HCNTT_TT_305564",
-      "ICTU_DAO_TAO_NOI_BO_be91d1",
       "ICTU_1175_Q_05ec75",
+      "ICTU_DAO_TAO_NOI_BO_be91d1",
       "ICTU_DAO_TAO_NOI_BO_ce0f4a"
     ],
-    "summary": "[Quyết định Ban hành Quy định đào tạo trình độ thạc sĩ > Chương IV > Điều 26 > Khoản 1]: Điều 26. Luận văn thạc sĩ 1. Đề tài luận văn - a) Đề tài luận văn do trưởng bộ môn/ khoa chuyên môn công bố hoặc do học viên đề xuất kèm theo đề cương nghiên cứu, được người hướng dẫn đồng ý và học viên chấp thuận. Trưởn | [Quyết định Ban hành Quy định đào tạo trình độ thạc sĩ > Chương IV > Điều 27 > Khoản 2]: Điều 27. Hướng dẫn luận văn và điều kiện bảo vệ luận văn 2. Điều kiện bảo vệ luận văn: - a) Học viên hoàn thành chương trình đào tạo, có điểm trung bình chung các học phần trong chương trình đào tạo đạt từ 5,5 trở lên (t | [Quyết định Ban hành Quy định đào tạo trình độ thạc sĩ > Chương IV > Điều 26 > Khoản 2]: Điều 26. Luận văn thạc sĩ 2. Yêu cầu đối với luận văn: - a) Luận văn của chương trình theo định hướng nghiên cứu là một báo cáo khoa học, có đóng góp mới về mặt lý luận, học thuật hoặc có kết quả mới trong nghiên cứu một | [Quyết định Ban hành Quy định đào tạo trình độ thạc sĩ > Chương IV > Điều 30 > Khoản 3]: Điều 30. Thẩm định luận văn 3. Xử lý kết quả thẩm định luận văn không đạt yêu cầu Nếu hội đồng thẩm định kết luận luận văn không đạt yêu cầu thì phải dừng việc cấp bằng hoặc thu hồi, huỷ bỏ bằng thạc sĩ đã cấp (nếu có) d",
+    "summary": "[Quyết định Ban hành Quy định đào tạo trình độ thạc sĩ > Chương IV > Điều 26 > Khoản 1]: Điều 26. Luận văn thạc sĩ 1. Đề tài luận văn - a) Đề tài luận văn do trưởng bộ môn/ khoa chuyên môn công bố hoặc do học viên đề xuất kèm theo đề cương nghiên cứu, được người hướng dẫn đồng ý và học viên chấp thuận. Trưởn | [Quyết định Ban hành Quy định đào tạo trình độ thạc sĩ > Chương IV > Điều 27 > Khoản 2]: Điều 27. Hướng dẫn luận văn và điều kiện bảo vệ luận văn 2. Điều kiện bảo vệ luận văn: - a) Học viên hoàn thành chương trình đào tạo, có điểm trung bình chung các học phần trong chương trình đào tạo đạt từ 5,5 trở lên (t | [Quyết định Ban hành Quy định đào tạo trình độ thạc sĩ > Chương IV > Điều 26 > Khoản 2]: Điều 26. Luận văn thạc sĩ 2. Yêu cầu đối với luận văn: - a) Luận văn của chương trình theo định hướng nghiên cứu là một báo cáo khoa học, có đóng góp mới về mặt lý luận, học thuật hoặc có kết quả mới trong nghiên cứu một | [Ban hành Quy định quản lý phôi bằng và cấp phát văn bằng giáo dục đại học > Chương IV > Điều 15 > Khoản 2]: Điều 15. Thẩm quyền cấp văn bằng, bảng điểm 2. Văn bằng của Trường ĐH CNTT&TT được cấp kèm theo bảng điểm học tập toàn khóa, phụ lục văn bằng. Bảng điểm và phụ lục văn bằng do Trưởng phòng Phòng Đào tạo được Hiệu trưởng ",
     "node_count": 84
   },
   {
-    "community_id": "COMM_02",
-    "topic": "Nhiệm vụ của sinh viên (hành, ban, đào)",
-    "keywords": [
-      "hành",
-      "ban",
-      "đào",
-      "tạo",
-      "bằng",
-      "nghiệp",
-      "đại",
-      "trung"
-    ],
-    "representative_node_ids": [
-      "ICTU_10_2016_TT_BGD_T_810db6_D4_K6",
-      "ICTU_1175_Q_05ec75_D2_K0",
-      "ICTU_10_2016_TT_BGD_T_810db6_D4_K3",
-      "ICTU_10_2016_TT_BGD_T_810db6_D4_K8",
-      "ICTU_10_2016_TT_BGD_T_810db6_D4_K10",
-      "ICTU_472_Q_1814eb_D20_K2",
-      "ICTU_1468_Q_HCNTT_TT_c338ff_D23_K2",
-      "ICTU_10_2016_TT_BGD_T_810db6_D4_K4"
-    ],
-    "doc_ids": [
-      "ICTU_10_2016_TT_BGD_T_810db6",
-      "ICTU_1175_Q_05ec75",
-      "ICTU_472_Q_1814eb",
-      "ICTU_1468_Q_HCNTT_TT_c338ff",
-      "ICTU_DAO_TAO_PHAP_QUY_c5f3c3",
-      "ICTU_715_Q_HCNTT_TT_305564",
-      "ICTU_256_Q_HCNTT_TT_976a7a",
-      "ICTU_DAO_TAO_PHAP_QUY_c4be80",
-      "ICTU_21_2019_TT_BGD_T_2cbd3e",
-      "ICTU_238_2025_N_CP_3cdc96"
-    ],
-    "summary": "[Ban hành Quy chế công tác sinh viên đối với chương trình đào tạo đại học hệ chính quy > Chương II > Điều 4 > Khoản 6]: Điều 4. Nhiệm vụ của sinh viên 6. Đóng học phí, bảo hiểm y tế đầy đủ, đúng thời hạn. | [QĐ số 1175/QĐ_ĐHCNTT&TT V/v ban hành Quy định công tác thực tập tốt nghiệp đối với đào tạo đại học hệ chính quy theo hệ thống tín chỉ > Chương 4 > Điều 2 > Khoản 0]: Điều 2. Nguyên tắc - Các bên hợp tác trên cơ sở tự nguyện, bình đẳng, thiện chí. - Các bên hợp tác làm việc trên nguyên tắc đồng thuận. | [Ban hành Quy chế công tác sinh viên đối với chương trình đào tạo đại học hệ chính quy > Chương II > Điều 4 > Khoản 3]: Điều 4. Nhiệm vụ của sinh viên 3. Tôn trọng nhà giáo, cán bộ quản lý, viên chức và nhân viên của cơ sở giáo dục đại học; đoàn kết, giúp đỡ lẫn nhau trong quá trình học tập và rèn luyện; thực hiện tốt nếp sống văn hóa tro | [Ban hành Quy chế công tác sinh viên đối với chương trình đào tạo đại học hệ chính quy > Chương II > Điều 4 > Khoản 8]: Điều 4. Nhiệm vụ của sinh viên 8. Chấp hành nghĩa vụ làm việc có thời hạn theo sự điều động của Nhà nước khi được hưởng học bổng, chi phí đào tạo do Nhà nước cấp hoặc do nước ngoài tài trợ theo Hiệp định ký kết với Nhà n",
-    "node_count": 80
-  },
-  {
-    "community_id": "COMM_03",
+    "community_id": "COMM_04",
     "topic": "Nội dung hoạt động ngoại khóa (hành, ban, đào)",
     "keywords": [
       "hành",
@@ -89,100 +127,60 @@
       "ICTU_113_Q_HCNTT_TT_735403_D4_K9",
       "ICTU_10_2016_TT_BGD_T_810db6_D6_K5",
       "ICTU_1010_Q_4da147_D9_K4",
-      "ICTU_1333_Q_HCNTT_TT_13cb10_D4_K1",
       "ICTU_DAO_TAO_PHAP_QUY_b7f280_D1_K1",
-      "ICTU_DAO_TAO_PHAP_QUY_b7f280_D4_K2"
+      "ICTU_1333_Q_HCNTT_TT_13cb10_D4_K1",
+      "ICTU_1333_Q_HCNTT_TT_13cb10_D4_K3"
     ],
     "doc_ids": [
       "ICTU_113_Q_HCNTT_TT_735403",
       "ICTU_10_2016_TT_BGD_T_810db6",
       "ICTU_1010_Q_4da147",
-      "ICTU_1333_Q_HCNTT_TT_13cb10",
       "ICTU_DAO_TAO_PHAP_QUY_b7f280",
+      "ICTU_1333_Q_HCNTT_TT_13cb10",
       "ICTU_346_Q_HCNTT_TT_4d9eb2",
       "ICTU_256_Q_HCNTT_TT_976a7a",
-      "ICTU_DAO_TAO_PHAP_QUY_94ac7d",
       "ICTU_520_Q_HCNTT_TT_ba4054",
+      "ICTU_DAO_TAO_PHAP_QUY_94ac7d",
       "ICTU_DAO_TAO_PHAP_QUY_ea37ca"
     ],
     "summary": "[Về việc ban hành quy định tổ chức đánh giá hoạt động ngoại khóa cho sinh viên đại học hệ chính quy Trường Đại học Công nghệ Thông tin và Truyền thông > Điều 4 > Khoản 8]: Điều 4. Nội dung hoạt động ngoại khóa 8. Hoạt động phục vụ cộng đồng theo chuyên môn đào tạo a. Tên ngắn: Hoạt động phục vụ cộng đồng theo chuyên môn b. Nội dung: Bao gồm các hoạt động phục vụ cộng đồng theo ngành/nhóm n | [Về việc ban hành quy định tổ chức đánh giá hoạt động ngoại khóa cho sinh viên đại học hệ chính quy Trường Đại học Công nghệ Thông tin và Truyền thông > Điều 4 > Khoản 5]: Điều 4. Nội dung hoạt động ngoại khóa 5. Thể dục, thể thao, rèn luyện sức khỏe a. Tên ngắn: Thể dục – thể thao b. Nội dung: Bao gồm các hoạt động thể dục thể thao, rèn luyện sức khỏe; các hoạt động mang tính chất vận độn | [Về việc ban hành quy định tổ chức đánh giá hoạt động ngoại khóa cho sinh viên đại học hệ chính quy Trường Đại học Công nghệ Thông tin và Truyền thông > Điều 4 > Khoản 9]: Điều 4. Nội dung hoạt động ngoại khóa 9. Hoạt động khác a. Tên ngắn: Các hoạt động khác b. Nội dung: Bao gồm các hoạt động chưa có trong các danh mục trên. | [Ban hành Quy chế công tác sinh viên đối với chương trình đào tạo đại học hệ chính quy > Chương II > Điều 6 > Khoản 5]: Điều 6. Các hành vi sinh viên không được làm 5. Tổ chức hoặc tham gia đua xe, cổ vũ đua xe trái phép.",
     "node_count": 71
   },
   {
-    "community_id": "COMM_04",
-    "topic": "Tổ chức các hoạt động giáo dục, tuyên truyền (ban, hành, đào)",
-    "keywords": [
-      "ban",
-      "hành",
-      "đào",
-      "tạo",
-      "đại",
-      "tt",
-      "truyền",
-      "qđ"
-    ],
-    "representative_node_ids": [
-      "ICTU_10_2016_TT_BGD_T_810db6_D14_K3",
-      "ICTU_1010_Q_4da147_D13_K6",
-      "ICTU_10_2016_TT_BGD_T_810db6_D14_K4",
-      "ICTU_1010_Q_4da147_D1_K0",
-      "ICTU_1010_Q_4da147_D13_K5",
-      "ICTU_10_2016_TT_BGD_T_810db6_D14_K2",
-      "ICTU_580_Q_HCNTT_TT_7589ee_D28_K3",
-      "ICTU_1010_Q_4da147_D13_K7_P1"
-    ],
-    "doc_ids": [
-      "ICTU_10_2016_TT_BGD_T_810db6",
-      "ICTU_1010_Q_4da147",
-      "ICTU_580_Q_HCNTT_TT_7589ee",
-      "ICTU_DAO_TAO_PHAP_QUY_4e75ab",
-      "ICTU_DAO_TAO_NOI_BO_ce0f4a",
-      "ICTU_472_Q_1814eb",
-      "ICTU_346_Q_HCNTT_TT_4d9eb2",
-      "ICTU_715_Q_HCNTT_TT_305564",
-      "ICTU_1468_Q_HCNTT_TT_c338ff",
-      "ICTU_488_Q_HCNTT_TT_b827c3"
-    ],
-    "summary": "[Ban hành Quy chế công tác sinh viên đối với chương trình đào tạo đại học hệ chính quy > Chương IV > Điều 14 > Khoản 3]: Điều 14. Tổ chức các hoạt động giáo dục, tuyên truyền 3. Giáo dục, tuyên truyền phổ biến pháp luật a) Giáo dục, tuyên truyền nâng cao nhận thức và ý thức tuân thủ pháp luật, thói quen sống và làm việc theo pháp luật; b)  | [QĐ số 1010/QĐ_ĐHCNTT&TT V/v ban hành Quy định về đào tạo trực tuyến E-Learning kết hợp với đào tạo truyền thống tại Trường ĐH CNTT&TT > Chương III > Điều 13 > Khoản 6]: Điều 13. Điều khoản sử dụng 6. Khi giao tiếp với người dùng khác trong hệ thống đào tạo trực tuyến, người dùng cần phải thể hiện văn hoá giao tiếp đúng mực (lịch sự, tôn trọng...) không được có bất kỳ hành vi thiếu văn h | [Ban hành Quy chế công tác sinh viên đối với chương trình đào tạo đại học hệ chính quy > Chương IV > Điều 14 > Khoản 4]: Điều 14. Tổ chức các hoạt động giáo dục, tuyên truyền 4. Giáo dục kỹ năng: Kỹ năng sống, kỹ năng nghề nghiệp, việc làm,... | [QĐ số 1010/QĐ_ĐHCNTT&TT V/v ban hành Quy định về đào tạo trực tuyến E-Learning kết hợp với đào tạo truyền thống tại Trường ĐH CNTT&TT > Điều 1 > Khoản 0]: Điều 1. Ban hành kèm theo Quyết định này Quy định về đào tạo trực tuyến e-Learning kết hợp với đào tạo truyền thống tại Trường Đại học Công nghệ Thông tin và Truyền thông.",
-    "node_count": 58
-  },
-  {
     "community_id": "COMM_05",
-    "topic": "Điều khoản thực hiện (đại, thông, đào)",
+    "topic": "Rút bớt học phần đã đăng ký (đào, tạo, đại)",
     "keywords": [
-      "đại",
-      "thông",
       "đào",
       "tạo",
-      "ngành",
-      "hành",
-      "chính",
-      "công"
+      "đại",
+      "hệ",
+      "chế",
+      "cao",
+      "đẳng",
+      "vừa"
     ],
     "representative_node_ids": [
-      "ICTU_223_Q_ad879c_D11_K2",
-      "ICTU_10_2016_TT_BGD_T_810db6_D3_K2",
-      "ICTU_466_Q_HCNTT_TT_5fff62_D2_K3",
-      "ICTU_1121_1997_Q_TTg_0da624_D0_K0",
-      "ICTU_466_Q_HCNTT_TT_5fff62_D2_K1",
-      "ICTU_113_Q_HCNTT_TT_735403_D3_K1",
-      "ICTU_223_Q_ad879c_D11_K1",
-      "ICTU_113_Q_HCNTT_TT_735403_D3_K4"
+      "ICTU_1117_Q_HCNTT_TT_a74e17_D10_K1",
+      "ICTU_1117_Q_HCNTT_TT_a74e17_D8_K1",
+      "ICTU_57_2017_N_CP_bf24c5_D5_K2",
+      "ICTU_DAO_TAO_PHAP_QUY_ecab8b_D4_K5",
+      "ICTU_135_Q_HTN_2bad11_D11_K1",
+      "ICTU_DAO_TAO_PHAP_QUY_ecab8b_D12_K4",
+      "ICTU_DAO_TAO_PHAP_QUY_ecab8b_D10_K3",
+      "ICTU_DAO_TAO_PHAP_QUY_ecab8b_D12_K3"
     ],
     "doc_ids": [
-      "ICTU_223_Q_ad879c",
-      "ICTU_10_2016_TT_BGD_T_810db6",
-      "ICTU_466_Q_HCNTT_TT_5fff62",
-      "ICTU_1121_1997_Q_TTg_0da624",
-      "ICTU_113_Q_HCNTT_TT_735403",
+      "ICTU_1117_Q_HCNTT_TT_a74e17",
+      "ICTU_57_2017_N_CP_bf24c5",
+      "ICTU_DAO_TAO_PHAP_QUY_ecab8b",
+      "ICTU_135_Q_HTN_2bad11",
       "ICTU_989_Q_HCNTT_TT_899467",
-      "ICTU_DAO_TAO_PHAP_QUY_94ac7d",
-      "ICTU_DAO_TAO_NOI_BO_521bdb",
-      "ICTU_395_Q_f16d49",
-      "ICTU_1175_Q_05ec75"
+      "ICTU_DAO_TAO_PHAP_QUY_c8c95a",
+      "ICTU_DAO_TAO_PHAP_QUY_103864",
+      "ICTU_580_Q_HCNTT_TT_7589ee"
     ],
-    "summary": "[QĐ số 223/QĐ_ĐHCNTT&TT V/v ban hành Quy định kiến tập đối với đào tạo đại học hệ chính quy theo hệ thống tín chỉ > Chương 4 > Điều 11 > Khoản 2]: Điều 11. Điều khoản thực hiện 2. Khó khăn IV. Đề xuất, kiến nghị ..................................................................................................................................................... ..... | [Ban hành Quy chế công tác sinh viên đối với chương trình đào tạo đại học hệ chính quy > Chương I > Điều 3 > Khoản 2]: Điều 3. Công tác sinh viên 2. Công tác sinh viên phải thực hiện đúng chủ trương, đường lối của Đảng, chính sách, pháp luật của Nhà nước và các quy định của Bộ Giáo dục và Đào tạo. | [Căn cứ Quyết định số 468/QĐ-TTg ngày 30 tháng 3 năm 2011 của Thủ tướng Chính phủ về việc thành lập Trường Đại học Công nghệ Thông tin và Truyền thông thuộc Đại học Thái Nguyên; > Chương I > Điều 2 > Khoản 3]: Điều 2. Mục đích 3. Là cơ sở để Nhà trường thực hiện việc giám sát, đánh giá việc chấp hành các quy định của Nhà nước và Nhà trường về an ninh mạng, ứng xử trên môi trường mạng của người học khi sử dụng mạng xã hội; xử l | [LIÊN TỊCH BỘ GIÁO DỤC VÀ ĐÀO TẠO - BỘ TÀI CHÍNH - BỘ LAO ĐỘNG - THƯƠNG BINH VÀ XÃ HỘI SỐ 53/1998/TT-LT/BGD&amp;ĐT-BTC-BLĐ-TB&amp;XH NGÀY 25 THÁNG 8 NĂM 1998 HƯỚNG DẪN THỰC HIỆN CHẾ ĐỘ HỌC BỔNG VÀ TRỢ  > Điều 0 > Khoản 0]: **THÔNG TƯ** **LIÊN TỊCH BỘ GIÁO DỤC VÀ ĐÀO TẠO - BỘ TÀI CHÍNH - BỘ LAO ĐỘNG - THƯƠNG BINH VÀ XÃ HỘI SỐ 53/1998/TT-LT/BGD&amp;ĐT-BTC-BLĐ-TB&amp;XH NGÀY 25 THÁNG 8 NĂM 1998 HƯỚNG DẪN THỰC HIỆN CHẾ ĐỘ HỌC BỔNG VÀ TRỢ CẤP X",
-    "node_count": 57
+    "summary": "[QĐ số 1117/QĐ-ĐHCNTT&TT V/v ban hành Quy định đào tạo trình độ đại học áp dụng cơ chế đặc thù tại Trường ĐH CNTT&TT > Chương II > Điều 10 > Khoản 1]: Điều 10. Rút bớt học phần đã đăng ký 1. Việc rút bớt học phần trong khối lượng học tập đã đăng ký được thực hiện sau 2 tuần kể từ đầu học kỳ chính, sau 1 tuần kể từ đầu học kỳ hè. Ngoài thời hạn quy định, nếu sinh viên k | [QĐ số 1117/QĐ-ĐHCNTT&TT V/v ban hành Quy định đào tạo trình độ đại học áp dụng cơ chế đặc thù tại Trường ĐH CNTT&TT > Chương II > Điều 8 > Khoản 1]: Điều 8. Tổ chức lớp học 1. Lớp học được tổ chức theo từng học phần dựa vào đăng ký khối lượng học tập của sinh viên ở từng học kỳ. Mỗi lớp học phần có thời khóa biểu, lịch thi và được gán một mã số riêng. Số lượng sinh v | [QUY ĐỊNH CHÍNH SÁCH ƯU TIÊN TUYỂN SINH VÀ HỖ TRỢ HỌC TẬP ĐỐI VỚI TRẺ MẪU GIÁO, HỌC SINH, SINH VIÊN DÂN TỘC THIỂU SỐ RẤT ÍT NGƯỜI > Điều 5 > Khoản 2]: Điều 5. Trình tự, thời gian xét duyệt và phương thức chi trả hỗ trợ học tập 2. Phương thức chi hỗ trợ học tập: a) Các cơ sở giáo dục công lập chi trả tiền hỗ trợ học tập trực tiếp cho cha mẹ (hoặc người chăm sóc) trẻ mẫu | [Quy chế 36 đào tạo đại học và cao đẳng hình thức vừa làm vừa học > Chương II > Điều 4 > Khoản 5]: Điều 4. Thời gian và kế hoạch đào tạo 5. Thời gian tối đa được phép học để hoàn thành chương trình bao gồm thời gian quy định cho chương trình quy định tại khoản 1 Điều này, cộng với thời gian tối đa sinh viên được phép ",
+    "node_count": 56
   },
   {
     "community_id": "COMM_06",
@@ -199,25 +197,25 @@
     ],
     "representative_node_ids": [
       "ICTU_DAO_TAO_NOI_BO_521bdb_D7_K1",
-      "ICTU_10_2016_TT_BGD_T_810db6_D21_K2",
-      "ICTU_DAO_TAO_PHAP_QUY_4e75ab_D34_K1",
       "ICTU_21_2019_TT_BGD_T_2cbd3e_D12_K2",
+      "ICTU_DAO_TAO_PHAP_QUY_4e75ab_D34_K1",
+      "ICTU_10_2016_TT_BGD_T_810db6_D21_K2",
       "ICTU_DAO_TAO_PHAP_QUY_4e75ab_D34_K2",
+      "ICTU_DAO_TAO_PHAP_QUY_4e75ab_D11_K5",
       "ICTU_DAO_TAO_PHAP_QUY_4e75ab_D10_K3",
-      "ICTU_DAO_TAO_PHAP_QUY_4e75ab_D17_K2",
-      "ICTU_DAO_TAO_PHAP_QUY_4e75ab_D11_K5"
+      "ICTU_DAO_TAO_PHAP_QUY_4e75ab_D17_K2"
     ],
     "doc_ids": [
       "ICTU_DAO_TAO_NOI_BO_521bdb",
-      "ICTU_10_2016_TT_BGD_T_810db6",
-      "ICTU_DAO_TAO_PHAP_QUY_4e75ab",
       "ICTU_21_2019_TT_BGD_T_2cbd3e",
-      "ICTU_57_2017_N_CP_bf24c5",
+      "ICTU_DAO_TAO_PHAP_QUY_4e75ab",
+      "ICTU_10_2016_TT_BGD_T_810db6",
       "ICTU_715_Q_HCNTT_TT_305564",
+      "ICTU_57_2017_N_CP_bf24c5",
       "ICTU_395_Q_f16d49",
       "ICTU_DAO_TAO_PHAP_QUY_94ac7d"
     ],
-    "summary": "[Quy định đào tạo hình thức VLVH trình độ đại học > Điều 7 > Khoản 1]: Điều 7. Địa điểm đào tạo 1. Địa điểm đào tạo của ngành đào tạo theo hình thức VLVH là Trường ĐH CNTT&TT. | [Ban hành Quy chế công tác sinh viên đối với chương trình đào tạo đại học hệ chính quy > Chương V > Điều 21 > Khoản 2]: Điều 21. Lớp học phần 2. Ban cán sự lớp học phần gồm lớp trưởng và các lớp phó do cơ sở giáo dục đại học chỉ định. Nhiệm kỳ của ban cán sự Lớp học phần theo thời gian học của học phần. Ban cán sự lớp học phần có trách nh | [Quyết định Ban hành Quy chế tuyển sinh đại học và cao đẳng hình thức vừa làm vừa học > Chương IV > Điều 34 > Khoản 1]: Điều 34. Xử lý cán bộ tuyển sinh vi phạm quy chế 1. Người tham gia công tác tuyển sinh có hành vi vi phạm quy chế (bị phát hiện trong khi làm nhiệm vụ hoặc sau kỳ thi tuyển sinh) nếu có đủ chứng cứ, tuỳ theo mức độ nặng  | [Ban hành Quy chế quản lý bằng tốt nghiệp trung học cơ sở, bằng tốt nghiệp trung học phổ thông, bằng tốt nghiệp trung cấp sư phạm, bằng tốt nghiệp cao đẳng sư phạm, văn bằng giáo dục đại học và chứng c > Chương II > Điều 12 > Khoản 2]: Điều 12. Trách nhiệm của người đứng đầu cơ quan, cơ sở giáo dục trong việc in và quản lý phôi văn bằng, chứng chỉ 2. Người đứng đầu cơ sở giáo dục đại học, cơ sở đào tạo giáo viên có trách nhiệm: a) Ban hành quy chế về q",
+    "summary": "[Quy định đào tạo hình thức VLVH trình độ đại học > Điều 7 > Khoản 1]: Điều 7. Địa điểm đào tạo 1. Địa điểm đào tạo của ngành đào tạo theo hình thức VLVH là Trường ĐH CNTT&TT. | [Ban hành Quy chế quản lý bằng tốt nghiệp trung học cơ sở, bằng tốt nghiệp trung học phổ thông, bằng tốt nghiệp trung cấp sư phạm, bằng tốt nghiệp cao đẳng sư phạm, văn bằng giáo dục đại học và chứng c > Chương II > Điều 12 > Khoản 2]: Điều 12. Trách nhiệm của người đứng đầu cơ quan, cơ sở giáo dục trong việc in và quản lý phôi văn bằng, chứng chỉ 2. Người đứng đầu cơ sở giáo dục đại học, cơ sở đào tạo giáo viên có trách nhiệm: a) Ban hành quy chế về q | [Quyết định Ban hành Quy chế tuyển sinh đại học và cao đẳng hình thức vừa làm vừa học > Chương IV > Điều 34 > Khoản 1]: Điều 34. Xử lý cán bộ tuyển sinh vi phạm quy chế 1. Người tham gia công tác tuyển sinh có hành vi vi phạm quy chế (bị phát hiện trong khi làm nhiệm vụ hoặc sau kỳ thi tuyển sinh) nếu có đủ chứng cứ, tuỳ theo mức độ nặng  | [Ban hành Quy chế công tác sinh viên đối với chương trình đào tạo đại học hệ chính quy > Chương V > Điều 21 > Khoản 2]: Điều 21. Lớp học phần 2. Ban cán sự lớp học phần gồm lớp trưởng và các lớp phó do cơ sở giáo dục đại học chỉ định. Nhiệm kỳ của ban cán sự Lớp học phần theo thời gian học của học phần. Ban cán sự lớp học phần có trách nh",
     "node_count": 56
   },
   {
@@ -239,98 +237,94 @@
       "ICTU_1117_Q_HCNTT_TT_a74e17_D9_K1",
       "ICTU_10_2016_TT_BGD_T_810db6_D5_K4",
       "ICTU_1333_Q_HCNTT_TT_13cb10_D8_K5",
-      "ICTU_580_Q_HCNTT_TT_7589ee_D8_K2",
-      "ICTU_1333_Q_HCNTT_TT_13cb10_D8_K6",
-      "ICTU_1333_Q_HCNTT_TT_13cb10_D8_K2"
+      "ICTU_135_Q_HTN_2bad11_D8_K1",
+      "ICTU_580_Q_HCNTT_TT_7589ee_D8_K1",
+      "ICTU_1333_Q_HCNTT_TT_13cb10_D8_K6"
     ],
     "doc_ids": [
       "ICTU_10_2016_TT_BGD_T_810db6",
       "ICTU_1117_Q_HCNTT_TT_a74e17",
       "ICTU_1333_Q_HCNTT_TT_13cb10",
-      "ICTU_580_Q_HCNTT_TT_7589ee",
       "ICTU_135_Q_HTN_2bad11",
+      "ICTU_580_Q_HCNTT_TT_7589ee",
       "ICTU_47_2014_TT_BGD_T_de2d22",
       "ICTU_365_Q_HCNTT_TT_04cfaf",
       "ICTU_715_Q_HCNTT_TT_305564",
       "ICTU_DAO_TAO_NOI_BO_be91d1",
-      "ICTU_84_2020_N_CP_4088e0"
+      "ICTU_25_2006_Q_BGD_T_4c02b0"
     ],
     "summary": "[Ban hành Quy chế công tác sinh viên đối với chương trình đào tạo đại học hệ chính quy > Chương II > Điều 5 > Khoản 6]: Điều 5. Quyền của sinh viên 6. Được xét tiếp nhận vào ký túc xá và ưu tiên khi sắp xếp vào ở ký túc xá theo quy định. | [Ban hành Quy chế công tác sinh viên đối với chương trình đào tạo đại học hệ chính quy > Chương II > Điều 5 > Khoản 3]: Điều 5. Quyền của sinh viên 3. Được tạo điều kiện trong học tập, nghiên cứu khoa học và rèn luyện, bao gồm: a) Sử dụng hệ thống thư viện, các trang thiết bị và phương tiện phục vụ các hoạt động học tập, nghiên cứu khoa h | [QĐ số 1117/QĐ-ĐHCNTT&TT V/v ban hành Quy định đào tạo trình độ đại học áp dụng cơ chế đặc thù tại Trường ĐH CNTT&TT > Chương II > Điều 9 > Khoản 1]: Điều 9. Đăng ký khối lượng học tập 1. Đầu mỗi năm học, Phòng Đào tạo thông báo lịch trình học dự kiến cho từng chuyên ngành trong từng học kỳ, các học phần học tại trường và tại doanh nghiệp tới các khoa chuyên môn, lịch | [Ban hành Quy chế công tác sinh viên đối với chương trình đào tạo đại học hệ chính quy > Chương II > Điều 5 > Khoản 4]: Điều 5. Quyền của sinh viên 4. Được hưởng các chế độ, chính sách, được xét nhận học bổng khuyến khích học tập, học bổng do các tổ chức, cá nhân trong và ngoài nước tài trợ theo quy định hiện hành; được miễn giảm phí khi ",
     "node_count": 52
   },
   {
     "community_id": "COMM_08",
-    "topic": "Chuyển trường (đại, đào, tạo)",
+    "topic": "Mục đích triển khai Hệ thống hỗ trợ đào tạo trực tuyến (quyết, thủ, hành)",
     "keywords": [
-      "đại",
-      "đào",
-      "tạo",
-      "ban",
+      "quyết",
+      "thủ",
       "hành",
-      "cao",
-      "trình",
-      "số"
+      "chính",
+      "việc",
+      "liên",
+      "cửa",
+      "qđ"
     ],
     "representative_node_ids": [
-      "ICTU_135_Q_HTN_2bad11_D18_K1",
-      "ICTU_10_2016_TT_BGD_T_810db6_D8_K1",
-      "ICTU_472_Q_1814eb_D4_K0",
-      "ICTU_10_2016_TT_BGD_T_810db6_D13_K0",
-      "ICTU_135_Q_HTN_2bad11_D7_K2",
-      "ICTU_135_Q_HTN_2bad11_D23_K2",
-      "ICTU_472_Q_1814eb_D33_K1",
-      "ICTU_135_Q_HTN_2bad11_D18_K2"
+      "ICTU_1010_Q_4da147_D2_K3",
+      "ICTU_1010_Q_4da147_D2_K1",
+      "ICTU_679_Q_HCNTT_TT_5c49cf_D3_K1",
+      "ICTU_679_Q_HCNTT_TT_5c49cf_D3_K5",
+      "ICTU_679_Q_HCNTT_TT_5c49cf_D3_K3",
+      "ICTU_679_Q_HCNTT_TT_5c49cf_D3_K4",
+      "ICTU_466_Q_HCNTT_TT_5fff62_D9_K2",
+      "ICTU_679_Q_HCNTT_TT_5c49cf_D3_K6_P2"
     ],
     "doc_ids": [
-      "ICTU_135_Q_HTN_2bad11",
-      "ICTU_10_2016_TT_BGD_T_810db6",
-      "ICTU_472_Q_1814eb",
-      "ICTU_21_2019_TT_BGD_T_2cbd3e",
-      "ICTU_DAO_TAO_PHAP_QUY_c8c95a",
-      "ICTU_DAO_TAO_PHAP_QUY_103864",
-      "ICTU_DAO_TAO_PHAP_QUY_94ac7d",
-      "ICTU_521_Q_HCNTT_TT_f7c926",
-      "ICTU_25_2006_Q_BGD_T_4c02b0",
-      "ICTU_112_Q_HCNTT_TT_6965df"
+      "ICTU_1010_Q_4da147",
+      "ICTU_679_Q_HCNTT_TT_5c49cf",
+      "ICTU_466_Q_HCNTT_TT_5fff62",
+      "ICTU_256_Q_HCNTT_TT_976a7a",
+      "ICTU_1117_Q_HCNTT_TT_a74e17",
+      "ICTU_580_Q_HCNTT_TT_7589ee",
+      "ICTU_238_2025_N_CP_3cdc96",
+      "ICTU_715_Q_HCNTT_TT_305564"
     ],
-    "summary": "[Trích Quyết định số 135/QĐ-ĐHTN về việc ban hành “quy định đào tạo đại học và cao đẳng chính quy theo hệ thống tín chỉ” của Đại học Thái Nguyên. > Điều 18 > Khoản 1]: Điều 18. Chuyển trường 1. Sinh viên được xét chuyển trường nếu có đủ các điều kiện sau đây: a. Trong thời gian học tập, nếu gia đình chuyển nơi cư trú hoặc sinh viên có hoàn cảnh khó khăn, cần thiết phải chuyển đến trườn | [Ban hành Quy chế công tác sinh viên đối với chương trình đào tạo đại học hệ chính quy > Chương III > Điều 8 > Khoản 1]: Điều 8. Trình tự, thủ tục xét khen thưởng 1. Vào đầu năm học, cơ sở giáo dục đại học tổ chức cho sinh viên, các lớp sinh viên đăng ký danh hiệu thi đua cá nhân và tập thể lớp sinh viên. | [QĐ số 472/QĐ_ĐHCNTT&TT V/v ban hành Quy định đào tạo chất lượng cao trình độ đại học > Chương I > Điều 4 > Khoản 0]: Điều 4. Chuẩn đầu ra Chuẩn đầu ra của CTCLC phải cao hơn chương trình đào tạo đại trà tương ứng về kiến thức chuyên môn, kỹ năng, trình độ ngoại ngữ, tin học. Riêng chuẩn đầu ra về trình độ ngoại ngữ, sinh viên tốt nghiệ | [Ban hành Quy chế công tác sinh viên đối với chương trình đào tạo đại học hệ chính quy > Chương III > Điều 13 > Khoản 0]: Điều 13. Quyền khiếu nại về khen thưởng, kỷ luật Cá nhân và tập thể sinh viên nếu xét thấy các hình thức khen thưởng và kỷ luật không thoả đáng có quyền khiếu nại lên các phòng, ban chức năng hoặc Thủ trưởng cơ sở giáo d",
-    "node_count": 50
+    "summary": "[QĐ số 1010/QĐ_ĐHCNTT&TT V/v ban hành Quy định về đào tạo trực tuyến E-Learning kết hợp với đào tạo truyền thống tại Trường ĐH CNTT&TT > Chương I > Điều 2 > Khoản 3]: Điều 2. Mục đích triển khai Hệ thống hỗ trợ đào tạo trực tuyến 3. Khuyến khích và tạo lập kênh trao đổi thông tin học thuật giữa giảng viên và người học. | [QĐ số 1010/QĐ_ĐHCNTT&TT V/v ban hành Quy định về đào tạo trực tuyến E-Learning kết hợp với đào tạo truyền thống tại Trường ĐH CNTT&TT > Chương I > Điều 2 > Khoản 1]: Điều 2. Mục đích triển khai Hệ thống hỗ trợ đào tạo trực tuyến 1. Mục đích của đào tạo trực tuyến là thông qua việc sử dụng công nghệ thông tin và truyền thông trong dạy và học nhằm phát triển năng lực tự học, tự nghiên  | [Căn cứ Quyết định 468/QĐ-TTg, ngày 27/3/2021 của Thủ tướng Chính phủ về việc Phê duyệt đề án đổi mới việc thực hiện cơ chế một cửa, một cửa liên thông trong giải quyết thủ tục hành chính; > Điều 3 > Khoản 1]: Điều 3. Thủ trưởng các đơn vị và các cá nhân có liên quan chịu trách nhiệm thi hành Quyết định này./. 1. Quy trình thực hiện thủ tục xác nhận người học *1.1. Cách thức thực hiện* | Hình thức nộp | Thời hạn giải quyết | M | [Căn cứ Quyết định 468/QĐ-TTg, ngày 27/3/2021 của Thủ tướng Chính phủ về việc Phê duyệt đề án đổi mới việc thực hiện cơ chế một cửa, một cửa liên thông trong giải quyết thủ tục hành chính; > Điều 3 > Khoản 5]: Điều 3. Thủ trưởng các đơn vị và các cá nhân có liên quan chịu trách nhiệm thi hành Quyết định này./. 5. Quy trình thực hiện thủ tục chuyển lớp 5.1. Cách thức thực hiện | Hình thức nộp | Thời hạn giải quyết | Mô tả | | :",
+    "node_count": 47
   },
   {
     "community_id": "COMM_09",
-    "topic": "Thực tập cuối khoá, làm đồ án tốt nghiệp hay khoá luận tốt nghiệp (đại, đào, tạo)",
+    "topic": "Phong tặng danh hiệu Tiến sĩ danh dự (đào, tạo, bộ)",
     "keywords": [
-      "đại",
       "đào",
       "tạo",
-      "hệ",
-      "tín",
-      "chỉ",
-      "cao",
-      "đẳng"
+      "bộ",
+      "quyết",
+      "đại",
+      "số",
+      "qđ",
+      "chính"
     ],
     "representative_node_ids": [
-      "ICTU_135_Q_HTN_2bad11_D24_K1",
-      "ICTU_135_Q_HTN_2bad11_D3_K2",
-      "ICTU_08_2016_TT_BGD_T_66d37b_D5_K1",
-      "ICTU_135_Q_HTN_2bad11_D3_K3",
-      "ICTU_580_Q_HCNTT_TT_7589ee_D4_K2",
-      "ICTU_25_2006_Q_BGD_T_4c02b0_D15_K4",
-      "ICTU_25_2006_Q_BGD_T_4c02b0_D14_K1",
-      "ICTU_DAO_TAO_PHAP_QUY_c8c95a_D3_K2"
+      "ICTU_84_2020_N_CP_4088e0_D4_K2",
+      "ICTU_256_Q_HCNTT_TT_976a7a_D5_K4",
+      "ICTU_25_2006_Q_BGD_T_4c02b0_D8_K1",
+      "ICTU_25_2006_Q_BGD_T_4c02b0_D4_K3",
+      "ICTU_25_2006_Q_BGD_T_4c02b0_D6_K3",
+      "ICTU_1333_Q_HCNTT_TT_13cb10_D2_K4",
+      "ICTU_84_2020_N_CP_4088e0_D4_K3",
+      "ICTU_25_2006_Q_BGD_T_4c02b0_D8_K2"
     ],
     "doc_ids": [
-      "ICTU_135_Q_HTN_2bad11",
-      "ICTU_08_2016_TT_BGD_T_66d37b",
-      "ICTU_580_Q_HCNTT_TT_7589ee",
+      "ICTU_84_2020_N_CP_4088e0",
+      "ICTU_256_Q_HCNTT_TT_976a7a",
       "ICTU_25_2006_Q_BGD_T_4c02b0",
-      "ICTU_DAO_TAO_PHAP_QUY_c8c95a",
-      "ICTU_DAO_TAO_PHAP_QUY_103864",
-      "ICTU_DAO_TAO_PHAP_QUY_ecab8b",
-      "ICTU_10_2016_TT_BGD_T_810db6"
+      "ICTU_1333_Q_HCNTT_TT_13cb10",
+      "ICTU_DAO_TAO_PHAP_QUY_94ac7d",
+      "ICTU_365_Q_HCNTT_TT_04cfaf"
     ],
-    "summary": "[Trích Quyết định số 135/QĐ-ĐHTN về việc ban hành “quy định đào tạo đại học và cao đẳng chính quy theo hệ thống tín chỉ” của Đại học Thái Nguyên. > Điều 24 > Khoản 1]: Điều 24. Thực tập cuối khoá, làm đồ án tốt nghiệp hay khoá luận tốt nghiệp Thực tập tốt nghiệp (TTTN) và đồ án tốt nghiệp (ĐATN) hay khóa luận tốt nghiệp (KLTN) được bố trí vào giai đoạn cuối của quá trình đào tạo. Sinh  | [Trích Quyết định số 135/QĐ-ĐHTN về việc ban hành “quy định đào tạo đại học và cao đẳng chính quy theo hệ thống tín chỉ” của Đại học Thái Nguyên. > Điều 3 > Khoản 2]: Điều 3. Học phần và Tín chỉ 2. Có hai loại học phần chính: học phần bắt buộc và học phần tự chọn. a. Học phần bắt buộc là học phần chứa đựng những nội dung kiến thức chính yếu của mỗi chương trình và bắt buộc sinh viên p | [Thông tư số 08/2016/TT-BGDĐT Quy định chế độ giảm định mức giờ dạy cho giáo viên, giảng viên làm công tác công đoàn không chuyên trách trong các cơ sở giáo dục công lập thuộc hệ thống giáo dục quốc dân > Điều 5 > Khoản 1]: Điều 5. Điều khoản thi hành 1. Thông tư này có hiệu lực thi hành kể từ ngày 13 tháng 5 năm 2016. | [Trích Quyết định số 135/QĐ-ĐHTN về việc ban hành “quy định đào tạo đại học và cao đẳng chính quy theo hệ thống tín chỉ” của Đại học Thái Nguyên. > Điều 3 > Khoản 3]: Điều 3. Học phần và Tín chỉ 3. Ngoài hai loại học phần bắt buộc và tự chọn, trong chương trình đào tạo còn có các loại học phần khác: a. Học phần tương đương và học phần thay thế Học phần tương đương là một hay một nhóm ",
-    "node_count": 49
+    "summary": "[Quy định chi tiết một số điều của Luật Giáo dục > Chương II > Điều 4 > Khoản 2]: Điều 4. Phong tặng danh hiệu Tiến sĩ danh dự 2. Quy trình xử lý hồ sơ chuyển đổi như sau: a) Nhà trẻ, trường mẫu giáo, trường mầm non tư thục gửi 01 bộ hồ sơ theo quy định tại khoản 1 Điều này trực tiếp hoặc qua bưu điện | [Ban hành Quy định về công tác người học > Chương I > Điều 5 > Khoản 4]: Điều 5. Quyền của người học 4. Được học theo tiến độ nhanh, tiến độ chậm, học cùng lúc hai chương trình, học chuyển tiếp, nghỉ học tạm thời, thôi học, chuyển lớp, chuyển khóa đào tạo, chuyển trường và các quyền khác theo | [Trích Quyết định số 25/2006/QĐ-BGDĐT: Quy chế đào tạo đại học cao đẳng hệ chính quy của Bộ trưởng bộ giáo dục và Đào tạo > Điều 8 > Khoản 1]: Điều 8. Học theo tiến độ khác với tiến độ học chung của nhà trường và học cùng lúc hai chương trình 1. Học theo tiến độ chậm: a) Sinh viên học theo tiến độ chậm là sinh viên có nhu cầu học chậm so với tiến độ chung của k | [Trích Quyết định số 25/2006/QĐ-BGDĐT: Quy chế đào tạo đại học cao đẳng hệ chính quy của Bộ trưởng bộ giáo dục và Đào tạo > Điều 4 > Khoản 3]: Điều 4. Thời gian và kế hoạch đào tạo 3. Thời gian tối đa hoàn thành chương trình bao gồm thời gian quy định cho chương trình quy định tại khoản 1 Điều này cộng với thời gian tối đa sinh viên được phép tạm ngừng học quy ",
+    "node_count": 46
   },
   {
     "community_id": "COMM_10",
@@ -351,8 +345,8 @@
       "ICTU_580_Q_HCNTT_TT_7589ee_D13_K2",
       "ICTU_1117_Q_HCNTT_TT_a74e17_D14_K1",
       "ICTU_1117_Q_HCNTT_TT_a74e17_D14_K2",
-      "ICTU_580_Q_HCNTT_TT_7589ee_D24_K1",
       "ICTU_580_Q_HCNTT_TT_7589ee_D24_K2",
+      "ICTU_580_Q_HCNTT_TT_7589ee_D24_K1",
       "ICTU_1117_Q_HCNTT_TT_a74e17_D15_K2"
     ],
     "doc_ids": [
@@ -364,40 +358,6 @@
   },
   {
     "community_id": "COMM_11",
-    "topic": "Phong tặng danh hiệu Tiến sĩ danh dự (đào, tạo, bộ)",
-    "keywords": [
-      "đào",
-      "tạo",
-      "bộ",
-      "quyết",
-      "đại",
-      "số",
-      "qđ",
-      "chính"
-    ],
-    "representative_node_ids": [
-      "ICTU_84_2020_N_CP_4088e0_D4_K2",
-      "ICTU_256_Q_HCNTT_TT_976a7a_D5_K4",
-      "ICTU_25_2006_Q_BGD_T_4c02b0_D8_K1",
-      "ICTU_25_2006_Q_BGD_T_4c02b0_D4_K3",
-      "ICTU_84_2020_N_CP_4088e0_D4_K3",
-      "ICTU_25_2006_Q_BGD_T_4c02b0_D6_K3",
-      "ICTU_1333_Q_HCNTT_TT_13cb10_D2_K4",
-      "ICTU_25_2006_Q_BGD_T_4c02b0_D6_K4"
-    ],
-    "doc_ids": [
-      "ICTU_84_2020_N_CP_4088e0",
-      "ICTU_256_Q_HCNTT_TT_976a7a",
-      "ICTU_25_2006_Q_BGD_T_4c02b0",
-      "ICTU_1333_Q_HCNTT_TT_13cb10",
-      "ICTU_DAO_TAO_PHAP_QUY_94ac7d",
-      "ICTU_365_Q_HCNTT_TT_04cfaf"
-    ],
-    "summary": "[Quy định chi tiết một số điều của Luật Giáo dục > Chương II > Điều 4 > Khoản 2]: Điều 4. Phong tặng danh hiệu Tiến sĩ danh dự 2. Quy trình xử lý hồ sơ chuyển đổi như sau: a) Nhà trẻ, trường mẫu giáo, trường mầm non tư thục gửi 01 bộ hồ sơ theo quy định tại khoản 1 Điều này trực tiếp hoặc qua bưu điện | [Ban hành Quy định về công tác người học > Chương I > Điều 5 > Khoản 4]: Điều 5. Quyền của người học 4. Được học theo tiến độ nhanh, tiến độ chậm, học cùng lúc hai chương trình, học chuyển tiếp, nghỉ học tạm thời, thôi học, chuyển lớp, chuyển khóa đào tạo, chuyển trường và các quyền khác theo | [Trích Quyết định số 25/2006/QĐ-BGDĐT: Quy chế đào tạo đại học cao đẳng hệ chính quy của Bộ trưởng bộ giáo dục và Đào tạo > Điều 8 > Khoản 1]: Điều 8. Học theo tiến độ khác với tiến độ học chung của nhà trường và học cùng lúc hai chương trình 1. Học theo tiến độ chậm: a) Sinh viên học theo tiến độ chậm là sinh viên có nhu cầu học chậm so với tiến độ chung của k | [Trích Quyết định số 25/2006/QĐ-BGDĐT: Quy chế đào tạo đại học cao đẳng hệ chính quy của Bộ trưởng bộ giáo dục và Đào tạo > Điều 4 > Khoản 3]: Điều 4. Thời gian và kế hoạch đào tạo 3. Thời gian tối đa hoàn thành chương trình bao gồm thời gian quy định cho chương trình quy định tại khoản 1 Điều này cộng với thời gian tối đa sinh viên được phép tạm ngừng học quy ",
-    "node_count": 46
-  },
-  {
-    "community_id": "COMM_12",
     "topic": "Hội đồng tuyển sinh và các ban giúp việc (ban, tuyển, hành)",
     "keywords": [
       "ban",
@@ -412,24 +372,61 @@
     "representative_node_ids": [
       "ICTU_DAO_TAO_NOI_BO_521bdb_D6_K3",
       "ICTU_256_Q_HCNTT_TT_976a7a_D5_K6",
+      "ICTU_DAO_TAO_PHAP_QUY_4e75ab_D3_K1",
       "ICTU_DAO_TAO_NOI_BO_521bdb_D6_K1",
       "ICTU_10_2016_TT_BGD_T_810db6_D2_K0",
-      "ICTU_DAO_TAO_PHAP_QUY_4e75ab_D3_K1",
-      "ICTU_DAO_TAO_PHAP_QUY_4e75ab_D3_K4",
-      "ICTU_256_Q_HCNTT_TT_976a7a_D5_K13",
+      "ICTU_DAO_TAO_PHAP_QUY_94ac7d_D12_K1",
+      "ICTU_256_Q_HCNTT_TT_976a7a_D5_K9",
       "ICTU_256_Q_HCNTT_TT_976a7a_D5_K5"
     ],
     "doc_ids": [
       "ICTU_DAO_TAO_NOI_BO_521bdb",
       "ICTU_256_Q_HCNTT_TT_976a7a",
-      "ICTU_10_2016_TT_BGD_T_810db6",
       "ICTU_DAO_TAO_PHAP_QUY_4e75ab",
+      "ICTU_10_2016_TT_BGD_T_810db6",
       "ICTU_DAO_TAO_PHAP_QUY_94ac7d",
       "ICTU_57_2017_N_CP_bf24c5",
       "ICTU_DAO_TAO_NOI_BO_be91d1"
     ],
-    "summary": "[Quy định đào tạo hình thức VLVH trình độ đại học > Điều 6 > Khoản 3]: Điều 6. Hội đồng tuyển sinh và các ban giúp việc 3. Các ban giúp việc cho Hội đồng tuyển sinh VLVH của Trường do Chủ tịch Hội đồng tuyển sinh VLVH quyết định thành lập. | [Ban hành Quy định về công tác người học > Chương I > Điều 5 > Khoản 6]: Điều 5. Quyền của người học 6. Được trực tiếp hoặc thông qua đại diện hợp pháp kiến nghị với ĐHTN và Trường các giải pháp góp phần xây dựng ĐHTN và Trường, bảo vệ quyền và lợi ích hợp pháp của người học. | [Quy định đào tạo hình thức VLVH trình độ đại học > Điều 6 > Khoản 1]: Điều 6. Hội đồng tuyển sinh và các ban giúp việc 1. Hội đồng tuyển sinh VLVH do Hiệu trưởng ra Quyết định thành lập. Thành phần Hội đồng tuyển sinh VLVH gồm: Chủ tịch Hội đồng tuyển sinh VLVH, là Hiệu trưởng hoặc Phó Hiệ | [Ban hành Quy chế công tác sinh viên đối với chương trình đào tạo đại học hệ chính quy > Điều 2 > Khoản 0]: Điều 2. Thông tư này có hiệu lực thi hành kể từ ngày 23 tháng 5 năm 2016 và thay thế những quy định về sinh viên và công tác sinh viên của các đại học, học viện, trường đại học tại Quyết định số 42/2007/QĐ-BGDĐT ngày 13 ",
+    "summary": "[Quy định đào tạo hình thức VLVH trình độ đại học > Điều 6 > Khoản 3]: Điều 6. Hội đồng tuyển sinh và các ban giúp việc 3. Các ban giúp việc cho Hội đồng tuyển sinh VLVH của Trường do Chủ tịch Hội đồng tuyển sinh VLVH quyết định thành lập. | [Ban hành Quy định về công tác người học > Chương I > Điều 5 > Khoản 6]: Điều 5. Quyền của người học 6. Được trực tiếp hoặc thông qua đại diện hợp pháp kiến nghị với ĐHTN và Trường các giải pháp góp phần xây dựng ĐHTN và Trường, bảo vệ quyền và lợi ích hợp pháp của người học. | [Quyết định Ban hành Quy chế tuyển sinh đại học và cao đẳng hình thức vừa làm vừa học > Điều 3 > Khoản 1]: Điều 3. Thi tuyển sinh và tuyển sinh 1. Hàng năm các trường có chỉ tiêu tuyển sinh ĐH, CĐ hình thức VLVH chỉ tổ chức tuyển sinh 4 đợt vào tháng 3; tháng 4, tháng 10 và tháng 11; mỗi đợt thi 04 ngày từ ngày 15 đến ngày 18 | [Quy định đào tạo hình thức VLVH trình độ đại học > Điều 6 > Khoản 1]: Điều 6. Hội đồng tuyển sinh và các ban giúp việc 1. Hội đồng tuyển sinh VLVH do Hiệu trưởng ra Quyết định thành lập. Thành phần Hội đồng tuyển sinh VLVH gồm: Chủ tịch Hội đồng tuyển sinh VLVH, là Hiệu trưởng hoặc Phó Hiệ",
     "node_count": 45
+  },
+  {
+    "community_id": "COMM_12",
+    "topic": "Tổ chức các hoạt động giáo dục, tuyên truyền (hành, ban, đào)",
+    "keywords": [
+      "hành",
+      "ban",
+      "đào",
+      "tạo",
+      "truyền",
+      "công",
+      "tt",
+      "tác"
+    ],
+    "representative_node_ids": [
+      "ICTU_10_2016_TT_BGD_T_810db6_D14_K3",
+      "ICTU_1010_Q_4da147_D5_K2",
+      "ICTU_10_2016_TT_BGD_T_810db6_D14_K4",
+      "ICTU_1010_Q_4da147_D1_K0",
+      "ICTU_10_2016_TT_BGD_T_810db6_D14_K2",
+      "ICTU_256_Q_HCNTT_TT_976a7a_D23_K2",
+      "ICTU_472_Q_1814eb_D37_K2",
+      "ICTU_256_Q_HCNTT_TT_976a7a_D24_K4"
+    ],
+    "doc_ids": [
+      "ICTU_10_2016_TT_BGD_T_810db6",
+      "ICTU_1010_Q_4da147",
+      "ICTU_256_Q_HCNTT_TT_976a7a",
+      "ICTU_472_Q_1814eb",
+      "ICTU_1468_Q_HCNTT_TT_c338ff",
+      "ICTU_346_Q_HCNTT_TT_4d9eb2",
+      "ICTU_715_Q_HCNTT_TT_305564",
+      "ICTU_488_Q_HCNTT_TT_b827c3",
+      "ICTU_DAO_TAO_PHAP_QUY_94ac7d"
+    ],
+    "summary": "[Ban hành Quy chế công tác sinh viên đối với chương trình đào tạo đại học hệ chính quy > Chương IV > Điều 14 > Khoản 3]: Điều 14. Tổ chức các hoạt động giáo dục, tuyên truyền 3. Giáo dục, tuyên truyền phổ biến pháp luật a) Giáo dục, tuyên truyền nâng cao nhận thức và ý thức tuân thủ pháp luật, thói quen sống và làm việc theo pháp luật; b)  | [QĐ số 1010/QĐ_ĐHCNTT&TT V/v ban hành Quy định về đào tạo trực tuyến E-Learning kết hợp với đào tạo truyền thống tại Trường ĐH CNTT&TT > Chương II > Điều 5 > Khoản 2]: Điều 5. Cấu trúc nội dung học phần trực tuyến kết hợp đào tạo truyền thống 2. Kế hoạch giảng dạy phải được phân bổ cho từng tuần trong đó thể hiện rõ thời gian biểu học trực tuyến và thời gian biểu dạy học trên lớp truyề | [Ban hành Quy chế công tác sinh viên đối với chương trình đào tạo đại học hệ chính quy > Chương IV > Điều 14 > Khoản 4]: Điều 14. Tổ chức các hoạt động giáo dục, tuyên truyền 4. Giáo dục kỹ năng: Kỹ năng sống, kỹ năng nghề nghiệp, việc làm,... | [QĐ số 1010/QĐ_ĐHCNTT&TT V/v ban hành Quy định về đào tạo trực tuyến E-Learning kết hợp với đào tạo truyền thống tại Trường ĐH CNTT&TT > Điều 1 > Khoản 0]: Điều 1. Ban hành kèm theo Quyết định này Quy định về đào tạo trực tuyến e-Learning kết hợp với đào tạo truyền thống tại Trường Đại học Công nghệ Thông tin và Truyền thông.",
+    "node_count": 43
   },
   {
     "community_id": "COMM_13",
@@ -449,19 +446,19 @@
       "ICTU_488_Q_HCNTT_TT_b827c3_D3_K2",
       "ICTU_1468_Q_HCNTT_TT_c338ff_D7_K3",
       "ICTU_1468_Q_HCNTT_TT_c338ff_D20_K1",
-      "ICTU_1117_Q_HCNTT_TT_a74e17_D3_K2",
       "ICTU_1117_Q_HCNTT_TT_a74e17_D3_K1",
-      "ICTU_1117_Q_HCNTT_TT_a74e17_D4_K2",
-      "ICTU_488_Q_HCNTT_TT_b827c3_D4_K0"
+      "ICTU_1117_Q_HCNTT_TT_a74e17_D3_K2",
+      "ICTU_395_Q_f16d49_D17_K3",
+      "ICTU_395_Q_f16d49_D17_K2"
     ],
     "doc_ids": [
       "ICTU_135_Q_HTN_2bad11",
       "ICTU_488_Q_HCNTT_TT_b827c3",
       "ICTU_1468_Q_HCNTT_TT_c338ff",
       "ICTU_1117_Q_HCNTT_TT_a74e17",
+      "ICTU_395_Q_f16d49",
       "ICTU_DAO_TAO_PHAP_QUY_4e75ab",
       "ICTU_365_Q_HCNTT_TT_04cfaf",
-      "ICTU_395_Q_f16d49",
       "ICTU_DAO_TAO_NOI_BO_521bdb"
     ],
     "summary": "[Trích Quyết định số 135/QĐ-ĐHTN về việc ban hành “quy định đào tạo đại học và cao đẳng chính quy theo hệ thống tín chỉ” của Đại học Thái Nguyên. > Điều 19 > Khoản 1]: Điều 19. Đánh giá học phần 1. Điểm thành phần Việc đánh giá kết quả học tập một học phần trong học chế tín chỉ có tính chất đánh giá quá trình và được cụ thể hóa qua các điểm thành phần của học phần. Số lượng điểm thành  | [Ban hành Quy định về học bổng đối với sinh viên đại học hệ chính quy của Trường Đại học Công nghệ Thông tin và Truyền thông > Chương I > Điều 3 > Khoản 2]: Điều 3. Các loại học bổng Trường ĐH CNTT&TT thực hiện các chính sách học bổng với mục đích khuyến khích những sinh viên có thành tích đặc biệt xuất sắc trong học tập và rèn luyện, đồng thời tạo điều kiện cho những sinh v | [Về việc ban hành Quy định về công tác chủ nhiệm lớp và hỗ trợ sinh viên > Chương II > Điều 7 > Khoản 3]: Điều 7. Nhiệm vụ hỗ trợ sinh viên 3. Hướng dẫn sinh viên về các nguồn học liệu và cách tiếp cận, khai thác các nguồn học liệu. | [Về việc ban hành Quy định về công tác chủ nhiệm lớp và hỗ trợ sinh viên > Chương IV > Điều 20 > Khoản 1]: Điều 20. Khen thưởng CNL và HTSV hoàn thành xuất sắc nhiệm vụ của năm học được đề nghị xét thi đua, khen thưởng hằng năm, được hưởng quyền lợi theo quy định của nhà trường. 1. Tỉ lệ cá nhân được Hiệu trưởng tặng giấy khe",
@@ -469,39 +466,36 @@
   },
   {
     "community_id": "COMM_14",
-    "topic": "Rút bớt học phần đã đăng ký (hệ, đại, đào)",
+    "topic": "Hỗ trợ và dịch vụ sinh viên (hành, công, hệ)",
     "keywords": [
-      "hệ",
-      "đại",
-      "đào",
-      "tạo",
-      "ban",
       "hành",
-      "chính",
-      "chế"
+      "công",
+      "hệ",
+      "ban",
+      "tác",
+      "đại",
+      "chế",
+      "đào"
     ],
     "representative_node_ids": [
-      "ICTU_1117_Q_HCNTT_TT_a74e17_D10_K1",
-      "ICTU_1117_Q_HCNTT_TT_a74e17_D8_K1",
-      "ICTU_57_2017_N_CP_bf24c5_D5_K2",
-      "ICTU_DAO_TAO_PHAP_QUY_ecab8b_D10_K3",
-      "ICTU_135_Q_HTN_2bad11_D11_K1",
-      "ICTU_989_Q_HCNTT_TT_899467_D12_K2",
-      "ICTU_989_Q_HCNTT_TT_899467_D12_K3",
-      "ICTU_DAO_TAO_PHAP_QUY_103864_D10_K2"
+      "ICTU_10_2016_TT_BGD_T_810db6_D16_K3",
+      "ICTU_08_2016_TT_BGD_T_66d37b_D5_K1",
+      "ICTU_256_Q_HCNTT_TT_976a7a_D10_K3",
+      "ICTU_10_2016_TT_BGD_T_810db6_D16_K5",
+      "ICTU_08_2016_TT_BGD_T_66d37b_D5_K3",
+      "ICTU_256_Q_HCNTT_TT_976a7a_D14_K4",
+      "ICTU_10_2016_TT_BGD_T_810db6_D19_K1",
+      "ICTU_DAO_TAO_PHAP_QUY_103864_D3_K2"
     ],
     "doc_ids": [
-      "ICTU_1117_Q_HCNTT_TT_a74e17",
-      "ICTU_57_2017_N_CP_bf24c5",
-      "ICTU_DAO_TAO_PHAP_QUY_ecab8b",
-      "ICTU_135_Q_HTN_2bad11",
-      "ICTU_989_Q_HCNTT_TT_899467",
+      "ICTU_10_2016_TT_BGD_T_810db6",
+      "ICTU_08_2016_TT_BGD_T_66d37b",
+      "ICTU_256_Q_HCNTT_TT_976a7a",
       "ICTU_DAO_TAO_PHAP_QUY_103864",
-      "ICTU_DAO_TAO_PHAP_QUY_c8c95a",
-      "ICTU_580_Q_HCNTT_TT_7589ee"
+      "ICTU_DAO_TAO_PHAP_QUY_c8c95a"
     ],
-    "summary": "[QĐ số 1117/QĐ-ĐHCNTT&TT V/v ban hành Quy định đào tạo trình độ đại học áp dụng cơ chế đặc thù tại Trường ĐH CNTT&TT > Chương II > Điều 10 > Khoản 1]: Điều 10. Rút bớt học phần đã đăng ký 1. Việc rút bớt học phần trong khối lượng học tập đã đăng ký được thực hiện sau 2 tuần kể từ đầu học kỳ chính, sau 1 tuần kể từ đầu học kỳ hè. Ngoài thời hạn quy định, nếu sinh viên k | [QĐ số 1117/QĐ-ĐHCNTT&TT V/v ban hành Quy định đào tạo trình độ đại học áp dụng cơ chế đặc thù tại Trường ĐH CNTT&TT > Chương II > Điều 8 > Khoản 1]: Điều 8. Tổ chức lớp học 1. Lớp học được tổ chức theo từng học phần dựa vào đăng ký khối lượng học tập của sinh viên ở từng học kỳ. Mỗi lớp học phần có thời khóa biểu, lịch thi và được gán một mã số riêng. Số lượng sinh v | [QUY ĐỊNH CHÍNH SÁCH ƯU TIÊN TUYỂN SINH VÀ HỖ TRỢ HỌC TẬP ĐỐI VỚI TRẺ MẪU GIÁO, HỌC SINH, SINH VIÊN DÂN TỘC THIỂU SỐ RẤT ÍT NGƯỜI > Điều 5 > Khoản 2]: Điều 5. Trình tự, thời gian xét duyệt và phương thức chi trả hỗ trợ học tập 2. Phương thức chi hỗ trợ học tập: a) Các cơ sở giáo dục công lập chi trả tiền hỗ trợ học tập trực tiếp cho cha mẹ (hoặc người chăm sóc) trẻ mẫu | [Quy chế 36 đào tạo đại học và cao đẳng hình thức vừa làm vừa học > Chương II > Điều 10 > Khoản 3]: Điều 10. Thi lại, thi trả nợ và bảo lưu kết quả học phần 3. Sinh viên thi lại hai lần vẫn không đạt, nếu được xét học tiếp lên năm học sau phải đăng ký học để thi trả nợ học phần, số lần được thi trả nợ tối đa là hai lần",
-    "node_count": 42
+    "summary": "[Ban hành Quy chế công tác sinh viên đối với chương trình đào tạo đại học hệ chính quy > Chương IV > Điều 16 > Khoản 3]: Điều 16. Hỗ trợ và dịch vụ sinh viên 3. Tư vấn tâm lý, chăm sóc sức khỏe a) Tư vấn, hỗ trợ sinh viên khi gặp phải các vấn đề về tâm lý – xã hội; phối hợp tổ chức các dịch vụ tư vấn, chăm sóc sức khỏe để có sự hỗ trợ, can | [Thông tư số 08/2016/TT-BGDĐT Quy định chế độ giảm định mức giờ dạy cho giáo viên, giảng viên làm công tác công đoàn không chuyên trách trong các cơ sở giáo dục công lập thuộc hệ thống giáo dục quốc dân > Điều 5 > Khoản 1]: Điều 5. Điều khoản thi hành 1. Thông tư này có hiệu lực thi hành kể từ ngày 13 tháng 5 năm 2016. | [Ban hành Quy định về công tác người học > Chương I > Điều 10 > Khoản 3]: Điều 10. Hỗ trợ và tổ chức dịch vụ hỗ trợ người học 3. Tư vấn, tuyên truyền, bảo đảm cho người học được hưởng các quyền lợi theo quy định về bảo hiểm. | [Ban hành Quy chế công tác sinh viên đối với chương trình đào tạo đại học hệ chính quy > Chương IV > Điều 16 > Khoản 5]: Điều 16. Hỗ trợ và dịch vụ sinh viên 5. Hỗ trợ đặc biệt Triển khai dịch vụ công tác xã hội trong trường học, tạo điều kiện giúp đỡ sinh viên khuyết tật, sinh viên diện chính sách, có hoàn cảnh đặc biệt khó khăn.",
+    "node_count": 39
   },
   {
     "community_id": "COMM_15",
@@ -521,10 +515,10 @@
       "ICTU_113_Q_HCNTT_TT_735403_D4_K3",
       "ICTU_DAO_TAO_PHAP_QUY_4e75ab_D8_K1",
       "ICTU_521_Q_HCNTT_TT_f7c926_D7_K5",
-      "ICTU_DAO_TAO_PHAP_QUY_4e75ab_D23_K1",
-      "ICTU_DAO_TAO_PHAP_QUY_4e75ab_D19_K2",
       "ICTU_DAO_TAO_PHAP_QUY_4e75ab_D25_K2",
-      "ICTU_521_Q_HCNTT_TT_f7c926_D7_K3"
+      "ICTU_521_Q_HCNTT_TT_f7c926_D7_K3",
+      "ICTU_DAO_TAO_PHAP_QUY_4e75ab_D23_K1",
+      "ICTU_DAO_TAO_PHAP_QUY_4e75ab_D19_K2"
     ],
     "doc_ids": [
       "ICTU_DAO_TAO_PHAP_QUY_4e75ab",
@@ -538,38 +532,38 @@
   },
   {
     "community_id": "COMM_16",
-    "topic": "Tuyển sinh (nhiệm, công, tác)",
+    "topic": "Công tác sinh viên (đại, ngành, hành)",
     "keywords": [
-      "nhiệm",
-      "công",
-      "tác",
+      "đại",
+      "ngành",
       "hành",
-      "ban",
-      "chủ",
-      "lớp",
-      "đào"
+      "thông",
+      "công",
+      "quyết",
+      "đào",
+      "tạo"
     ],
     "representative_node_ids": [
-      "ICTU_1117_Q_HCNTT_TT_a74e17_D5_K1",
-      "ICTU_10_2016_TT_BGD_T_810db6_D15_K3",
-      "ICTU_1468_Q_HCNTT_TT_c338ff_D6_K6",
-      "ICTU_1117_Q_HCNTT_TT_a74e17_D5_K2",
-      "ICTU_580_Q_HCNTT_TT_7589ee_D2_K3",
-      "ICTU_1468_Q_HCNTT_TT_c338ff_D6_K10",
-      "ICTU_580_Q_HCNTT_TT_7589ee_D2_K2",
-      "ICTU_256_Q_HCNTT_TT_976a7a_D9_K4"
+      "ICTU_10_2016_TT_BGD_T_810db6_D3_K2",
+      "ICTU_466_Q_HCNTT_TT_5fff62_D2_K3",
+      "ICTU_1121_1997_Q_TTg_0da624_D0_K0",
+      "ICTU_466_Q_HCNTT_TT_5fff62_D2_K1",
+      "ICTU_10_2016_TT_BGD_T_810db6_D3_K3",
+      "ICTU_DAO_TAO_PHAP_QUY_94ac7d_D6_K3",
+      "ICTU_DAO_TAO_PHAP_QUY_94ac7d_D6_K1",
+      "ICTU_DAO_TAO_PHAP_QUY_94ac7d_D6_K2"
     ],
     "doc_ids": [
-      "ICTU_1117_Q_HCNTT_TT_a74e17",
       "ICTU_10_2016_TT_BGD_T_810db6",
-      "ICTU_1468_Q_HCNTT_TT_c338ff",
-      "ICTU_580_Q_HCNTT_TT_7589ee",
-      "ICTU_256_Q_HCNTT_TT_976a7a",
+      "ICTU_466_Q_HCNTT_TT_5fff62",
+      "ICTU_1121_1997_Q_TTg_0da624",
       "ICTU_DAO_TAO_PHAP_QUY_94ac7d",
-      "ICTU_238_2025_N_CP_3cdc96"
+      "ICTU_DAO_TAO_NOI_BO_ce0f4a",
+      "ICTU_580_Q_HCNTT_TT_7589ee",
+      "ICTU_256_Q_HCNTT_TT_976a7a"
     ],
-    "summary": "[QĐ số 1117/QĐ-ĐHCNTT&TT V/v ban hành Quy định đào tạo trình độ đại học áp dụng cơ chế đặc thù tại Trường ĐH CNTT&TT > Chương II > Điều 5 > Khoản 1]: Điều 5. Tuyển sinh 1. Đối tượng tuyển sinh, phương thức tuyển sinh, phạm vi tuyển sinh và chỉ tiêu tuyển sinh được xác định theo đề án tuyển sinh riêng của trường cho từng năm học và được công khai trên trên các phương t | [Ban hành Quy chế công tác sinh viên đối với chương trình đào tạo đại học hệ chính quy > Chương IV > Điều 15 > Khoản 3]: Điều 15. Công tác quản lý sinh viên 3. Công tác sinh viên nội trú, ngoại trú Tổ chức thực hiện các nội dung, biện pháp công tác sinh viên nội trú, ngoại trú theo quy định của Bộ Giáo dục và Đào tạo. | [Về việc ban hành Quy định về công tác chủ nhiệm lớp và hỗ trợ sinh viên > Chương II > Điều 6 > Khoản 6]: Điều 6. Nhiệm vụ của chủ nhiệm lớp 6. Quản lý sinh viên nội trú, ngoại trú a) Phối hợp với đơn vị có liên quan rà soát, đôn đốc sinh viên kê khai địa chỉ nội trú, ngoại trú đúng quy định. b) Phối hợp với đơn vị có liên q | [QĐ số 1117/QĐ-ĐHCNTT&TT V/v ban hành Quy định đào tạo trình độ đại học áp dụng cơ chế đặc thù tại Trường ĐH CNTT&TT > Chương II > Điều 5 > Khoản 2]: Điều 5. Tuyển sinh 2. Chỉ tiêu tuyển sinh được xác định dựa trên các quy định hiện hành của Bộ Giáo dục và Đào tạo, Đại học Thái Nguyên và khả năng tiếp nhận sinh viên tốt nghiệp của doanh nghiệp đối tác.",
-    "node_count": 36
+    "summary": "[Ban hành Quy chế công tác sinh viên đối với chương trình đào tạo đại học hệ chính quy > Chương I > Điều 3 > Khoản 2]: Điều 3. Công tác sinh viên 2. Công tác sinh viên phải thực hiện đúng chủ trương, đường lối của Đảng, chính sách, pháp luật của Nhà nước và các quy định của Bộ Giáo dục và Đào tạo. | [Căn cứ Quyết định số 468/QĐ-TTg ngày 30 tháng 3 năm 2011 của Thủ tướng Chính phủ về việc thành lập Trường Đại học Công nghệ Thông tin và Truyền thông thuộc Đại học Thái Nguyên; > Chương I > Điều 2 > Khoản 3]: Điều 2. Mục đích 3. Là cơ sở để Nhà trường thực hiện việc giám sát, đánh giá việc chấp hành các quy định của Nhà nước và Nhà trường về an ninh mạng, ứng xử trên môi trường mạng của người học khi sử dụng mạng xã hội; xử l | [LIÊN TỊCH BỘ GIÁO DỤC VÀ ĐÀO TẠO - BỘ TÀI CHÍNH - BỘ LAO ĐỘNG - THƯƠNG BINH VÀ XÃ HỘI SỐ 53/1998/TT-LT/BGD&amp;ĐT-BTC-BLĐ-TB&amp;XH NGÀY 25 THÁNG 8 NĂM 1998 HƯỚNG DẪN THỰC HIỆN CHẾ ĐỘ HỌC BỔNG VÀ TRỢ  > Điều 0 > Khoản 0]: **THÔNG TƯ** **LIÊN TỊCH BỘ GIÁO DỤC VÀ ĐÀO TẠO - BỘ TÀI CHÍNH - BỘ LAO ĐỘNG - THƯƠNG BINH VÀ XÃ HỘI SỐ 53/1998/TT-LT/BGD&amp;ĐT-BTC-BLĐ-TB&amp;XH NGÀY 25 THÁNG 8 NĂM 1998 HƯỚNG DẪN THỰC HIỆN CHẾ ĐỘ HỌC BỔNG VÀ TRỢ CẤP X | [Căn cứ Quyết định số 468/QĐ-TTg ngày 30 tháng 3 năm 2011 của Thủ tướng Chính phủ về việc thành lập Trường Đại học Công nghệ Thông tin và Truyền thông thuộc Đại học Thái Nguyên; > Chương I > Điều 2 > Khoản 1]: Điều 2. Mục đích 1. Điều chỉnh hành vi trên mạng xã hội của người học thuộc Trường Đại học Công nghệ Thông tin và Truyền thông phù hợp với chủ trương, đường lối của Đảng, chính sách và pháp luật của Nhà nước; phù hợp với",
+    "node_count": 37
   },
   {
     "community_id": "COMM_17",
@@ -586,12 +580,12 @@
     ],
     "representative_node_ids": [
       "ICTU_989_Q_HCNTT_TT_899467_D5_K1",
-      "ICTU_395_Q_f16d49_D9_K0",
       "ICTU_989_Q_HCNTT_TT_899467_D9_K1",
+      "ICTU_395_Q_f16d49_D9_K0",
       "ICTU_989_Q_HCNTT_TT_899467_D8_K1",
-      "ICTU_989_Q_HCNTT_TT_899467_D5_K2",
-      "ICTU_989_Q_HCNTT_TT_899467_D6_K1",
       "ICTU_57_2017_N_CP_bf24c5_D6_K1",
+      "ICTU_989_Q_HCNTT_TT_899467_D6_K1",
+      "ICTU_989_Q_HCNTT_TT_899467_D5_K2",
       "ICTU_989_Q_HCNTT_TT_899467_D14_K2"
     ],
     "doc_ids": [
@@ -599,110 +593,44 @@
       "ICTU_395_Q_f16d49",
       "ICTU_57_2017_N_CP_bf24c5"
     ],
-    "summary": "[Về việc ban hành Quy định về hồ sơ sinh viên và ứng dụng công nghệ thông tin trong quản lý hồ sơ sinh viên tại Trường Đại học Công nghệ Thông tin và Truyền thông > Chương II > Điều 5 > Khoản 1]: Điều 5. Hồ sơ theo dõi quá trình học tập, rèn luyện Hồ sơ theo dõi quá trình học tập, rèn luyện của sinh viên gồm có các nội dung như sau: 1. Lý lịch sinh viên (sinh viên phải hoàn thành theo mẫu quy định tại Phụ lục, nộ | [Quy định số 395/QĐ ĐHCNTT&TT tạm thời về việc đánh giá kết quả học tập bằng hình thức trực tuyến tại trường ĐH CNTT&TT > Chương II > Điều 9 > Khoản 0]: Điều 9. Lập kế hoạch thi và tạo lớp học phần thi (phòng thi) trong Google classroom | Bước | Nội dung thực hiện | Đơn vị/Cá nhân thực hiện | Thời gian hoàn thành | Biểu mẫu | Yêu cầu thực hiện | | :---: | :--- | :---: |  | [Về việc ban hành Quy định về hồ sơ sinh viên và ứng dụng công nghệ thông tin trong quản lý hồ sơ sinh viên tại Trường Đại học Công nghệ Thông tin và Truyền thông > Chương III > Điều 9 > Khoản 1]: Điều 9. Lập hồ sơ 1. Đầu khoá học a) Hồ sơ của sinh viên quy định tại Điều 4, Điều 5 và Điều 6 của Quy định này được lập cho mỗi sinh viên sau khi làm thủ tục nhập trường. b) Sinh viên nộp bổ sung đầy đủ những thông tin, | [Về việc ban hành Quy định về hồ sơ sinh viên và ứng dụng công nghệ thông tin trong quản lý hồ sơ sinh viên tại Trường Đại học Công nghệ Thông tin và Truyền thông > Chương III > Điều 8 > Khoản 1]: Điều 8. Hình thức quản lý hồ sơ Hồ sơ sinh viên với các nội dung quy định tại Điều 4, Điều 5 và Điều 6 của Quy định này có thể được quản lý bằng một trong các hình thức sau: 1. Quản lý hồ sơ dưới dạng văn bản;",
+    "summary": "[Về việc ban hành Quy định về hồ sơ sinh viên và ứng dụng công nghệ thông tin trong quản lý hồ sơ sinh viên tại Trường Đại học Công nghệ Thông tin và Truyền thông > Chương II > Điều 5 > Khoản 1]: Điều 5. Hồ sơ theo dõi quá trình học tập, rèn luyện Hồ sơ theo dõi quá trình học tập, rèn luyện của sinh viên gồm có các nội dung như sau: 1. Lý lịch sinh viên (sinh viên phải hoàn thành theo mẫu quy định tại Phụ lục, nộ | [Về việc ban hành Quy định về hồ sơ sinh viên và ứng dụng công nghệ thông tin trong quản lý hồ sơ sinh viên tại Trường Đại học Công nghệ Thông tin và Truyền thông > Chương III > Điều 9 > Khoản 1]: Điều 9. Lập hồ sơ 1. Đầu khoá học a) Hồ sơ của sinh viên quy định tại Điều 4, Điều 5 và Điều 6 của Quy định này được lập cho mỗi sinh viên sau khi làm thủ tục nhập trường. b) Sinh viên nộp bổ sung đầy đủ những thông tin, | [Quy định số 395/QĐ ĐHCNTT&TT tạm thời về việc đánh giá kết quả học tập bằng hình thức trực tuyến tại trường ĐH CNTT&TT > Chương II > Điều 9 > Khoản 0]: Điều 9. Lập kế hoạch thi và tạo lớp học phần thi (phòng thi) trong Google classroom | Bước | Nội dung thực hiện | Đơn vị/Cá nhân thực hiện | Thời gian hoàn thành | Biểu mẫu | Yêu cầu thực hiện | | :---: | :--- | :---: |  | [Về việc ban hành Quy định về hồ sơ sinh viên và ứng dụng công nghệ thông tin trong quản lý hồ sơ sinh viên tại Trường Đại học Công nghệ Thông tin và Truyền thông > Chương III > Điều 8 > Khoản 1]: Điều 8. Hình thức quản lý hồ sơ Hồ sơ sinh viên với các nội dung quy định tại Điều 4, Điều 5 và Điều 6 của Quy định này có thể được quản lý bằng một trong các hình thức sau: 1. Quản lý hồ sơ dưới dạng văn bản;",
     "node_count": 36
   },
   {
     "community_id": "COMM_18",
-    "topic": "Nội dung đánh giá và thang điểm (bằng, tốt, nghiệp)",
+    "topic": "Điều khoản sử dụng (bằng, tốt, nghiệp)",
     "keywords": [
       "bằng",
       "tốt",
       "nghiệp",
+      "ban",
       "trung",
-      "trình",
-      "điểm",
       "hành",
-      "xét"
+      "đại",
+      "đào"
     ],
     "representative_node_ids": [
-      "ICTU_112_Q_HCNTT_TT_6965df_D3_K2",
-      "ICTU_DAO_TAO_NOI_BO_641466_D3_K3",
+      "ICTU_1010_Q_4da147_D13_K6",
+      "ICTU_1010_Q_4da147_D13_K5",
+      "ICTU_1010_Q_4da147_D13_K7_P1",
+      "ICTU_580_Q_HCNTT_TT_7589ee_D28_K3",
       "ICTU_21_2019_TT_BGD_T_2cbd3e_D2_K1",
-      "ICTU_DAO_TAO_PHAP_QUY_94ac7d_D13_K6",
-      "ICTU_21_2019_TT_BGD_T_2cbd3e_D3_K1",
-      "ICTU_21_2019_TT_BGD_T_2cbd3e_D2_K0",
-      "ICTU_DAO_TAO_NOI_BO_641466_D2_K3",
-      "ICTU_DAO_TAO_NOI_BO_641466_D2_K1"
+      "ICTU_DAO_TAO_PHAP_QUY_4e75ab_D22_K2",
+      "ICTU_715_Q_HCNTT_TT_305564_D17_K1",
+      "ICTU_21_2019_TT_BGD_T_2cbd3e_D3_K1"
     ],
     "doc_ids": [
-      "ICTU_112_Q_HCNTT_TT_6965df",
-      "ICTU_DAO_TAO_NOI_BO_641466",
+      "ICTU_1010_Q_4da147",
+      "ICTU_580_Q_HCNTT_TT_7589ee",
       "ICTU_21_2019_TT_BGD_T_2cbd3e",
-      "ICTU_DAO_TAO_PHAP_QUY_94ac7d",
-      "ICTU_57_2017_N_CP_bf24c5"
+      "ICTU_DAO_TAO_PHAP_QUY_4e75ab",
+      "ICTU_715_Q_HCNTT_TT_305564"
     ],
-    "summary": "[Về việc ban hành quy chế đánh giá kết quả rèn luyện của sinh viên > Chương I > Điều 3 > Khoản 2]: Điều 3. Nội dung đánh giá và thang điểm 2. Điểm rèn luyện được đánh giá bằng thang điểm 100. | [Quy định xét miễn và công nhận điểm học phần trong chương trình đào tạo ĐHCQ > Điều 3 > Khoản 3]: Điều 3. Tổ chức và quy trình thực hiện xét miễn và công nhận điểm học phần 3. Hội đồng xét miễn và công nhận điểm học phần căn cứ vào những nguyên tắc nêu ở trong Điều 2 của Quy định này để quyết định công nhận giá trị c | [Ban hành Quy chế quản lý bằng tốt nghiệp trung học cơ sở, bằng tốt nghiệp trung học phổ thông, bằng tốt nghiệp trung cấp sư phạm, bằng tốt nghiệp cao đẳng sư phạm, văn bằng giáo dục đại học và chứng c > Chương I > Điều 2 > Khoản 1]: Điều 2. Nguyên tắc quản lý, cấp phát văn bằng, chứng chỉ 1. Văn bằng, chứng chỉ được quản lý thống nhất, thực hiện phân cấp quản lý cho các sở giáo dục và đào tạo, giao quyền tự chủ, tự chịu trách nhiệm cho các cơ sở đào | [Quyết định Ban hành Quy định đào tạo trình độ thạc sĩ > Chương II > Điều 13 > Khoản 6]: Điều 13. Đề thi tuyển sinh 6. Thang điểm của đề thi môn ngoại ngữ là thang điểm 100; thang điểm của đề thi các môn khác là thang điểm 10.",
+    "summary": "[QĐ số 1010/QĐ_ĐHCNTT&TT V/v ban hành Quy định về đào tạo trực tuyến E-Learning kết hợp với đào tạo truyền thống tại Trường ĐH CNTT&TT > Chương III > Điều 13 > Khoản 6]: Điều 13. Điều khoản sử dụng 6. Khi giao tiếp với người dùng khác trong hệ thống đào tạo trực tuyến, người dùng cần phải thể hiện văn hoá giao tiếp đúng mực (lịch sự, tôn trọng...) không được có bất kỳ hành vi thiếu văn h | [QĐ số 1010/QĐ_ĐHCNTT&TT V/v ban hành Quy định về đào tạo trực tuyến E-Learning kết hợp với đào tạo truyền thống tại Trường ĐH CNTT&TT > Chương III > Điều 13 > Khoản 5]: Điều 13. Điều khoản sử dụng 5. Nghiêm cấm việc phát tán nội dung các bài học trên hệ thống của nhà trường ra bên ngoài. Mọi vi phạm khi bị phát hiện sẽ bị khoá tài khoản và có thể xử lý theo quy định của pháp luật về việ | [QĐ số 1010/QĐ_ĐHCNTT&TT V/v ban hành Quy định về đào tạo trực tuyến E-Learning kết hợp với đào tạo truyền thống tại Trường ĐH CNTT&TT > Chương III > Điều 13 > Khoản 7]: Điều 13. Điều khoản sử dụng 7. Những hành vi bị nghiêm cấm khi tham gia khóa học trực tuyến gồm: a) Tuyên truyền chống Nhà nước Cộng hòa xã hội chủ nghĩa Việt Nam; gây phương hại đến an ninh quốc gia, trật tự an toàn xã  | [Quy định số 580/QĐ-ĐHCNTT&TT về đào tạo trình độ đại học theo hệ thống tín chỉ > Chương IV > Điều 28 > Khoản 3]: Điều 28. Học liên thông đối với người có văn bằng khác 3. Sinh viên liên thông thực hiện chương trình đào tạo và đăng ký học tập theo kế hoạch chung như các sinh viên khác cùng hình thức đào tạo. Trên cơ sở công nhận và ",
     "node_count": 36
   },
   {
     "community_id": "COMM_19",
-    "topic": "Thuật ngữ và khái niệm (thông, hành, đào)",
-    "keywords": [
-      "thông",
-      "hành",
-      "đào",
-      "tạo",
-      "ban",
-      "tt",
-      "truyền",
-      "đại"
-    ],
-    "representative_node_ids": [
-      "ICTU_1010_Q_4da147_D3_K6",
-      "ICTU_113_Q_HCNTT_TT_735403_D6_K2",
-      "ICTU_472_Q_1814eb_D31_K3",
-      "ICTU_DAO_TAO_NOI_BO_8ede8e_D3_K0",
-      "ICTU_472_Q_1814eb_D31_K4",
-      "ICTU_989_Q_HCNTT_TT_899467_D2_K3",
-      "ICTU_989_Q_HCNTT_TT_899467_D2_K5",
-      "ICTU_989_Q_HCNTT_TT_899467_D2_K4"
-    ],
-    "doc_ids": [
-      "ICTU_1010_Q_4da147",
-      "ICTU_113_Q_HCNTT_TT_735403",
-      "ICTU_472_Q_1814eb",
-      "ICTU_DAO_TAO_NOI_BO_8ede8e",
-      "ICTU_989_Q_HCNTT_TT_899467",
-      "ICTU_1052_Q_HCNTT_TT_ccd8c3"
-    ],
-    "summary": "[QĐ số 1010/QĐ_ĐHCNTT&TT V/v ban hành Quy định về đào tạo trực tuyến E-Learning kết hợp với đào tạo truyền thống tại Trường ĐH CNTT&TT > Chương I > Điều 3 > Khoản 6]: Điều 3. Thuật ngữ và khái niệm 6. Học liệu điện tử: là tập hợp các phương tiện điện tử phục vụ dạy và học, bao gồm: sách giáo trình, sách giáo khoa, tài liệu tham khảo, bài tập, bài kiểm tra đánh giá, bản trình chiếu, bả | [Về việc ban hành quy định tổ chức đánh giá hoạt động ngoại khóa cho sinh viên đại học hệ chính quy Trường Đại học Công nghệ Thông tin và Truyền thông > Điều 6 > Khoản 2]: Điều 6. Quy trình tổ chức HĐNK 2. Bước 2: Duyệt hoạt động ngoại khóa Ban quản trị HĐNK thực hiện duyệt các hoạt động đã đăng ký tại hệ thống và duyệt điểm theo quy định tổ chức HĐNK. | [QĐ số 472/QĐ_ĐHCNTT&TT V/v ban hành Quy định đào tạo chất lượng cao trình độ đại học > Chương IV > Điều 31 > Khoản 3]: Điều 31. Quy trình phê duyệt đề án đào tạo chất lượng cao 3. Hội đồng khoa học và đào tạo thông qua đề án đào tạo CLC sau khi được thẩm định và trình Hiệu trưởng ra quyết định phê duyệt. | [Quyết định ban hành quy định đề cương học phần > Chương I > Điều 3 > Khoản 0]: Điều 3. Hình thức trình bày đề cương học phần Sử dụng font chữ Times New Roman; cỡ chữ 13 hoặc 14 của hệ soạn thảo Microsoft Word hoặc tương đương; mật độ chữ bình thường, không nén hoặc kéo dãn khoảng cách giữa các chữ;",
-    "node_count": 34
-  },
-  {
-    "community_id": "COMM_20",
-    "topic": "Cảnh báo học tập, thôi học và buộc thôi học (đại, đào, tạo)",
-    "keywords": [
-      "đại",
-      "đào",
-      "tạo",
-      "số",
-      "qđ",
-      "hệ",
-      "thống",
-      "tín"
-    ],
-    "representative_node_ids": [
-      "ICTU_135_Q_HTN_2bad11_D16_K2",
-      "ICTU_135_Q_HTN_2bad11_D15_K4",
-      "ICTU_715_Q_HCNTT_TT_305564_D26_K1",
-      "ICTU_715_Q_HCNTT_TT_305564_D26_K3",
-      "ICTU_580_Q_HCNTT_TT_7589ee_D14_K6",
-      "ICTU_715_Q_HCNTT_TT_305564_D26_K2",
-      "ICTU_135_Q_HTN_2bad11_D15_K2",
-      "ICTU_135_Q_HTN_2bad11_D16_K4"
-    ],
-    "doc_ids": [
-      "ICTU_135_Q_HTN_2bad11",
-      "ICTU_715_Q_HCNTT_TT_305564",
-      "ICTU_580_Q_HCNTT_TT_7589ee",
-      "ICTU_DAO_TAO_NOI_BO_ce0f4a"
-    ],
-    "summary": "[Trích Quyết định số 135/QĐ-ĐHTN về việc ban hành “quy định đào tạo đại học và cao đẳng chính quy theo hệ thống tín chỉ” của Đại học Thái Nguyên. > Điều 16 > Khoản 2]: Điều 16. Cảnh báo học tập, thôi học và buộc thôi học 2. Thôi học Đơn vị đào tạo ra quyết định cho phép thôi học, xoá tên khỏi danh sách nếu sinh viên có đơn xin thôi học với lý do rõ ràng, hợp lệ. Trường hợp này bao gồm  | [Trích Quyết định số 135/QĐ-ĐHTN về việc ban hành “quy định đào tạo đại học và cao đẳng chính quy theo hệ thống tín chỉ” của Đại học Thái Nguyên. > Điều 15 > Khoản 4]: Điều 15. Nghỉ học tạm thời 4. Thu nhận lại Sinh viên diện nghỉ học tạm thời phải hoàn tất các thủ tục xin thu nhận lại theo đúng thời hạn ghi trong quyết định. Hồ sơ xin thu nhận nộp tại phòng chức năng để trình Thủ trưở | [Ban hành Quy định quản lý phôi bằng và cấp phát văn bằng giáo dục đại học > Chương IV > Điều 26 > Khoản 1]: Điều 26. Thu hồi, hủy bỏ văn bằng 1. Văn bằng bị thu hồi, hủy bỏ trong các trường hợp sau đây: a) Có hành vi gian lận trong tuyển sinh, học tập, thi cử, bảo vệ đồ án, khóa luận tốt nghiệp, luận văn, luận án hoặc gian lận | [Ban hành Quy định quản lý phôi bằng và cấp phát văn bằng giáo dục đại học > Chương IV > Điều 26 > Khoản 3]: Điều 26. Thu hồi, hủy bỏ văn bằng 3. Hiệu trưởng ra quyết định thu hồi, hủy bỏ văn bằng. Nội dung các quyết định nêu rõ lý do thu hồi, hủy bỏ. Quyết định được đăng tải trên cổng thông tin điện tử của Trường; được gửi đến",
-    "node_count": 34
-  },
-  {
-    "community_id": "COMM_21",
     "topic": "Tổ chức thực hiện (giáo, dục, công)",
     "keywords": [
       "giáo",
@@ -719,20 +647,86 @@
       "ICTU_08_2016_TT_BGD_T_66d37b_D4_K5",
       "ICTU_47_2014_TT_BGD_T_de2d22_D6_K16",
       "ICTU_47_2014_TT_BGD_T_de2d22_D8_K3",
-      "ICTU_47_2014_TT_BGD_T_de2d22_D5_K2",
-      "ICTU_84_2020_N_CP_4088e0_D2_K5",
+      "ICTU_47_2014_TT_BGD_T_de2d22_D5_K1",
       "ICTU_47_2014_TT_BGD_T_de2d22_D6_K17",
-      "ICTU_47_2014_TT_BGD_T_de2d22_D5_K1"
+      "ICTU_84_2020_N_CP_4088e0_D2_K2",
+      "ICTU_08_2016_TT_BGD_T_66d37b_D3_K3"
     ],
     "doc_ids": [
       "ICTU_08_2016_TT_BGD_T_66d37b",
       "ICTU_47_2014_TT_BGD_T_de2d22",
       "ICTU_84_2020_N_CP_4088e0",
-      "ICTU_113_Q_HCNTT_TT_735403",
       "ICTU_1468_Q_HCNTT_TT_c338ff",
+      "ICTU_113_Q_HCNTT_TT_735403",
       "ICTU_1175_Q_05ec75"
     ],
     "summary": "[Thông tư số 08/2016/TT-BGDĐT Quy định chế độ giảm định mức giờ dạy cho giáo viên, giảng viên làm công tác công đoàn không chuyên trách trong các cơ sở giáo dục công lập thuộc hệ thống giáo dục quốc dân > Điều 4 > Khoản 1]: Điều 4. Tổ chức thực hiện 1. Căn cứ vào hoạt động công đoàn của đơn vị, hiệu trưởng trường mầm non, trường tiểu học, trường trung học cơ sở, trường trung học phổ thông, trường phổ thông có nhiều cấp học, trường chuyên bi | [Thông tư số 08/2016/TT-BGDĐT Quy định chế độ giảm định mức giờ dạy cho giáo viên, giảng viên làm công tác công đoàn không chuyên trách trong các cơ sở giáo dục công lập thuộc hệ thống giáo dục quốc dân > Điều 4 > Khoản 5]: Điều 4. Tổ chức thực hiện 5. Tùy theo quy mô trường học, ban chấp hành công đoàn cơ sở và ban giám hiệu thỏa thuận về thời gian tăng thêm so với quy định về giảm định mức giờ dạy cho giáo viên, giảng viên làm công tác cô | [Thông tư số 47/2014/TT-BGDĐT ngày 31 tháng 12 năm 2014 của Bộ giáo dục và đào tạo quy định chế độ làm việc đối với giảng viên > Chương II > Điều 6 > Khoản 16]: Điều 6. Định mức giờ chuẩn đối với giảng viên được bổ nhiệm giữ chức vụ lãnh đạo hoặc kiêm nhiệm các công tác quản lý, công tác đảng, đoàn thể trong cơ sở giáo dục đại học Giảng viên được bổ nhiệm chức vụ lãnh đạo hoặc k | [Thông tư số 47/2014/TT-BGDĐT ngày 31 tháng 12 năm 2014 của Bộ giáo dục và đào tạo quy định chế độ làm việc đối với giảng viên > Chương II > Điều 8 > Khoản 3]: Điều 8. Điều khoản áp dụng 3. Giảng viên kiêm nhiệm nhiều chức vụ thì áp dụng định mức giờ chuẩn thấp nhất trong số các chức vụ kiêm nhiệm quy định tại Điều 6 của Thông tư này.",
+    "node_count": 34
+  },
+  {
+    "community_id": "COMM_20",
+    "topic": "Thuật ngữ và khái niệm (thông, hành, đào)",
+    "keywords": [
+      "thông",
+      "hành",
+      "đào",
+      "tạo",
+      "ban",
+      "tt",
+      "truyền",
+      "đại"
+    ],
+    "representative_node_ids": [
+      "ICTU_1010_Q_4da147_D3_K6",
+      "ICTU_113_Q_HCNTT_TT_735403_D6_K2",
+      "ICTU_472_Q_1814eb_D31_K3",
+      "ICTU_472_Q_1814eb_D31_K4",
+      "ICTU_989_Q_HCNTT_TT_899467_D2_K3",
+      "ICTU_DAO_TAO_NOI_BO_8ede8e_D3_K0",
+      "ICTU_989_Q_HCNTT_TT_899467_D2_K4",
+      "ICTU_989_Q_HCNTT_TT_899467_D2_K5"
+    ],
+    "doc_ids": [
+      "ICTU_1010_Q_4da147",
+      "ICTU_113_Q_HCNTT_TT_735403",
+      "ICTU_472_Q_1814eb",
+      "ICTU_989_Q_HCNTT_TT_899467",
+      "ICTU_DAO_TAO_NOI_BO_8ede8e",
+      "ICTU_1052_Q_HCNTT_TT_ccd8c3"
+    ],
+    "summary": "[QĐ số 1010/QĐ_ĐHCNTT&TT V/v ban hành Quy định về đào tạo trực tuyến E-Learning kết hợp với đào tạo truyền thống tại Trường ĐH CNTT&TT > Chương I > Điều 3 > Khoản 6]: Điều 3. Thuật ngữ và khái niệm 6. Học liệu điện tử: là tập hợp các phương tiện điện tử phục vụ dạy và học, bao gồm: sách giáo trình, sách giáo khoa, tài liệu tham khảo, bài tập, bài kiểm tra đánh giá, bản trình chiếu, bả | [Về việc ban hành quy định tổ chức đánh giá hoạt động ngoại khóa cho sinh viên đại học hệ chính quy Trường Đại học Công nghệ Thông tin và Truyền thông > Điều 6 > Khoản 2]: Điều 6. Quy trình tổ chức HĐNK 2. Bước 2: Duyệt hoạt động ngoại khóa Ban quản trị HĐNK thực hiện duyệt các hoạt động đã đăng ký tại hệ thống và duyệt điểm theo quy định tổ chức HĐNK. | [QĐ số 472/QĐ_ĐHCNTT&TT V/v ban hành Quy định đào tạo chất lượng cao trình độ đại học > Chương IV > Điều 31 > Khoản 3]: Điều 31. Quy trình phê duyệt đề án đào tạo chất lượng cao 3. Hội đồng khoa học và đào tạo thông qua đề án đào tạo CLC sau khi được thẩm định và trình Hiệu trưởng ra quyết định phê duyệt. | [QĐ số 472/QĐ_ĐHCNTT&TT V/v ban hành Quy định đào tạo chất lượng cao trình độ đại học > Chương IV > Điều 31 > Khoản 4]: Điều 31. Quy trình phê duyệt đề án đào tạo chất lượng cao 4. Hiệu trưởng ra quyết định phê duyệt đề án.",
+    "node_count": 34
+  },
+  {
+    "community_id": "COMM_21",
+    "topic": "Cảnh báo học tập, thôi học và buộc thôi học (đại, đào, tạo)",
+    "keywords": [
+      "đại",
+      "đào",
+      "tạo",
+      "số",
+      "qđ",
+      "hệ",
+      "thống",
+      "tín"
+    ],
+    "representative_node_ids": [
+      "ICTU_135_Q_HTN_2bad11_D16_K2",
+      "ICTU_715_Q_HCNTT_TT_305564_D26_K3",
+      "ICTU_580_Q_HCNTT_TT_7589ee_D14_K6",
+      "ICTU_715_Q_HCNTT_TT_305564_D26_K2",
+      "ICTU_715_Q_HCNTT_TT_305564_D26_K1",
+      "ICTU_135_Q_HTN_2bad11_D15_K4",
+      "ICTU_135_Q_HTN_2bad11_D15_K2",
+      "ICTU_135_Q_HTN_2bad11_D15_K1"
+    ],
+    "doc_ids": [
+      "ICTU_135_Q_HTN_2bad11",
+      "ICTU_715_Q_HCNTT_TT_305564",
+      "ICTU_580_Q_HCNTT_TT_7589ee",
+      "ICTU_DAO_TAO_NOI_BO_ce0f4a"
+    ],
+    "summary": "[Trích Quyết định số 135/QĐ-ĐHTN về việc ban hành “quy định đào tạo đại học và cao đẳng chính quy theo hệ thống tín chỉ” của Đại học Thái Nguyên. > Điều 16 > Khoản 2]: Điều 16. Cảnh báo học tập, thôi học và buộc thôi học 2. Thôi học Đơn vị đào tạo ra quyết định cho phép thôi học, xoá tên khỏi danh sách nếu sinh viên có đơn xin thôi học với lý do rõ ràng, hợp lệ. Trường hợp này bao gồm  | [Ban hành Quy định quản lý phôi bằng và cấp phát văn bằng giáo dục đại học > Chương IV > Điều 26 > Khoản 3]: Điều 26. Thu hồi, hủy bỏ văn bằng 3. Hiệu trưởng ra quyết định thu hồi, hủy bỏ văn bằng. Nội dung các quyết định nêu rõ lý do thu hồi, hủy bỏ. Quyết định được đăng tải trên cổng thông tin điện tử của Trường; được gửi đến | [Quy định số 580/QĐ-ĐHCNTT&TT về đào tạo trình độ đại học theo hệ thống tín chỉ > Chương III > Điều 14 > Khoản 6]: Điều 14. Đánh giá và tính điểm học phần 6. Việc xếp loại các mức điểm A, B, C, D, F được áp dụng cho các trường hợp sau đây: a) Đối với những học phần mà sinh viên đã có đủ điểm đánh giá bộ phận, kể cả trường hợp bỏ học, | [Ban hành Quy định quản lý phôi bằng và cấp phát văn bằng giáo dục đại học > Chương IV > Điều 26 > Khoản 2]: Điều 26. Thu hồi, hủy bỏ văn bằng 2. Trường có trách nhiệm thu hồi, hủy bỏ văn bằng.",
     "node_count": 34
   },
   {
@@ -754,17 +748,17 @@
       "ICTU_365_Q_HCNTT_TT_04cfaf_D12_K2",
       "ICTU_365_Q_HCNTT_TT_04cfaf_D12_K3",
       "ICTU_365_Q_HCNTT_TT_04cfaf_D12_K5",
-      "ICTU_365_Q_HCNTT_TT_04cfaf_D11_K3",
       "ICTU_346_Q_HCNTT_TT_4d9eb2_D2_K1",
-      "ICTU_365_Q_HCNTT_TT_04cfaf_D12_K4"
+      "ICTU_1468_Q_HCNTT_TT_c338ff_D9_K2",
+      "ICTU_365_Q_HCNTT_TT_04cfaf_D11_K3"
     ],
     "doc_ids": [
       "ICTU_1468_Q_HCNTT_TT_c338ff",
       "ICTU_365_Q_HCNTT_TT_04cfaf",
       "ICTU_346_Q_HCNTT_TT_4d9eb2",
       "ICTU_DAO_TAO_PHAP_QUY_94ac7d",
-      "ICTU_DAO_TAO_PHAP_QUY_4e75ab",
-      "ICTU_DAO_TAO_NOI_BO_ce0f4a"
+      "ICTU_DAO_TAO_NOI_BO_ce0f4a",
+      "ICTU_DAO_TAO_PHAP_QUY_4e75ab"
     ],
     "summary": "[Về việc ban hành Quy định về công tác chủ nhiệm lớp và hỗ trợ sinh viên > Chương III > Điều 9 > Khoản 3]: Điều 9. Ban Giám hiệu 3. Xây dựng quy trình, hướng dẫn và tổ chức quản lý các hoạt động của CNL và HTSV. | [Quyết định số 365/QĐ-ĐHCNTT&TT Xây dựng, rà soát và điều chỉnh CTĐT tại Đại học CNTT&TT > Chương II > Điều 8 > Khoản 1]: Điều 8. Mục tiêu, yêu cầu của chuẩn đầu ra 1. Chuẩn đầu ra của ngành, chuyên ngành đào tạo là chi tiết hóa các nội dung quy định về kiến thức, kỹ năng, năng lực tự chủ, trách nhiệm và thái độ của nguồn nhân lực được đào  | [Quyết định số 365/QĐ-ĐHCNTT&TT Xây dựng, rà soát và điều chỉnh CTĐT tại Đại học CNTT&TT > Chương III > Điều 12 > Khoản 2]: Điều 12. Rà soát và điều chỉnh chuẩn đầu ra, chương trình đào tạo và đề cương chi tiết 2. Thành lập các Tiểu ban rà soát, điều chỉnh chuẩn đầu ra, chương trình đào tạo và đề cương chi tiết các học phần/mô đun cho từng ch | [Quyết định số 365/QĐ-ĐHCNTT&TT Xây dựng, rà soát và điều chỉnh CTĐT tại Đại học CNTT&TT > Chương III > Điều 12 > Khoản 3]: Điều 12. Rà soát và điều chỉnh chuẩn đầu ra, chương trình đào tạo và đề cương chi tiết 3. Tiểu ban xây dựng kế hoạch rà soát, điều chỉnh.",
     "node_count": 34
@@ -785,20 +779,20 @@
     "representative_node_ids": [
       "ICTU_1117_Q_HCNTT_TT_a74e17_D22_K1",
       "ICTU_585_Q_HCNTT_TT_5bebb1_D3_K3",
-      "ICTU_585_Q_HCNTT_TT_5bebb1_D3_K4",
       "ICTU_585_Q_HCNTT_TT_5bebb1_D3_K2",
-      "ICTU_DAO_TAO_PHAP_QUY_c8c95a_D22_K2",
-      "ICTU_DAO_TAO_PHAP_QUY_103864_D22_K3",
+      "ICTU_585_Q_HCNTT_TT_5bebb1_D3_K4",
+      "ICTU_DAO_TAO_PHAP_QUY_103864_D22_K2",
       "ICTU_DAO_TAO_PHAP_QUY_c8c95a_D25_K2",
-      "ICTU_585_Q_HCNTT_TT_5bebb1_D3_K1"
+      "ICTU_585_Q_HCNTT_TT_5bebb1_D3_K1",
+      "ICTU_DAO_TAO_PHAP_QUY_c8c95a_D22_K2"
     ],
     "doc_ids": [
       "ICTU_1117_Q_HCNTT_TT_a74e17",
       "ICTU_585_Q_HCNTT_TT_5bebb1",
-      "ICTU_DAO_TAO_PHAP_QUY_c8c95a",
-      "ICTU_DAO_TAO_PHAP_QUY_103864"
+      "ICTU_DAO_TAO_PHAP_QUY_103864",
+      "ICTU_DAO_TAO_PHAP_QUY_c8c95a"
     ],
-    "summary": "[QĐ số 1117/QĐ-ĐHCNTT&TT V/v ban hành Quy định đào tạo trình độ đại học áp dụng cơ chế đặc thù tại Trường ĐH CNTT&TT > Chương III > Điều 22 > Khoản 1]: Điều 22. Cách tính điểm đánh giá bộ phận, điểm học phần 1. Điểm đánh giá bộ phận và điểm thi kết thúc học phần được chấm theo thang điểm 10 (từ 0 đến 10), làm tròn đến một chữ số thập phân. | [Căn cứ Thông tư số 10/2016/TT-BGDĐT ngày 05/04/2016 của Bộ trưởng Bộ Giáo dục và Đào tạo về việc ban hành Quy chế công tác sinh viên đối với chương trình đào tạo đại học chính quy; > Điều 3 > Khoản 3]: Điều 3. Thủ trưởng các đơn vị và các cá nhân có liên quan chịu trách nhiệm thi hành Quyết định này./. 3. Thực hiện công việc đạt hiệu quả cao, sự hài lòng của sinh viên được nâng lên rõ rệt, điều này tạo ra tác dụng tích | [Căn cứ Thông tư số 10/2016/TT-BGDĐT ngày 05/04/2016 của Bộ trưởng Bộ Giáo dục và Đào tạo về việc ban hành Quy chế công tác sinh viên đối với chương trình đào tạo đại học chính quy; > Điều 3 > Khoản 4]: Điều 3. Thủ trưởng các đơn vị và các cá nhân có liên quan chịu trách nhiệm thi hành Quyết định này./. 4. Xây dựng được môi trường thân thiện với sinh viên, ở đó sinh viên được tư vấn, hỗ trợ, chăm sóc một cách chuyên ngh | [Căn cứ Thông tư số 10/2016/TT-BGDĐT ngày 05/04/2016 của Bộ trưởng Bộ Giáo dục và Đào tạo về việc ban hành Quy chế công tác sinh viên đối với chương trình đào tạo đại học chính quy; > Điều 3 > Khoản 2]: Điều 3. Thủ trưởng các đơn vị và các cá nhân có liên quan chịu trách nhiệm thi hành Quyết định này./. 2. Giải quyết bài toán nhân lực cho Nhà trường trong giai đoạn chuyển đổi số, thay đổi chương trình đào tạo, đổi mới c",
+    "summary": "[QĐ số 1117/QĐ-ĐHCNTT&TT V/v ban hành Quy định đào tạo trình độ đại học áp dụng cơ chế đặc thù tại Trường ĐH CNTT&TT > Chương III > Điều 22 > Khoản 1]: Điều 22. Cách tính điểm đánh giá bộ phận, điểm học phần 1. Điểm đánh giá bộ phận và điểm thi kết thúc học phần được chấm theo thang điểm 10 (từ 0 đến 10), làm tròn đến một chữ số thập phân. | [Căn cứ Thông tư số 10/2016/TT-BGDĐT ngày 05/04/2016 của Bộ trưởng Bộ Giáo dục và Đào tạo về việc ban hành Quy chế công tác sinh viên đối với chương trình đào tạo đại học chính quy; > Điều 3 > Khoản 3]: Điều 3. Thủ trưởng các đơn vị và các cá nhân có liên quan chịu trách nhiệm thi hành Quyết định này./. 3. Thực hiện công việc đạt hiệu quả cao, sự hài lòng của sinh viên được nâng lên rõ rệt, điều này tạo ra tác dụng tích | [Căn cứ Thông tư số 10/2016/TT-BGDĐT ngày 05/04/2016 của Bộ trưởng Bộ Giáo dục và Đào tạo về việc ban hành Quy chế công tác sinh viên đối với chương trình đào tạo đại học chính quy; > Điều 3 > Khoản 2]: Điều 3. Thủ trưởng các đơn vị và các cá nhân có liên quan chịu trách nhiệm thi hành Quyết định này./. 2. Giải quyết bài toán nhân lực cho Nhà trường trong giai đoạn chuyển đổi số, thay đổi chương trình đào tạo, đổi mới c | [Căn cứ Thông tư số 10/2016/TT-BGDĐT ngày 05/04/2016 của Bộ trưởng Bộ Giáo dục và Đào tạo về việc ban hành Quy chế công tác sinh viên đối với chương trình đào tạo đại học chính quy; > Điều 3 > Khoản 4]: Điều 3. Thủ trưởng các đơn vị và các cá nhân có liên quan chịu trách nhiệm thi hành Quyết định này./. 4. Xây dựng được môi trường thân thiện với sinh viên, ở đó sinh viên được tư vấn, hỗ trợ, chăm sóc một cách chuyên ngh",
     "node_count": 32
   },
   {
@@ -819,10 +813,10 @@
       "ICTU_08_2016_TT_BGD_T_66d37b_D2_K1",
       "ICTU_238_2025_N_CP_3cdc96_D18_K3",
       "ICTU_238_2025_N_CP_3cdc96_D18_K10",
+      "ICTU_365_Q_HCNTT_TT_04cfaf_D10_K3",
       "ICTU_238_2025_N_CP_3cdc96_D18_K5",
-      "ICTU_238_2025_N_CP_3cdc96_D18_K8",
-      "ICTU_238_2025_N_CP_3cdc96_D18_K4",
-      "ICTU_365_Q_HCNTT_TT_04cfaf_D10_K3"
+      "ICTU_238_2025_N_CP_3cdc96_D17_K2",
+      "ICTU_238_2025_N_CP_3cdc96_D18_K4"
     ],
     "doc_ids": [
       "ICTU_238_2025_N_CP_3cdc96",
@@ -850,9 +844,9 @@
       "ICTU_1010_Q_4da147_D12_K4",
       "ICTU_1010_Q_4da147_D12_K1",
       "ICTU_1117_Q_HCNTT_TT_a74e17_D6_K2",
-      "ICTU_DAO_TAO_PHAP_QUY_94ac7d_D37_K6",
-      "ICTU_DAO_TAO_PHAP_QUY_c8c95a_D7_K3",
-      "ICTU_1010_Q_4da147_D12_K3",
+      "ICTU_DAO_TAO_PHAP_QUY_94ac7d_D37_K9",
+      "ICTU_DAO_TAO_PHAP_QUY_94ac7d_D37_K3",
+      "ICTU_DAO_TAO_PHAP_QUY_103864_D7_K3",
       "ICTU_DAO_TAO_PHAP_QUY_94ac7d_D37_K10",
       "ICTU_DAO_TAO_PHAP_QUY_94ac7d_D37_K4"
     ],
@@ -860,13 +854,13 @@
       "ICTU_1010_Q_4da147",
       "ICTU_1117_Q_HCNTT_TT_a74e17",
       "ICTU_DAO_TAO_PHAP_QUY_94ac7d",
-      "ICTU_DAO_TAO_PHAP_QUY_c8c95a",
       "ICTU_DAO_TAO_PHAP_QUY_103864",
+      "ICTU_DAO_TAO_PHAP_QUY_c8c95a",
       "ICTU_580_Q_HCNTT_TT_7589ee",
       "ICTU_472_Q_1814eb",
       "ICTU_DAO_TAO_NOI_BO_ce0f4a"
     ],
-    "summary": "[QĐ số 1010/QĐ_ĐHCNTT&TT V/v ban hành Quy định về đào tạo trực tuyến E-Learning kết hợp với đào tạo truyền thống tại Trường ĐH CNTT&TT > Chương III > Điều 12 > Khoản 4]: Điều 12. Quyền và trách nhiệm của sinh viên 4. Người học phải hoàn thành các nhiệm vụ do giảng viên giao trên hệ thống ĐTTT theo đúng thời hạn quy định. | [QĐ số 1010/QĐ_ĐHCNTT&TT V/v ban hành Quy định về đào tạo trực tuyến E-Learning kết hợp với đào tạo truyền thống tại Trường ĐH CNTT&TT > Chương III > Điều 12 > Khoản 1]: Điều 12. Quyền và trách nhiệm của sinh viên 1. Người học được cung cấp đầy đủ tài liệu học tập của khóa học, được nhận giải đáp mọi thắc mắc trên diễn đàn trao đổi trong vòng 24 giờ. | [QĐ số 1117/QĐ-ĐHCNTT&TT V/v ban hành Quy định đào tạo trình độ đại học áp dụng cơ chế đặc thù tại Trường ĐH CNTT&TT > Chương II > Điều 6 > Khoản 2]: Điều 6. Đăng ký nhập học 2. Mọi thủ tục đăng ký nhập học phải được hoàn thành trong thời hạn theo quy định tại quy chế tuyển sinh đại học, cao đẳng hệ chính quy hiện hành. | [Quyết định Ban hành Quy định đào tạo trình độ thạc sĩ > Chương V > Điều 37 > Khoản 6]: Điều 37. Nhiệm vụ và quyền của học viên 6. Được đề nghị CSGDĐHTV thay người hướng dẫn luận văn nếu sau một tháng, kể từ khi nhận được quyết định giao đề tài và cử người hướng dẫn mà học viên không liên hệ được với người ",
+    "summary": "[QĐ số 1010/QĐ_ĐHCNTT&TT V/v ban hành Quy định về đào tạo trực tuyến E-Learning kết hợp với đào tạo truyền thống tại Trường ĐH CNTT&TT > Chương III > Điều 12 > Khoản 4]: Điều 12. Quyền và trách nhiệm của sinh viên 4. Người học phải hoàn thành các nhiệm vụ do giảng viên giao trên hệ thống ĐTTT theo đúng thời hạn quy định. | [QĐ số 1010/QĐ_ĐHCNTT&TT V/v ban hành Quy định về đào tạo trực tuyến E-Learning kết hợp với đào tạo truyền thống tại Trường ĐH CNTT&TT > Chương III > Điều 12 > Khoản 1]: Điều 12. Quyền và trách nhiệm của sinh viên 1. Người học được cung cấp đầy đủ tài liệu học tập của khóa học, được nhận giải đáp mọi thắc mắc trên diễn đàn trao đổi trong vòng 24 giờ. | [QĐ số 1117/QĐ-ĐHCNTT&TT V/v ban hành Quy định đào tạo trình độ đại học áp dụng cơ chế đặc thù tại Trường ĐH CNTT&TT > Chương II > Điều 6 > Khoản 2]: Điều 6. Đăng ký nhập học 2. Mọi thủ tục đăng ký nhập học phải được hoàn thành trong thời hạn theo quy định tại quy chế tuyển sinh đại học, cao đẳng hệ chính quy hiện hành. | [Quyết định Ban hành Quy định đào tạo trình độ thạc sĩ > Chương V > Điều 37 > Khoản 9]: Điều 37. Nhiệm vụ và quyền của học viên 9. Được bồi hoàn học phí nếu học viên không có lỗi, do vi phạm của cơ sở đào tạo dẫn đến việc không được cấp bằng thạc sĩ.",
     "node_count": 31
   }
 ]

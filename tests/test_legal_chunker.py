@@ -179,3 +179,18 @@ def test_run_chunker_exports_jsonl(tmp_path: Path) -> None:
     lines = [json.loads(line) for line in out_jsonl.read_text(encoding="utf-8").splitlines() if line.strip()]
     assert len(lines) == 5
     assert lines[0]["doc_id"] == "ICTU_DEMO"
+
+
+def test_sanitize_ocr_repeated_fill_characters() -> None:
+    noisy_md = (
+        "### Điều 1. Mẫu phiếu thực tập\n"
+        f"1. Sinh viên điền họ tên {'.' * 5000} lớp {'_' * 200} và ngày {'…' * 50} nộp khoa.\n"
+    )
+    chunks = chunk_legal_markdown(noisy_md, doc_id="ICTU_OCR_GUARD", doc_title="Quy định thực tập")
+    assert len(chunks) == 1
+    content = chunks[0].content
+    assert ".........." not in content
+    assert "__________" not in content
+    assert "…" * 10 not in content
+    assert "..." in content
+    assert len(content) < 300

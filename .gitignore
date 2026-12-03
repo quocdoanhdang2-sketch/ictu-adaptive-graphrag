@@ -9,12 +9,15 @@ neo4j_data/
 neo4j_logs/
 backups/*.dump
 
-# Local runtime SQLite caches, telemetry logs & Chainlit uploads
+# Local runtime SQLite caches, telemetry logs & Chainlit uploads/translations
 data/demo_cache.sqlite
 data/semantic_cache.sqlite
 data/escalations.sqlite
 results/telemetry_spans.jsonl
 .files/
+.chainlit/translations/*.json
+!.chainlit/translations/en-US.json
+!.chainlit/translations/vi.json
 project_snapshot.md
 results/checkpoints/
 

@@ -1,12 +1,18 @@
-name: Weekly Incremental Sync & Regression Gate (Dry-Run)
+name: Weekly Incremental Sync & Regression Gate
 
 on:
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Run in dry-run mode without writing to Neo4j or calling live LLM APIs"
+        required: false
+        type: boolean
+        default: true
   schedule:
     - cron: "0 2 * * 0"
 
 jobs:
-  incremental-sync-dry-run:
+  incremental-sync:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -20,8 +26,33 @@ jobs:
       - name: Sync dependencies
         run: uv sync
 
-      - name: Run Incremental SHA-256 Delta Sync (Dry-Run + Regression Gate)
-        run: uv run python -m src.ingestion.incremental_sync --dry-run
+      - name: Check secrets and resolve sync mode
+        id: sync_mode
+        env:
+          NEO4J_URI: ${{ secrets.NEO4J_URI }}
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          if [ -z "$NEO4J_URI" ] || [ -z "$GOOGLE_API_KEY" ]; then
+            echo "::notice::NEO4J_URI or GOOGLE_API_KEY not configured in GitHub Secrets; forcing --dry-run mode (offline hash/structure check only)."
+            echo "effective_dry_run=true" >> "$GITHUB_OUTPUT"
+          elif [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ] && [ "${INPUT_DRY_RUN}" = "false" ]; then
+            echo "effective_dry_run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Scheduled or default dry-run execution; running --dry-run mode."
+            echo "effective_dry_run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Run Incremental SHA-256 Delta Sync & Regression Gate
+        env:
+          NEO4J_URI: ${{ secrets.NEO4J_URI }}
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+        run: |
+          if [ "${{ steps.sync_mode.outputs.effective_dry_run }}" = "true" ]; then
+            uv run python -m src.ingestion.incremental_sync --dry-run
+          else
+            uv run python -m src.ingestion.incremental_sync
+          fi
 
       - name: Verify Agent Harness (6 Invariants)
         run: uv run python -m src.harness.agent_harness

@@ -13,6 +13,7 @@ import hashlib
 import json
 import logging
 import math
+import os
 import re
 import sqlite3
 import unicodedata
@@ -87,12 +88,15 @@ class SemanticCache:
         db_path: Path = DEFAULT_SEMANTIC_CACHE_PATH,
         embed_fn: Callable[[str], list[float]] | None = None,
         similarity_threshold: float = 0.92,
-        enabled: bool = True,
+        enabled: bool | None = None,
     ) -> None:
         self.db_path = db_path
         self.embed_fn = embed_fn or _offline_hash_vector
         self.similarity_threshold = similarity_threshold
-        self.enabled = enabled
+        if enabled is None:
+            self.enabled = os.getenv("SEMANTIC_CACHE", "true").strip().lower() not in {"0", "false", "no", "off"}
+        else:
+            self.enabled = bool(enabled)
         if self.enabled:
             self._init_db()
 

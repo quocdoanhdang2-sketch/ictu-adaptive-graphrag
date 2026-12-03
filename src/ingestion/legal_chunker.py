@@ -200,8 +200,16 @@ class LegalChunk(BaseModel):
 # ---------------------------------------------------------------------------
 # Helper functions
 # ---------------------------------------------------------------------------
+OCR_REPEATED_FILL_RE = re.compile(r"\.{10,}|_{10,}|…{10,}")
+
+
 def normalize_nfc(text: str) -> str:
     return unicodedata.normalize("NFC", text or "")
+
+
+def sanitize_ocr_noise(text: str) -> str:
+    """Collapse runaway OCR dot/underscore/ellipsis leader loops (e.g. 1M+ dots in form templates)."""
+    return OCR_REPEATED_FILL_RE.sub("...", text or "")
 
 
 def _normalize_action(raw_action: str) -> str:
@@ -458,7 +466,7 @@ def chunk_legal_markdown(
     source_url: str | None = None,
 ) -> list[LegalChunk]:
     """Parse a Vietnamese legal Markdown document into hierarchical LegalChunks."""
-    text = normalize_nfc(markdown_text)
+    text = sanitize_ocr_noise(normalize_nfc(markdown_text))
     doc_title = resolve_document_title(doc_title, text)
 
     # Collect chapter positions so each article inherits its enclosing chapter

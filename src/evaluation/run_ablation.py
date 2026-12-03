@@ -500,9 +500,18 @@ def run_ablation_study(
     active_modes = modes or ABLATION_MODES
     ckpt_dir = results_dir / "checkpoints"
 
-    prev_router_mode = os.environ.get("ROUTER_MODE")
+    prev_env = {
+        "ROUTER_MODE": os.environ.get("ROUTER_MODE"),
+        "DEMO_CACHE": os.environ.get("DEMO_CACHE"),
+        "SEMANTIC_CACHE": os.environ.get("SEMANTIC_CACHE"),
+    }
     os.environ["ROUTER_MODE"] = router_mode.strip().lower() or "llm"
-    logger.info("Ablation Study enforcing ROUTER_MODE=%s (anti-data-leakage guard)", os.environ["ROUTER_MODE"])
+    os.environ["DEMO_CACHE"] = "false"
+    os.environ["SEMANTIC_CACHE"] = "false"
+    logger.info(
+        "Ablation Study enforcing ROUTER_MODE=%s, DEMO_CACHE=false, SEMANTIC_CACHE=false (anti-leakage & cache-free guard)",
+        os.environ["ROUTER_MODE"],
+    )
 
     try:
         return _run_ablation_study_body(
@@ -513,10 +522,11 @@ def run_ablation_study(
             skip_ragas=skip_ragas,
         )
     finally:
-        if prev_router_mode is None:
-            os.environ.pop("ROUTER_MODE", None)
-        else:
-            os.environ["ROUTER_MODE"] = prev_router_mode
+        for env_key, prev_val in prev_env.items():
+            if prev_val is None:
+                os.environ.pop(env_key, None)
+            else:
+                os.environ[env_key] = prev_val
 
 
 def _run_ablation_study_body(

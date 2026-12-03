@@ -12,7 +12,7 @@
   "cv_macro_f1": 0.8767,
   "accuracy": 0.896,
   "macro_f1": 0.8767,
-  "avg_inference_latency_ms": 1.7635,
+  "avg_inference_latency_ms": 1.8851,
   "candidates": {
     "logistic_regression": {
       "accuracy": 0.872,
@@ -59,6 +59,73 @@
     }
   },
   "model_path": "models/local_router.joblib",
+  "validation_dataset": "exports/ictu_multihop_legalqa/validation.jsonl",
+  "validation_samples": 25,
+  "validation_threshold_sweep": [
+    {
+      "threshold": 0.5,
+      "total_val_samples": 25,
+      "local_count": 25,
+      "escalated_count": 0,
+      "coverage": 1.0,
+      "escalation_rate": 0.0,
+      "local_accuracy": 0.88
+    },
+    {
+      "threshold": 0.6,
+      "total_val_samples": 25,
+      "local_count": 25,
+      "escalated_count": 0,
+      "coverage": 1.0,
+      "escalation_rate": 0.0,
+      "local_accuracy": 0.88
+    },
+    {
+      "threshold": 0.7,
+      "total_val_samples": 25,
+      "local_count": 22,
+      "escalated_count": 3,
+      "coverage": 0.88,
+      "escalation_rate": 0.12,
+      "local_accuracy": 0.9545
+    },
+    {
+      "threshold": 0.75,
+      "total_val_samples": 25,
+      "local_count": 21,
+      "escalated_count": 4,
+      "coverage": 0.84,
+      "escalation_rate": 0.16,
+      "local_accuracy": 1.0
+    },
+    {
+      "threshold": 0.8,
+      "total_val_samples": 25,
+      "local_count": 21,
+      "escalated_count": 4,
+      "coverage": 0.84,
+      "escalation_rate": 0.16,
+      "local_accuracy": 1.0
+    },
+    {
+      "threshold": 0.85,
+      "total_val_samples": 25,
+      "local_count": 20,
+      "escalated_count": 5,
+      "coverage": 0.8,
+      "escalation_rate": 0.2,
+      "local_accuracy": 1.0
+    },
+    {
+      "threshold": 0.9,
+      "total_val_samples": 25,
+      "local_count": 17,
+      "escalated_count": 8,
+      "coverage": 0.68,
+      "escalation_rate": 0.32,
+      "local_accuracy": 1.0
+    }
+  ],
   "holdout_test_dataset": "exports/ictu_multihop_legalqa/test.jsonl",
   "holdout_test_samples": 30,
   "holdout_test_accuracy": 0.8667,

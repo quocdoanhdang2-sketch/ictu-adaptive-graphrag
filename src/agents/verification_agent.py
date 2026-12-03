@@ -101,9 +101,9 @@ def make_verifier_node(llm: ResilientGeminiLLM | None = None):
         tokens["completion_tokens"] += g_tok.get("completion_tokens", 0)
 
         # Step 1b: Neuro-Symbolic formal constraint verification (QĐ 488, QĐ 580, QĐ 1117)
-        # Strictly disabled for naive_rag baseline isolation.
+        # Strictly enabled ONLY for full_system (isolated from naive_rag, adaptive_only, adaptive_graph_no_verify).
         ablation_mode = state.get("ablation_mode", "full_system")
-        if ablation_mode != "naive_rag":
+        if ablation_mode == "full_system":
             sym_verdict = verify_hypothesis_symbolically(
                 query=rewritten_query,
                 hypothesis_answer=hypothesis_answer,

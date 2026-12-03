@@ -68,11 +68,53 @@ def load_training_samples(dataset_path: Path) -> tuple[list[str], list[str]]:
     return texts, labels
 
 
+DEFAULT_SWEEP_THRESHOLDS: tuple[float, ...] = (0.50, 0.60, 0.70, 0.75, 0.80, 0.85, 0.90)
+
+
+def sweep_confidence_thresholds(
+    model: Any,
+    val_texts: list[str],
+    val_labels: list[str],
+    thresholds: tuple[float, ...] = DEFAULT_SWEEP_THRESHOLDS,
+) -> list[dict[str, Any]]:
+    """Sweep confidence thresholds on validation split to measure local coverage vs accuracy."""
+    n = len(val_texts)
+    if n == 0:
+        return []
+    scored = [
+        (*_calibrated_confidence_from_model(model, q), gold)
+        for q, gold in zip(val_texts, val_labels, strict=True)
+    ]
+    rows: list[dict[str, Any]] = []
+    for thr in thresholds:
+        local_items = [(pred, gold) for pred, conf, _margin, gold in scored if conf >= thr]
+        local_count = len(local_items)
+        escalated_count = n - local_count
+        local_acc: float | None = (
+            round(sum(1 for p, g in local_items if p == g) / local_count, 4)
+            if local_count > 0
+            else None
+        )
+        rows.append(
+            {
+                "threshold": round(float(thr), 2),
+                "total_val_samples": n,
+                "local_count": local_count,
+                "escalated_count": escalated_count,
+                "coverage": round(local_count / n, 4),
+                "escalation_rate": round(escalated_count / n, 4),
+                "local_accuracy": local_acc,
+            }
+        )
+    return rows
+
+
 def train_local_router(
     dataset_path: Path = Path("exports/ictu_multihop_legalqa/train.jsonl"),
     model_out: Path = DEFAULT_MODEL_PATH,
     benchmark_out: Path = DEFAULT_BENCHMARK_PATH,
     n_splits: int = 5,
+    val_dataset_path: Path | None = None,
     test_dataset_path: Path | None = None,
 ) -> dict[str, Any]:
     """Train & compare LogisticRegression vs LinearSVC via Stratified K-Fold CV, saving the best model.
@@ -142,6 +184,17 @@ def train_local_router(
         "classification_report": cls_report,
         "model_path": model_out.as_posix(),
     }
+
+    if val_dataset_path is not None and val_dataset_path.exists():
+        val_texts, val_labels = load_training_samples(val_dataset_path)
+        if val_texts:
+            benchmark["validation_dataset"] = val_dataset_path.as_posix()
+            benchmark["validation_samples"] = len(val_texts)
+            benchmark["validation_threshold_sweep"] = sweep_confidence_thresholds(
+                best_pipeline,
+                val_texts,
+                val_labels,
+            )
 
     if test_dataset_path is not None and test_dataset_path.exists():
         test_texts, test_labels = load_training_samples(test_dataset_path)
@@ -243,6 +296,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Train Local Adaptive Router (TF-IDF + LogReg/LinearSVC).")
     parser.add_argument("--dataset", type=Path, default=Path("exports/ictu_multihop_legalqa/train.jsonl"))
     parser.add_argument(
+        "--val-dataset",
+        type=Path,
+        default=Path("exports/ictu_multihop_legalqa/validation.jsonl"),
+        help="Optional validation JSONL for confidence threshold sweep.",
+    )
+    parser.add_argument(
         "--test-dataset",
         type=Path,
         default=Path("exports/ictu_multihop_legalqa/test.jsonl"),
@@ -261,6 +320,7 @@ def main() -> None:
         model_out=args.model_out,
         benchmark_out=args.benchmark_out,
         n_splits=args.folds,
+        val_dataset_path=args.val_dataset,
         test_dataset_path=args.test_dataset,
     )
     holdout_info = ""
