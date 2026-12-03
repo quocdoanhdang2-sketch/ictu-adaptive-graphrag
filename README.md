@@ -100,6 +100,33 @@ Biểu đồ so sánh và đường biên Pareto được lưu tự động tạ
 
 ---
 
+## Platform Capabilities v3.0 — 5 Future Axes
+
+Phiên bản mở rộng v3.0 nâng cấp hệ thống lõi thành nền tảng pháp lý – học vụ đa kênh, đa trường và sẵn sàng vận hành thực tế:
+
+- **Trục 1 — Thuật toán Lõi (Core Algorithms):**
+  - *Confidence-Cascaded Router* (`src/agents/router_agent.py`, `src/agents/local_router_trainer.py`): định tuyến cục bộ ~2ms/0 token ở chế độ `ROUTER_MODE=hybrid`, chỉ fallback lên LLM khi độ tự tin `< 0.75`.
+  - *Global-to-Local Community GraphRAG* (`src/graph/community_graph.py`): phân cụm cộng đồng đồ thị bằng NetworkX phục vụ truy vấn tổng hợp toàn cục.
+  - *Neuro-Symbolic Legal Verifier* (`src/agent_skills/symbolic_verifier_skill.py`): kiểm chứng ràng buộc số học (GPA/CPA, ĐRL, tín chỉ, học phí) song song với Verification Agent.
+  - *Bi-Temporal KG* (`valid_from`, `valid_to`, `tx_time` + `as_of_date`) & *DPO/RLVR Self-Improvement Exporter* (`src/evaluation/dpo_exporter.py`, `scripts/train_dpo_trl.py`).
+- **Trục 2 — Dữ liệu Cấu trúc, Đa trường & Đồng bộ Liên tục:**
+  - *Table-to-SQL Structured Store* (`src/ingestion/table_to_sql.py`, `src/agent_skills/structured_table_skill.py`): chỉ mục hóa bảng biểu quy chế vào SQLite (`data/structured_tables.sqlite`).
+  - *Multi-Tenant 3-Tier Hierarchical KG* (`src/graph/multi_tenant.py`): kế thừa 3 tầng `NATIONAL_MOET → REGIONAL_TNU → UNIVERSITY_ICTU` hỗ trợ đa trường Đại học Thái Nguyên (`ictu`, `tnut`, `tueba`, `tnus`, `shared`).
+  - *Incremental Sync & Regression Gate* (`src/ingestion/incremental_sync.py`, `.github/workflows/weekly_sync.yml`): đồng bộ vi sai theo SHA-256 kèm tự động rollback nếu tỷ lệ grounded giảm.
+- **Trục 3 — Hệ sinh thái Campus (SIS, Đa kênh & Cán bộ):**
+  - *Student Portal / SIS Adapter* (`src/integrations/sis_adapter.py`, `POST /api/advise`): tự động đối chiếu bảng điểm cá nhân với ngưỡng tốt nghiệp và cảnh báo học vụ.
+  - *Omnichannel Webhook Gateway* (`src/app/webhooks.py`): sẵn sàng kết nối Zalo OA (`/webhooks/zalo`), Telegram (`/webhooks/telegram`) và Voice Chat (`/api/voice/chat`).
+  - *Human-in-the-Loop Escalation & Verified FAQ* (`src/app/escalation_store.py`, `/api/escalations`): đẩy câu hỏi thiếu căn cứ sang Phòng Đào tạo ICTU và tự động nạp phản hồi chuẩn vào Verified FAQ.
+- **Trục 4 — On-Premise LLM, Semantic Cache & LLMOps:**
+  - *Hot-Swappable LLM Provider* (`src/agents/llm_providers.py`, `docker-compose.yml` profile `local-llm`): chuyển nóng giữa Gemini và OpenAI-compatible/vLLM/Ollama qua `LLM_PROVIDER`.
+  - *Semantic Cache & Speculative Parallel Retrieval* (`src/app/semantic_cache.py`, `src/agents/retrieval_agent.py`): khớp câu hỏi đồng nghĩa (cosine `>= 0.92`) cô lập theo ngữ cảnh hội thoại và truy xuất song song qua `ThreadPoolExecutor`.
+  - *LLMOps Telemetry & Campus Analytics* (`src/ops/telemetry_analytics.py`, `GET /api/analytics`): ghi span chuẩn OpenTelemetry và phát hiện `citation_drift_alert`, P50/P95 latency, chủ đề hỏi nhiều.
+- **Trục 5 — Khoa học Mở & Chuyển giao Đa miền:**
+  - *Open Dataset Packager* (`src/evaluation/hf_dataset_packager.py`): ẩn danh hóa PII, chia tập stratified và xuất `ICTU-MultiHop-LegalQA` kèm HuggingFace Dataset Card tại `exports/ictu_multihop_legalqa/`.
+  - *Domain-Agnostic Transfer Architecture* (`configs/domains/ictu.yaml`, `configs/domains/labor_law_template.yaml`, `src/config/domain_loader.py`): chuyển sang miền pháp lý mới (như Luật Lao động) chỉ bằng biến môi trường `ACTIVE_DOMAIN`.
+
+---
+
 ## Nhóm Tác Giả & Phân Công
 
 Dự án do 2 sinh viên lớp **Khoa học máy tính K23A — Trường Đại học Công nghệ Thông tin và Truyền thông (ICTU, Đại học Thái Nguyên)** cùng phát triển (chi tiết xem tại [AUTHORS.md](AUTHORS.md)). Cả hai thành viên đều có quyền **Write**, cùng lên ý tưởng, viết code, tự kiểm tra và gộp code linh hoạt:

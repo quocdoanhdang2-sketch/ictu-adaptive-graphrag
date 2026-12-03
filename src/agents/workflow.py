@@ -19,6 +19,7 @@ from typing import Literal
 from langgraph.graph import END, StateGraph
 
 from src.agents.hypothesis_agent import make_hypothesis_node
+from src.agents.llm_providers import create_llm
 from src.agents.retrieval_agent import make_retrieval_node
 from src.agents.router_agent import make_router_node
 from src.agents.state import (
@@ -60,8 +61,8 @@ def build_workflow(
     strong_llm: ResilientGeminiLLM | None = None,
 ):
     """Build and compile the 4-node ICTU Adaptive GraphRAG StateGraph."""
-    f_llm = fast_llm or ResilientGeminiLLM(tier="fast")
-    s_llm = strong_llm or ResilientGeminiLLM(tier="strong")
+    f_llm = fast_llm or create_llm(tier="fast")
+    s_llm = strong_llm or create_llm(tier="strong")
 
     graph = StateGraph(AgentState)
     graph.add_node("router", make_router_node(llm=f_llm))

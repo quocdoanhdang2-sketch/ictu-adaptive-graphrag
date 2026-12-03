@@ -30,6 +30,12 @@ structural_nodes:
       - name: "status"
         type: "STRING"
         default: "active" # active | amended | repealed
+      - name: "level"
+        type: "STRING"
+        default: "UNIVERSITY_ICTU" # NATIONAL_MOET | REGIONAL_TNU | UNIVERSITY_ICTU
+      - name: "tenant_id"
+        type: "STRING"
+        default: "ictu" # ictu | tnut | tueba | tnus | shared
 
   Chuong:
     description: "Chương trong văn bản quy chế."
@@ -47,6 +53,15 @@ structural_nodes:
       - name: "order_index"
         type: "INTEGER"
         required: true
+      - name: "valid_from"
+        type: "STRING"
+        required: false
+      - name: "valid_to"
+        type: "STRING"
+        required: false
+      - name: "tx_time"
+        type: "STRING"
+        required: false
 
   Dieu:
     description: "Điều luật/quy định trong văn bản quy chế."
@@ -67,6 +82,15 @@ structural_nodes:
       - name: "order_index"
         type: "INTEGER"
         required: true
+      - name: "valid_from"
+        type: "STRING"
+        required: false
+      - name: "valid_to"
+        type: "STRING"
+        required: false
+      - name: "tx_time"
+        type: "STRING"
+        required: false
 
   Khoan:
     description: "Khoản (kèm các Điểm a, b, c... và bảng biểu Markdown trực thuộc) — đơn vị truy xuất chính có vector embedding và full-text index."
@@ -94,6 +118,15 @@ structural_nodes:
       - name: "order_index"
         type: "INTEGER"
         required: true
+      - name: "valid_from"
+        type: "STRING"
+        required: false
+      - name: "valid_to"
+        type: "STRING"
+        required: false
+      - name: "tx_time"
+        type: "STRING"
+        required: false
 
 semantic_nodes:
   DoiTuong:

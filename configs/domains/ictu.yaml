@@ -1,0 +1,86 @@
+# Domain Configuration: ICTU Academic & Student Regulations (Default)
+domain_id: ictu
+domain_name: "Quy chế Đào tạo & Công tác Sinh viên ICTU"
+organization: "Trường Đại học Công nghệ Thông tin và Truyền thông (ICTU — Đại học Thái Nguyên)"
+language: vi
+default_tenant_id: ictu
+
+hierarchy_levels:
+  - NATIONAL_MOET
+  - REGIONAL_TNU
+  - UNIVERSITY_ICTU
+
+abbreviations:
+  ICTU: "Trường Đại học Công nghệ Thông tin và Truyền thông"
+  ĐHTN: "Đại học Thái Nguyên"
+  TNU: "Đại học Thái Nguyên"
+  HSSV: "Học sinh - Sinh viên"
+  CTSV: "Công tác Sinh viên"
+  ĐRL: "Điểm rèn luyện"
+  KKHT: "Khuyến khích học tập"
+  HBKKHT: "Học bổng khuyến khích học tập"
+  TC: "Tín chỉ"
+  ĐTBCTL: "Điểm trung bình chung tích lũy"
+  ĐTBCHK: "Điểm trung bình chung học kỳ"
+  GPA: "Điểm trung bình học kỳ"
+  CPA: "Điểm trung bình tích lũy"
+  CĐR: "Chuẩn đầu ra"
+  KLTN: "Khóa luận tốt nghiệp"
+  ĐATN: "Đồ án tốt nghiệp"
+  SV: "Sinh viên"
+
+normative_keywords:
+  - "quy chế"
+  - "quy định"
+  - "quyết định"
+  - "thông tư"
+  - "hướng dẫn"
+  - "học bổng"
+  - "điểm rèn luyện"
+  - "cảnh báo học vụ"
+  - "tốt nghiệp"
+  - "tín chỉ"
+  - "học phí"
+  - "nghỉ học tạm thời"
+
+noise_keywords:
+  - "lịch thi"
+  - "thời khóa biểu"
+  - "danh sách trúng tuyển"
+  - "thông báo nghỉ lễ"
+  - "tuyển dụng"
+
+user_profile_schema:
+  program_type:
+    label: "Hệ đào tạo"
+    allowed_values:
+      - "đại trà"
+      - "cơ chế đặc thù"
+      - "chất lượng cao"
+      - "liên thông"
+      - "văn bằng 2"
+    default: "đại trà"
+  cohort:
+    label: "Khóa học"
+    allowed_values:
+      - "K20"
+      - "K21"
+      - "K22"
+      - "K23"
+      - "K24"
+    default: "K23"
+  student_year:
+    label: "Năm học"
+    allowed_values:
+      - "1"
+      - "2"
+      - "3"
+      - "4"
+      - "5"
+    default: "2"
+
+fallback_message: >-
+  Hiện tại hệ thống chưa tìm thấy đủ căn cứ pháp lý xác thực trong các văn bản quy chế ICTU
+  để trả lời chắc chắn câu hỏi này. Vui lòng liên hệ Phòng Đào tạo hoặc Phòng Công tác Học sinh - Sinh viên ICTU để được giải đáp chính thức.
+
+citation_format: "[{doc_id} — Điều {dieu}, Khoản {khoan}]"

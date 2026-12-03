@@ -18,6 +18,8 @@ from typing import Any
 from src.graph.neo4j_client import Neo4jClient
 
 YEAR_RE = re.compile(r"\b(199\d|20[0-3]\d)\b")
+ISO_DATE_RE = re.compile(r"(\d{4})-(\d{2})-(\d{2})")
+VN_DATE_RE = re.compile(r"(\d{1,2})[/\-\.](\d{1,2})[/\-\.](\d{4})")
 
 
 def _extract_year(text: str | None) -> int | None:
@@ -27,11 +29,66 @@ def _extract_year(text: str | None) -> int | None:
     return max(years) if years else None
 
 
+def normalize_iso_date(raw: str | None) -> str | None:
+    """Normalize ISO (YYYY-MM-DD), Vietnamese (DD/MM/YYYY), or bare year (YYYY) into YYYY-MM-DD."""
+    if not raw:
+        return None
+    s = str(raw).strip()
+    m_iso = ISO_DATE_RE.search(s)
+    if m_iso:
+        return f"{m_iso.group(1)}-{m_iso.group(2)}-{m_iso.group(3)}"
+    m_vn = VN_DATE_RE.search(s)
+    if m_vn:
+        return f"{m_vn.group(3)}-{int(m_vn.group(2)):02d}-{int(m_vn.group(1)):02d}"
+    yr = _extract_year(s)
+    if yr:
+        return f"{yr:04d}-01-01"
+    return None
+
+
+def is_clause_valid_as_of(
+    valid_from: str | None,
+    valid_to: str | None,
+    as_of_date: str | None,
+) -> tuple[bool, str | None]:
+    """Evaluate bi-temporal validity ``valid_from <= as_of_date <= valid_to``."""
+    target = normalize_iso_date(as_of_date)
+    if not target:
+        return True, None
+    vf = normalize_iso_date(valid_from)
+    vt = normalize_iso_date(valid_to)
+    if vf and target < vf:
+        return False, f"chưa có hiệu lực tại {target} (có hiệu lực từ {vf})"
+    if vt and target > vt:
+        return False, f"đã hết hiệu lực tại {target} (hết hiệu lực từ {vt})"
+    return True, None
+
+
+def filter_chunks_as_of_date(
+    chunks: list[dict[str, Any]],
+    as_of_date: str | None,
+) -> tuple[list[dict[str, Any]], list[str]]:
+    """Filter retrieved chunks to those valid at ``as_of_date`` and return temporal warnings."""
+    if not as_of_date:
+        return list(chunks), []
+    valid_chunks: list[dict[str, Any]] = []
+    warnings: list[str] = []
+    for ch in chunks:
+        ok, reason = is_clause_valid_as_of(ch.get("valid_from"), ch.get("valid_to"), as_of_date)
+        if ok:
+            valid_chunks.append(ch)
+        else:
+            label = ch.get("breadcrumb") or ch.get("node_id") or ch.get("doc_id") or "Khoản"
+            warnings.append(f"Cảnh báo song thời gian (as_of={as_of_date}): '{label}' {reason}.")
+    return valid_chunks, warnings
+
+
 def check_temporal_conflicts(
     neo4j: Neo4jClient,
     retrieved_chunks: list[dict[str, Any]],
+    as_of_date: str | None = None,
 ) -> list[str]:
-    """Return human-readable Vietnamese temporal conflict / superseding warnings."""
+    """Return human-readable Vietnamese temporal conflict / bi-temporal point-in-time warnings."""
     if not retrieved_chunks:
         return []
 
@@ -39,6 +96,15 @@ def check_temporal_conflicts(
     doc_ids = list(dict.fromkeys(c["doc_id"] for c in retrieved_chunks if c.get("doc_id")))[:20]
 
     warnings: list[str] = []
+    seen_warn: set[str] = set()
+
+    # 0. Bi-temporal point-in-time check directly on chunk metadata when as_of_date is provided
+    if as_of_date:
+        _, bt_warnings = filter_chunks_as_of_date(retrieved_chunks, as_of_date)
+        for w in bt_warnings:
+            if w not in seen_warn:
+                seen_warn.add(w)
+                warnings.append(w)
 
     # 1. Check explicit SUA_DOI_BO_SUNG edges targeting retrieved Khoan / Dieu / VanBan
     cypher_amend = """
@@ -55,15 +121,27 @@ def check_temporal_conflicts(
          collect(DISTINCT CASE WHEN newer_vb IS NOT NULL THEN {action: rv.action, by: coalesce(newer_vb.title, newer_vb.doc_id)} END) AS vb_amends
     RETURN k.node_id AS node_id,
            k.breadcrumb AS breadcrumb,
+           k.valid_from AS valid_from,
+           k.valid_to AS valid_to,
            vb.title AS doc_title,
            vb.status AS doc_status,
            k_amends, d_amends, vb_amends
     LIMIT 20
     """
     rows = neo4j.execute_read_only(cypher_amend, {"node_ids": node_ids})
-    seen_warn: set[str] = set()
 
     for row in rows:
+        if as_of_date:
+            ok_bt, reason_bt = is_clause_valid_as_of(row.get("valid_from"), row.get("valid_to"), as_of_date)
+            if not ok_bt and reason_bt:
+                msg_bt = (
+                    f"Cảnh báo song thời gian (as_of={as_of_date}): "
+                    f"'{row.get('breadcrumb') or row.get('node_id')}' {reason_bt}."
+                )
+                if msg_bt not in seen_warn:
+                    seen_warn.add(msg_bt)
+                    warnings.append(msg_bt)
+
         status = (row.get("doc_status") or "active").lower()
         doc_title = row.get("doc_title") or row.get("node_id")
         if status != "active":

@@ -1,0 +1,99 @@
+{
+  "best_model": "linear_svc",
+  "train_dataset": "exports/ictu_multihop_legalqa/train.jsonl",
+  "num_samples": 125,
+  "classes": [
+    "DEEP_HYPOTHESIS",
+    "GRAPH_TRAVERSAL",
+    "HYBRID_SEARCH"
+  ],
+  "cv_folds": 5,
+  "cv_accuracy": 0.896,
+  "cv_macro_f1": 0.8767,
+  "accuracy": 0.896,
+  "macro_f1": 0.8767,
+  "avg_inference_latency_ms": 1.7635,
+  "candidates": {
+    "logistic_regression": {
+      "accuracy": 0.872,
+      "macro_f1": 0.8523,
+      "cv_folds": 5
+    },
+    "linear_svc": {
+      "accuracy": 0.896,
+      "macro_f1": 0.8767,
+      "cv_folds": 5
+    }
+  },
+  "classification_report": {
+    "DEEP_HYPOTHESIS": {
+      "precision": 0.8947368421052632,
+      "recall": 0.68,
+      "f1-score": 0.7727272727272727,
+      "support": 25.0
+    },
+    "GRAPH_TRAVERSAL": {
+      "precision": 0.8875,
+      "recall": 0.9466666666666667,
+      "f1-score": 0.9161290322580645,
+      "support": 75.0
+    },
+    "HYBRID_SEARCH": {
+      "precision": 0.9230769230769231,
+      "recall": 0.96,
+      "f1-score": 0.9411764705882353,
+      "support": 25.0
+    },
+    "accuracy": 0.896,
+    "macro avg": {
+      "precision": 0.9017712550607287,
+      "recall": 0.8622222222222223,
+      "f1-score": 0.8766775918578574,
+      "support": 125.0
+    },
+    "weighted avg": {
+      "precision": 0.8960627530364372,
+      "recall": 0.896,
+      "f1-score": 0.8924581680179402,
+      "support": 125.0
+    }
+  },
+  "model_path": "models/local_router.joblib",
+  "holdout_test_dataset": "exports/ictu_multihop_legalqa/test.jsonl",
+  "holdout_test_samples": 30,
+  "holdout_test_accuracy": 0.8667,
+  "holdout_test_macro_f1": 0.8437,
+  "holdout_classification_report": {
+    "DEEP_HYPOTHESIS": {
+      "precision": 0.8,
+      "recall": 0.6666666666666666,
+      "f1-score": 0.7272727272727273,
+      "support": 6.0
+    },
+    "GRAPH_TRAVERSAL": {
+      "precision": 0.85,
+      "recall": 0.9444444444444444,
+      "f1-score": 0.8947368421052632,
+      "support": 18.0
+    },
+    "HYBRID_SEARCH": {
+      "precision": 1.0,
+      "recall": 0.8333333333333334,
+      "f1-score": 0.9090909090909091,
+      "support": 6.0
+    },
+    "accuracy": 0.8666666666666667,
+    "macro avg": {
+      "precision": 0.8833333333333333,
+      "recall": 0.8148148148148149,
+      "f1-score": 0.8437001594896332,
+      "support": 30.0
+    },
+    "weighted avg": {
+      "precision": 0.87,
+      "recall": 0.8666666666666667,
+      "f1-score": 0.8641148325358851,
+      "support": 30.0
+    }
+  }
+}

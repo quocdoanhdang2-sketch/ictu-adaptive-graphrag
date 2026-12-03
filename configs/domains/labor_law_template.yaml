@@ -1,0 +1,78 @@
+# Domain Transfer Template: Vietnamese Labor Law & Enterprise Regulations
+# Activate by setting ACTIVE_DOMAIN=labor_law_template in .env
+domain_id: labor_law_template
+domain_name: "Luật Lao động & Nội quy Doanh nghiệp Việt Nam"
+organization: "Hệ thống Văn bản Pháp luật Lao động & Quy chế Nội bộ Doanh nghiệp"
+language: vi
+default_tenant_id: enterprise_default
+
+hierarchy_levels:
+  - NATIONAL_STATUTE
+  - GOVERNMENT_DECREE
+  - ENTERPRISE_POLICY
+
+abbreviations:
+  BLLĐ: "Bộ luật Lao động"
+  HĐLĐ: "Hợp đồng lao động"
+  NLĐ: "Người lao động"
+  NSDLĐ: "Người sử dụng lao động"
+  BHXH: "Bảo hiểm xã hội"
+  BHYT: "Bảo hiểm y tế"
+  BHTN: "Bảo hiểm thất nghiệp"
+  TNLĐ: "Tai nạn lao động"
+  NQLĐ: "Nội quy lao động"
+  TƯLĐTT: "Thỏa ước lao động tập thể"
+  LĐTBXH: "Lao động - Thương binh và Xã hội"
+  OT: "Làm thêm giờ"
+
+normative_keywords:
+  - "bộ luật"
+  - "nghị định"
+  - "thông tư"
+  - "nội quy lao động"
+  - "thỏa ước lao động"
+  - "hợp đồng lao động"
+  - "thử việc"
+  - "chấm dứt hợp đồng"
+  - "trợ cấp thôi việc"
+  - "làm thêm giờ"
+  - "bảo hiểm xã hội"
+  - "kỷ luật lao động"
+
+noise_keywords:
+  - "thông báo nghỉ mát"
+  - "thực đơn căng tin"
+  - "bản tin nội bộ"
+  - "thông báo sinh nhật"
+
+user_profile_schema:
+  contract_type:
+    label: "Loại hợp đồng"
+    allowed_values:
+      - "thử việc"
+      - "xác định thời hạn"
+      - "không xác định thời hạn"
+      - "thời vụ"
+    default: "xác định thời hạn"
+  employee_role:
+    label: "Nhóm nhân sự"
+    allowed_values:
+      - "nhân viên chính thức"
+      - "quản lý"
+      - "lao động nữ mang thai"
+      - "lao động chưa thành niên"
+    default: "nhân viên chính thức"
+  tenure_years:
+    label: "Thâm niên (năm)"
+    allowed_values:
+      - "<1"
+      - "1-3"
+      - "3-5"
+      - ">5"
+    default: "1-3"
+
+fallback_message: >-
+  Hệ thống chưa tìm thấy đủ căn cứ pháp lý xác thực trong Bộ luật Lao động và Nội quy doanh nghiệp
+  để kết luận chính xác tình huống này. Vui lòng liên hệ Bộ phận Pháp chế hoặc Phòng Nhân sự (HR) để được xác nhận chính thức.
+
+citation_format: "[{doc_id} — Điều {dieu}, Khoản {khoan}]"

@@ -21,7 +21,17 @@ from pydantic import BaseModel, Field
 from src.agents.state import AblationMode, AgentState, default_initial_state
 from src.agents.workflow import build_workflow
 from src.app.demo_cache import DemoCache
+from src.app.escalation_store import EscalationStore
+from src.app.webhooks import build_webhooks_router
 from src.graph.neo4j_client import Neo4jClient
+from src.integrations.sis_adapter import (
+    build_personalized_advisory_context,
+    get_sis_client,
+)
+from src.ops.telemetry_analytics import (
+    CampusAnalyticsAggregator,
+    record_telemetry_span,
+)
 
 logger = logging.getLogger("app.api")
 
@@ -154,6 +164,130 @@ app.add_middleware(
 )
 
 
+def _get_escalation_store() -> EscalationStore:
+    store: EscalationStore | None = _APP_STATE.get("escalation_store")
+    if store is None:
+        store = EscalationStore()
+        _APP_STATE["escalation_store"] = store
+    return store
+
+
+class AdviseRequest(BaseModel):
+    student_id: str = Field(..., min_length=1, description="Mã sinh viên ICTU (VD: DTC235100001).")
+    query: str = Field(..., min_length=1, description="Câu hỏi tư vấn học vụ cá nhân hóa.")
+    session_id: str = Field(default="sis_default")
+    ablation_mode: AblationMode = Field(default="full_system")
+
+
+class EscalationCreateRequest(BaseModel):
+    query: str = Field(..., min_length=1)
+    bot_answer: str = Field(default="")
+    confidence_score: float = Field(default=0.0)
+    retrieved_chunks: list[dict[str, Any]] = Field(default_factory=list)
+    student_id: str | None = Field(default=None)
+
+
+class EscalationResolveRequest(BaseModel):
+    official_answer: str = Field(..., min_length=1)
+    officer_name: str = Field(default="Cán bộ Phòng Đào tạo ICTU")
+    citations: list[str] = Field(default_factory=list)
+
+
+@app.post("/api/advise")
+def advise_endpoint(req: AdviseRequest) -> dict[str, Any]:
+    sis = _APP_STATE.get("sis_client") or get_sis_client()
+    record = sis.get_student_record(req.student_id)
+    if record is None:
+        raise HTTPException(status_code=404, detail=f"Student ID '{req.student_id}' not found in SIS.")
+
+    advisory_ctx = build_personalized_advisory_context(record)
+    workflow = _APP_STATE.get("workflow")
+    if workflow is not None:
+        init_state = default_initial_state(
+            user_input=req.query,
+            ablation_mode=req.ablation_mode,
+            max_retries=2,
+            user_profile=advisory_ctx["user_profile"],
+        )
+        init_state["calculation_notes"] = list(advisory_ctx["calculation_notes"])
+        result = workflow.invoke(init_state, config={"recursion_limit": 15})
+        final_answer = str(result.get("final_answer") or "")
+        citations = list(result.get("citations") or [])
+        strategy = str(result.get("strategy", "DEEP_HYPOTHESIS"))
+        confidence_score = float(result.get("confidence_score", 0.0))
+    else:
+        final_answer = "\n".join(advisory_ctx["calculation_notes"])
+        citations = ["SIS ICTU", "QĐ 488/QĐ-ĐHCNTT&TT", "QĐ 580/QĐ-ĐHCNTT&TT"]
+        strategy = "SIS_ADVISORY"
+        confidence_score = 0.95
+
+    return {
+        "student_id": record.student_id,
+        "session_id": req.session_id,
+        "final_answer": final_answer,
+        "citations": citations,
+        "strategy": strategy,
+        "confidence_score": confidence_score,
+        "user_profile": advisory_ctx["user_profile"],
+        "calculation_notes": advisory_ctx["calculation_notes"],
+        "advisory_summary": advisory_ctx["advisory_summary"],
+    }
+
+
+@app.post("/api/escalations")
+def create_escalation_endpoint(req: EscalationCreateRequest) -> dict[str, Any]:
+    store = _get_escalation_store()
+    return store.create_ticket(
+        query=req.query,
+        bot_answer=req.bot_answer,
+        confidence_score=req.confidence_score,
+        retrieved_chunks=req.retrieved_chunks,
+        student_id=req.student_id,
+    )
+
+
+@app.get("/api/escalations")
+def list_escalations_endpoint(status: str | None = None, limit: int = 50) -> dict[str, Any]:
+    store = _get_escalation_store()
+    tickets = store.list_tickets(status=status, limit=limit)
+    return {"count": len(tickets), "tickets": tickets}
+
+
+@app.post("/api/escalations/{ticket_id}/resolve")
+def resolve_escalation_endpoint(ticket_id: str, req: EscalationResolveRequest) -> dict[str, Any]:
+    store = _get_escalation_store()
+    resolved = store.resolve_ticket(
+        ticket_id=ticket_id,
+        official_answer=req.official_answer,
+        officer_name=req.officer_name,
+        citations=req.citations,
+    )
+    if resolved is None:
+        raise HTTPException(status_code=404, detail=f"Escalation ticket '{ticket_id}' not found.")
+    return resolved
+
+
+def _webhook_chat_runner(query: str, session_id: str, user_profile: dict[str, str]) -> dict[str, Any]:
+    resp = chat_endpoint(
+        ChatRequest(query=query, session_id=session_id, ablation_mode="full_system", user_profile=user_profile)
+    )
+    return resp.model_dump()
+
+
+app.include_router(
+    build_webhooks_router(
+        chat_runner=_webhook_chat_runner,
+        escalation_store=_get_escalation_store(),
+    )
+)
+
+
+@app.get("/api/analytics")
+def analytics_endpoint() -> dict[str, Any]:
+    aggregator: CampusAnalyticsAggregator = _APP_STATE.get("analytics_aggregator") or CampusAnalyticsAggregator()
+    return aggregator.summarize()
+
+
 @app.get("/health")
 def health_check() -> dict[str, Any]:
     neo4j: Neo4jClient | None = _APP_STATE.get("neo4j")
@@ -197,6 +331,10 @@ def chat_endpoint(req: ChatRequest) -> ChatResponse:
         )
         result = workflow.invoke(init_state, config={"recursion_limit": 15})
         cache.set(req.query, req.ablation_mode, req.user_profile, dict(result), chat_history=recent_for_cache)
+        try:
+            record_telemetry_span(dict(result), query=req.query, session_id=req.session_id)
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("Telemetry span write skipped: %s", exc)
 
     final_answer = result.get("final_answer", "")
     history.append({"role": "user", "content": req.query})
