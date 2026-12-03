@@ -92,6 +92,53 @@ def test_human_review_export_and_cohen_kappa(tmp_path: Path) -> None:
     assert [r["id"] for r in gold_rows] == ["Q1", "Q2", "Q3"]
 
 
+def test_human_review_single_class_perfect_agreement_no_nan(tmp_path: Path) -> None:
+    draft_path = tmp_path / "draft.jsonl"
+    items = [
+        {
+            "id": "S1",
+            "category": "simple_lookup",
+            "question": "Câu 1?",
+            "ground_truth": "Đáp án 1.",
+            "expected_strategy": "HYBRID_SEARCH",
+        },
+        {
+            "id": "S2",
+            "category": "cross_reference",
+            "question": "Câu 2?",
+            "ground_truth": "Đáp án 2.",
+            "expected_strategy": "GRAPH_TRAVERSAL",
+        },
+    ]
+    draft_path.write_text("\n".join(json.dumps(x, ensure_ascii=False) for x in items) + "\n", encoding="utf-8")
+    doanh_csv, minh_csv = export_review_csvs(draft_path=draft_path, out_dir=tmp_path)
+
+    for p in (doanh_csv, minh_csv):
+        with p.open("r", encoding="utf-8-sig", newline="") as fh:
+            rows = list(csv.DictReader(fh))
+        for r in rows:
+            r["reviewer_approved"] = "yes"
+        with p.open("w", encoding="utf-8-sig", newline="") as fh:
+            w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
+            w.writeheader()
+            w.writerows(rows)
+
+    agree_json = tmp_path / "agree.json"
+    report = compute_kappa_and_export_gold(
+        doanh_csv=doanh_csv,
+        minh_csv=minh_csv,
+        draft_path=draft_path,
+        agreement_json_out=agree_json,
+        disagreements_md_out=tmp_path / "disagree.md",
+        gold_out=tmp_path / "gold.jsonl",
+    )
+    raw_json = agree_json.read_text(encoding="utf-8")
+    assert "NaN" not in raw_json
+    assert report["ground_truth_approval"]["cohen_kappa"] == 1.0
+    assert report["approval_agreement_rate"] == 1.0
+    assert report["ground_truth_approval"]["note"] == "single_class_perfect_agreement"
+
+
 def test_local_router_trainer_and_router_mode_local(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     ds_path = tmp_path / "router_train.jsonl"
     samples = [

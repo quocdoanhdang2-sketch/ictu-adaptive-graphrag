@@ -3,7 +3,7 @@
   "license": "MIT",
   "language": "vi",
   "total_records": 180,
-  "pii_redactions": 0,
+  "pii_redactions": 1,
   "seed": 42,
   "splits": {
     "train": 125,
@@ -19,8 +19,9 @@
   },
   "strategy_distribution": {
     "DEEP_HYPOTHESIS": 36,
+    "DIRECT": 14,
     "GRAPH_TRAVERSAL": 108,
-    "HYBRID_SEARCH": 36
+    "HYBRID_SEARCH": 22
   },
   "split_category_distribution": {
     "train": {
@@ -45,6 +46,6 @@
       "multi_condition_calc": 6
     }
   },
-  "has_inter_annotator_agreement": false,
-  "generated_at": "2026-12-02T16:49:02.134625+00:00"
+  "has_inter_annotator_agreement": true,
+  "generated_at": "2026-12-03T05:47:28.032986+00:00"
 }

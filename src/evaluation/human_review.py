@@ -20,9 +20,12 @@ from typing import Any
 
 from sklearn.metrics import cohen_kappa_score
 
+REPO_ROOT = Path(__file__).resolve().parents[2]
+
 CSV_COLUMNS: list[str] = [
     "id",
     "category",
+    "source_doc",
     "question",
     "ground_truth",
     "expected_strategy",
@@ -66,18 +69,47 @@ def interpret_kappa(kappa: float) -> str:
     return "Poor agreement"
 
 
+def _resolve_repo_path(path: Path, *, must_exist: bool = False) -> Path:
+    """Resolve relative paths reliably against cwd or repository root."""
+    if path.is_absolute():
+        return path
+    cwd_candidate = (Path.cwd() / path).resolve()
+    if cwd_candidate.exists() or not must_exist:
+        # Prefer repo root if cwd is outside repo and repo root has the target
+        repo_candidate = (REPO_ROOT / path).resolve()
+        if must_exist and not cwd_candidate.exists() and repo_candidate.exists():
+            return repo_candidate
+        if not must_exist and not (Path.cwd() / "pyproject.toml").exists():
+            return repo_candidate
+        return cwd_candidate
+    repo_candidate = (REPO_ROOT / path).resolve()
+    return repo_candidate if repo_candidate.exists() else cwd_candidate
+
+
+def _extract_source_doc(item: dict[str, Any]) -> str:
+    cites = item.get("expected_citations") or []
+    if isinstance(cites, list) and cites:
+        return "; ".join(str(c).strip() for c in cites if str(c).strip())[:180]
+    nodes = item.get("source_node_ids") or []
+    if isinstance(nodes, list) and nodes:
+        return ", ".join(str(n).strip() for n in nodes if str(n).strip())[:180]
+    return ""
+
+
 def export_review_csvs(
     draft_path: Path = Path("data/eval_dataset/ictu_qa_draft.jsonl"),
     out_dir: Path = Path("data/eval_dataset"),
 ) -> tuple[Path, Path]:
     """Export draft QA JSONL into two blind UTF-8-SIG review sheets (Doanh & Minh)."""
-    if not draft_path.exists():
-        raise FileNotFoundError(f"Draft dataset not found: {draft_path}")
+    resolved_draft = _resolve_repo_path(draft_path, must_exist=True)
+    if not resolved_draft.exists():
+        raise FileNotFoundError(f"Draft dataset not found: {resolved_draft}")
 
-    items = [json.loads(line) for line in draft_path.read_text(encoding="utf-8").splitlines() if line.strip()]
-    out_dir.mkdir(parents=True, exist_ok=True)
-    doanh_csv = out_dir / "review_doanh.csv"
-    minh_csv = out_dir / "review_minh.csv"
+    resolved_out_dir = _resolve_repo_path(out_dir, must_exist=False)
+    items = [json.loads(line) for line in resolved_draft.read_text(encoding="utf-8").splitlines() if line.strip()]
+    resolved_out_dir.mkdir(parents=True, exist_ok=True)
+    doanh_csv = (resolved_out_dir / "review_doanh.csv").resolve()
+    minh_csv = (resolved_out_dir / "review_minh.csv").resolve()
 
     for csv_path in (doanh_csv, minh_csv):
         with csv_path.open("w", encoding="utf-8-sig", newline="") as fh:
@@ -88,6 +120,7 @@ def export_review_csvs(
                     {
                         "id": item.get("id", ""),
                         "category": item.get("category", ""),
+                        "source_doc": _extract_source_doc(item),
                         "question": item.get("question", ""),
                         "ground_truth": item.get("ground_truth", ""),
                         "expected_strategy": item.get("expected_strategy", ""),
@@ -96,6 +129,8 @@ def export_review_csvs(
                         "reviewer_note": "",
                     }
                 )
+        if not csv_path.exists() or csv_path.stat().st_size == 0:
+            raise OSError(f"Failed to verify exported review CSV on disk: {csv_path}")
     return doanh_csv, minh_csv
 
 
@@ -186,26 +221,39 @@ def compute_kappa_and_export_gold(
     kappa_approval = _safe_cohen_kappa(appr_a, appr_b)
     exact_strat_agree = round(sum(1 for a, b in zip(strat_a, strat_b, strict=True) if a == b) / len(common_ids), 4)
     exact_appr_agree = round(sum(1 for a, b in zip(appr_a, appr_b, strict=True) if a == b) / len(common_ids), 4)
+    single_class_approval = bool(appr_a and appr_a == appr_b and len(set(appr_a)) == 1)
 
-    report = {
+    approval_block: dict[str, Any] = {
+        "cohen_kappa": kappa_approval,
+        "interpretation": interpret_kappa(kappa_approval),
+        "raw_agreement_rate": exact_appr_agree,
+        "approval_agreement_rate": exact_appr_agree,
+    }
+    if single_class_approval:
+        approval_block["note"] = "single_class_perfect_agreement"
+
+    report: dict[str, Any] = {
         "annotators": ["Dang Quoc Doanh (@quocdoanhdang2-sketch)", "Ngo Quang Minh (@dtc245160017-arch)"],
         "total_reviewed": len(common_ids),
         "consensus_gold_count": len(consensus_gold),
         "disagreement_count": len(disagreements),
+        "strategy_kappa": kappa_strategy,
+        "approval_agreement_rate": exact_appr_agree,
         "strategy_agreement": {
             "cohen_kappa": kappa_strategy,
             "interpretation": interpret_kappa(kappa_strategy),
             "raw_agreement_rate": exact_strat_agree,
         },
-        "ground_truth_approval": {
-            "cohen_kappa": kappa_approval,
-            "interpretation": interpret_kappa(kappa_approval),
-            "raw_agreement_rate": exact_appr_agree,
-        },
+        "ground_truth_approval": approval_block,
     }
+    if single_class_approval:
+        report["approval_note"] = "single_class_perfect_agreement"
 
     agreement_json_out.parent.mkdir(parents=True, exist_ok=True)
-    agreement_json_out.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    agreement_json_out.write_text(
+        json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False),
+        encoding="utf-8",
+    )
 
     md_lines = [
         "# Danh Sách Câu Bất Đồng Giữa 2 Người Chấm (Inter-Annotator Disagreements)",
@@ -251,7 +299,10 @@ def main() -> None:
     args = parse_args()
     if args.export:
         p1, p2 = export_review_csvs(draft_path=args.draft, out_dir=args.out_dir)
-        print(f"Exported review CSVs -> {p1} & {p2}")
+        print(
+            f"Exported review CSVs -> {p1.resolve()} ({p1.stat().st_size:,} bytes) & "
+            f"{p2.resolve()} ({p2.stat().st_size:,} bytes)"
+        )
     if args.compute_kappa:
         report = compute_kappa_and_export_gold(
             doanh_csv=args.doanh_csv,

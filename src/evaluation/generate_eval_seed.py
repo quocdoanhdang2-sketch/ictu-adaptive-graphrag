@@ -17,6 +17,8 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import re
+from difflib import SequenceMatcher
 from pathlib import Path
 from typing import Any, Literal
 
@@ -81,10 +83,153 @@ theo đúng nhóm yêu cầu:
 Đáp án ground_truth phải hoàn toàn trung thực với đoạn trích, không bịa thêm số liệu."""
 
 
+VAGUE_DOC_REF_RE = re.compile(
+    r"(quyết định này|nghị định này|thông tư này|quy chế này)",
+    re.IGNORECASE | re.UNICODE,
+)
+EXPLICIT_DOC_ID_RE = re.compile(
+    r"(\d+/\d+|\d+/QĐ|\d+/NĐ|\d+/TT|QĐ\s*\d+|NĐ\s*\d+|TT\s*\d+|"
+    r"Thông tư\s+\d+|Nghị định\s+\d+|Quyết định\s+(?:số\s+)?\d+|Luật\s+|ĐHCNTT|ICTU)",
+    re.IGNORECASE | re.UNICODE,
+)
+HASH_IN_DOC_RE = re.compile(
+    r"(?<!\.)\b\d{5,6}\b(?!\s*(?:đ|đồng|vnd|vnđ))",
+    re.IGNORECASE | re.UNICODE,
+)
+
+DIRECT_SEED_POOL: list[tuple[str, str]] = [
+    (
+        "Chào trợ lý ICTU, bạn có thể hỗ trợ sinh viên tra cứu những nhóm quy chế nào?",
+        "Chào bạn! Tôi là trợ lý tra cứu quy chế đào tạo và công tác sinh viên của Trường Đại học Công nghệ Thông tin và Truyền thông (ICTU). Tôi có thể hỗ trợ tra cứu học bổng KKHT, cảnh báo học vụ, điểm rèn luyện, học phí, thực tập và xét tốt nghiệp.",
+    ),
+    (
+        "Xin chào! Mình là tân sinh viên K24 ICTU, mình cần hỏi về quy chế trường thì bắt đầu như thế nào?",
+        "Chào mừng tân sinh viên K24 đến với ICTU! Bạn chỉ cần đặt câu hỏi trực tiếp bằng tiếng Việt kèm thông tin hệ đào tạo hoặc chỉ số GPA/ĐRL/tín chỉ nếu cần tính toán điều kiện cụ thể.",
+    ),
+    (
+        "Hôm nay thời tiết ở thành phố Thái Nguyên có mưa không bạn?",
+        "Xin lỗi, tôi là trợ lý chuyên biệt về quy chế đào tạo và công tác sinh viên ICTU nên không có dữ liệu dự báo thời tiết. Bạn vui lòng kiểm tra trên ứng dụng thời tiết nhé.",
+    ),
+    (
+        "Bạn gợi ý giúp mình vài quán ăn ngon gần cổng trường ICTU Thái Nguyên được không?",
+        "Tôi chỉ hỗ trợ tra cứu và giải đáp các văn bản quy chế, học vụ và công tác sinh viên của ICTU, không có thông tin đánh giá quán ăn bên ngoài khuôn viên trường.",
+    ),
+    (
+        "Giá vàng SJC hôm nay tăng hay giảm vậy trợ lý?",
+        "Xin lỗi, câu hỏi về giá vàng nằm ngoài phạm vi hỗ trợ của hệ thống hỏi đáp quy chế đào tạo ICTU.",
+    ),
+    (
+        "Bạn có thể viết giúp mình một bài thơ về mùa thu Thái Nguyên không?",
+        "Tôi là trợ lý hỏi đáp quy chế đào tạo và công tác sinh viên ICTU nên tập trung trả lời các thắc mắc về học vụ, học bổng, điểm rèn luyện và quy định nhà trường.",
+    ),
+    (
+        "Tỷ số trận bóng đá đêm qua giữa hai đội tuyển là bao nhiêu?",
+        "Xin lỗi, tôi không có dữ liệu thể thao hay tin tức thời sự. Tôi chỉ hỗ trợ giải đáp các quy định và quy chế đào tạo tại ICTU.",
+    ),
+    (
+        "Cảm ơn trợ lý đã giải đáp rất chi tiết quy định vừa rồi nhé!",
+        "Không có gì! Nếu bạn còn thắc mắc nào về quy chế đào tạo, học bổng hay điểm rèn luyện tại ICTU, cứ nhắn cho tôi bất cứ lúc nào.",
+    ),
+    (
+        "Bạn sử dụng nguồn văn bản nào để trả lời các câu hỏi về học vụ ICTU?",
+        "Hệ thống tra cứu trực tiếp trên bộ văn bản quy chế chính thức của Bộ GD&ĐT, Đại học Thái Nguyên và Trường Đại học Công nghệ Thông tin và Truyền thông (ICTU), đồng thời đính kèm trích dẫn Điều/Khoản cụ thể.",
+    ),
+    (
+        "Làm cách nào để cài đặt Windows 11 song song với Ubuntu trên laptop cá nhân?",
+        "Xin lỗi, hướng dẫn kỹ thuật cài đặt hệ điều hành nằm ngoài phạm vi quy chế đào tạo của hệ thống. Tôi chỉ hỗ trợ các câu hỏi về quy định học vụ và công tác sinh viên ICTU.",
+    ),
+    (
+        "Cho mình hỏi lịch chiếu phim cuối tuần này ở rạp Thái Nguyên với?",
+        "Xin lỗi, tôi không có dữ liệu lịch chiếu phim giải trí. Tôi là trợ lý chuyên tra cứu quy chế đào tạo và công tác sinh viên ICTU.",
+    ),
+    (
+        "Chào bạn, hệ thống này có hỗ trợ kiểm tra điều kiện học bổng và cảnh báo học tập tự động không?",
+        "Chào bạn! Có, hệ thống hỗ trợ tra cứu quy chế ICTU kết hợp tính toán kiểm chứng điều kiện học bổng KKHT (QĐ 488), cảnh báo học tập (QĐ 580/QĐ 1117) và phân loại điểm rèn luyện (QĐ 112).",
+    ),
+    (
+        "Tỷ giá USD sang VND hôm nay tại ngân hàng là bao nhiêu?",
+        "Xin lỗi, thông tin tỷ giá ngoại tệ nằm ngoài phạm vi quy chế đào tạo ICTU. Bạn vui lòng tra cứu trực tiếp tại website ngân hàng.",
+    ),
+    (
+        "Bí quyết nấu phở bò ngon chuẩn vị Bắc là gì hả bạn?",
+        "Xin lỗi, công thức nấu ăn nằm ngoài phạm vi hỗ trợ của tôi. Tôi chỉ giải đáp các văn bản quy chế, học vụ và công tác sinh viên ICTU.",
+    ),
+    (
+        "Tạm biệt trợ lý, hẹn gặp lại bạn vào kỳ đăng ký tín chỉ tới nhé!",
+        "Tạm biệt bạn! Chúc bạn học tập thật tốt tại ICTU và hẹn gặp lại khi bạn cần tra cứu quy chế.",
+    ),
+]
+
+
+def is_near_duplicate(question: str, existing_questions: list[str], threshold: float = 0.78) -> bool:
+    """Return True if ``question`` has SequenceMatcher similarity >= ``threshold`` with any existing item."""
+    q_norm = " ".join((question or "").strip().lower().split())
+    if not q_norm:
+        return True
+    for prev in existing_questions:
+        prev_norm = " ".join((prev or "").strip().lower().split())
+        if SequenceMatcher(None, q_norm, prev_norm).ratio() >= threshold:
+            return True
+    return False
+
+
+def is_near_duplicate_ground_truth(
+    ground_truth: str,
+    existing_ground_truths: list[str],
+    threshold: float = 0.82,
+) -> bool:
+    """Return True if ``ground_truth`` has SequenceMatcher similarity >= ``threshold`` with an existing answer."""
+    gt_norm = " ".join((ground_truth or "").strip().lower().split())
+    if not gt_norm:
+        return True
+    for prev in existing_ground_truths:
+        prev_norm = " ".join((prev or "").strip().lower().split())
+        if SequenceMatcher(None, gt_norm, prev_norm).ratio() >= threshold:
+            return True
+    return False
+
+
+def is_valid_draft_question(question: str, ground_truth: str, category: str) -> tuple[bool, str]:
+    """Validate draft QA quality: reject fallback templates, generic titles, hash leaks, and vague refs."""
+    q_low = (question or "").strip().lower()
+    gt_low = (ground_truth or "").strip().lower()
+    if len(gt_low) < 30:
+        return False, "ground_truth_too_short"
+    if "xem tại đây" in q_low or "xem tại đây" in gt_low:
+        return False, "generic_button_title"
+    if "nêu nội dung gì" in q_low:
+        return False, "fallback_template_question"
+    if HASH_IN_DOC_RE.search(question) or HASH_IN_DOC_RE.search(ground_truth):
+        return False, "filename_hash_leaked_as_doc_number"
+    if category != "multi_turn_context" and VAGUE_DOC_REF_RE.search(q_low) and not EXPLICIT_DOC_ID_RE.search(question):
+        return False, "vague_document_reference"
+    return True, "ok"
+
+
+def build_direct_strategy_seeds(count: int = 12, start_index: int = 1) -> list[dict[str, Any]]:
+    """Build clean DIRECT-strategy QA seeds (greetings, scope queries, out-of-scope refusals)."""
+    items: list[dict[str, Any]] = []
+    for offset, (q, gt) in enumerate(DIRECT_SEED_POOL[:count]):
+        items.append(
+            {
+                "id": f"ICTU_QA_{start_index + offset:03d}",
+                "category": "simple_lookup",
+                "expected_strategy": "DIRECT",
+                "user_profile": {},
+                "chat_history": [],
+                "question": q,
+                "ground_truth": gt,
+                "source_node_ids": [],
+                "expected_citations": ["DIRECT — Không yêu cầu tra cứu quy chế"],
+            }
+        )
+    return items
+
+
 def sample_clusters_from_neo4j(neo4j: Neo4jClient, count: int) -> dict[QuestionCategory, list[dict[str, Any]]]:
     """Sample balanced node clusters from Neo4j using read-only queries."""
     per_cat = max(1, (count + len(CATEGORIES) - 1) // len(CATEGORIES))
-    limit_q = min(per_cat * 2, 20)
+    limit_q = max(per_cat * 3, 120)
 
     cross_ref_rows = neo4j.execute_read_only(
         """
@@ -166,18 +311,28 @@ def _sample_user_profile(idx: int) -> dict[str, str]:
     return profiles[idx % len(profiles)]
 
 
-def generate_eval_dataset(count: int, output_path: Path) -> list[dict[str, Any]]:
+def generate_eval_dataset(count: int, output_path: Path, direct_count: int = 0) -> list[dict[str, Any]]:
     llm = ResilientGeminiLLM(tier="fast")
     with Neo4jClient() as neo4j:
         pools = sample_clusters_from_neo4j(neo4j, count=count)
 
     records: list[dict[str, Any]] = []
+    existing_questions: list[str] = []
+    if direct_count > 0:
+        direct_items = build_direct_strategy_seeds(count=min(direct_count, count), start_index=1)
+        records.extend(direct_items)
+        existing_questions.extend(item["question"] for item in direct_items)
+
     idx = 0
-    while len(records) < count:
+    max_attempts = max(count * 4, 200)
+    attempts = 0
+    while len(records) < count and attempts < max_attempts:
+        attempts += 1
         cat = CATEGORIES[idx % len(CATEGORIES)]
         pool = pools[cat]
         if not pool:
-            break
+            idx += 1
+            continue
         cluster = pool[(idx // len(CATEGORIES)) % len(pool)]
         context_text, node_ids = _format_cluster(cluster)
         user_profile = _sample_user_profile(idx) if cat == "multi_turn_context" else {}
@@ -192,6 +347,10 @@ def generate_eval_dataset(count: int, output_path: Path) -> list[dict[str, Any]]
                 temperature=0.3,
             )
             assert isinstance(qa, DraftQAPair)
+            valid, _reason = is_valid_draft_question(qa.question, qa.ground_truth, cat)
+            if not valid or is_near_duplicate(qa.question, existing_questions, threshold=0.78):
+                idx += 1
+                continue
             chat_history: list[dict[str, str]] = []
             if cat == "multi_turn_context":
                 chat_history = [
@@ -216,32 +375,10 @@ def generate_eval_dataset(count: int, output_path: Path) -> list[dict[str, Any]]
                 "source_node_ids": node_ids,
                 "expected_citations": qa.expected_citations or [cluster.get("src_bc", "")],
             }
+            records.append(item)
+            existing_questions.append(qa.question)
         except Exception as exc:  # noqa: BLE001
-            logger.warning("LLM draft failed (%s); emitting template draft.", exc)
-            chat_history = (
-                [
-                    {"role": "user", "content": f"Cho em hỏi nội dung {cluster.get('src_bc', cluster['src_id'])}?"},
-                    {"role": "assistant", "content": cluster.get("src_content", "")[:200]},
-                ]
-                if cat == "multi_turn_context"
-                else []
-            )
-            item = {
-                "id": f"ICTU_QA_{len(records) + 1:03d}",
-                "category": cat,
-                "expected_strategy": CATEGORY_DEFAULT_STRATEGY[cat],
-                "user_profile": user_profile,
-                "chat_history": chat_history,
-                "question": (
-                    "Quy định đó có ngoại lệ nào áp dụng cho hệ của em không?"
-                    if cat == "multi_turn_context"
-                    else f"Quy định tại {cluster.get('src_bc', cluster['src_id'])} nêu nội dung gì?"
-                ),
-                "ground_truth": cluster.get("src_content", "")[:500],
-                "source_node_ids": node_ids,
-                "expected_citations": [cluster.get("src_bc", "")],
-            }
-        records.append(item)
+            logger.warning("LLM draft failed (%s); skipping cluster %s to avoid low-quality fallback template.", exc, cluster.get("src_id"))
         idx += 1
 
     output_path.parent.mkdir(parents=True, exist_ok=True)

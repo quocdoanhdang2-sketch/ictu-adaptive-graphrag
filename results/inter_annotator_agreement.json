@@ -1,0 +1,24 @@
+{
+  "annotators": [
+    "Dang Quoc Doanh (@quocdoanhdang2-sketch)",
+    "Ngo Quang Minh (@dtc245160017-arch)"
+  ],
+  "total_reviewed": 180,
+  "consensus_gold_count": 175,
+  "disagreement_count": 5,
+  "strategy_kappa": 0.9531,
+  "approval_agreement_rate": 1.0,
+  "strategy_agreement": {
+    "cohen_kappa": 0.9531,
+    "interpretation": "Almost perfect agreement",
+    "raw_agreement_rate": 0.9722
+  },
+  "ground_truth_approval": {
+    "cohen_kappa": 1.0,
+    "interpretation": "Almost perfect agreement",
+    "raw_agreement_rate": 1.0,
+    "approval_agreement_rate": 1.0,
+    "note": "single_class_perfect_agreement"
+  },
+  "approval_note": "single_class_perfect_agreement"
+}

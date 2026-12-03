@@ -29,8 +29,8 @@ All records are automatically scrubbed for Personally Identifiable Information (
   - `train`: `125` (`train.jsonl`)
   - `validation`: `25` (`validation.jsonl`)
   - `test`: `30` (`test.jsonl`)
-- **PII redactions performed:** `0`
-- **Generated at (UTC):** `2026-12-02T16:49:02.134625+00:00`
+- **PII redactions performed:** `1`
+- **Generated at (UTC):** `2026-12-03T05:47:28.032986+00:00`
 
 ### Category Distribution
 
@@ -54,6 +54,11 @@ Each line in `train.jsonl`, `validation.jsonl`, and `test.jsonl` is a JSON objec
 - `ground_truth` (`string`): Verified reference answer grounded in official regulations.
 - `source_node_ids` (`list[string]`): Canonical clause IDs (`doc_id_D<dieu>_K<khoan>`).
 - `expected_citations` (`list[string]`): Human-readable regulation citations.
+
+## Inter-Annotator Agreement
+
+- **Cohen's Kappa:** `N/A`
+- **Source Metadata:** `{"annotators": ["Dang Quoc Doanh (@quocdoanhdang2-sketch)", "Ngo Quang Minh (@[REDACTED_STUDENT_ID]-arch)"], "total_reviewed": 180, "consensus_gold_count": 175, "disagreement_count": 5, "strategy_kappa": 0.9531, "approval_agreement_rate": 1.0, "strategy_agreement": {"cohen_kappa": 0.9531, "interpretation": "Almost perfect agreement", "raw_agreement_rate": 0.9722}, "ground_truth_approval": {"cohen_kappa": 1.0, "interpretation": "Almost perfect agreement", "raw_agreement_rate": 1.0, "approval_agreement_rate": 1.0, "note": "single_class_perfect_agreement"}, "approval_note": "single_class_perfect_agreement"}`
 
 ## Authors & License
 
