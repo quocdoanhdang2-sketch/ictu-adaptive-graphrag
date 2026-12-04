@@ -14,8 +14,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from pathlib import Path
 from typing import Any
+
+_TOKEN_RE = re.compile(r"[0-9a-zA-ZÀ-ỹ]+", re.UNICODE)
+_CITE_RE = re.compile(r"\[[^\]]{3,160}\]")
 
 
 def _load_ckpt_map(ckpt_path: Path) -> dict[str, dict[str, Any]]:
@@ -28,10 +32,26 @@ def _load_ckpt_map(ckpt_path: Path) -> dict[str, dict[str, Any]]:
     return data
 
 
+def _offline_proxy_score(rec: dict[str, Any]) -> float:
+    """Deterministic lexical-overlap + verification proxy used when RAGAS scores are absent."""
+    ans = str(rec.get("answer", ""))
+    gt = str(rec.get("ground_truth", ""))
+    ans_toks = {t.lower() for t in _TOKEN_RE.findall(ans) if len(t) >= 2}
+    gt_toks = {t.lower() for t in _TOKEN_RE.findall(gt) if len(t) >= 2}
+    recall = (len(ans_toks & gt_toks) / len(gt_toks)) if gt_toks else 0.0
+    cite_bonus = 0.1 if _CITE_RE.search(ans) else 0.0
+    ver_bonus = 0.1 if rec.get("verification_passed") else 0.0
+    conf_bonus = 0.05 * float(rec.get("confidence_score", 0.0))
+    return round(recall + cite_bonus + ver_bonus + conf_bonus, 4)
+
+
 def _quality_score(rec: dict[str, Any] | None) -> float:
     if not rec:
         return 0.0
-    return (float(rec.get("answer_correctness", 0.0)) + float(rec.get("faithfulness", 0.0))) / 2.0
+    ragas = (float(rec.get("answer_correctness", 0.0)) + float(rec.get("faithfulness", 0.0))) / 2.0
+    if ragas > 0.0 or rec.get("ragas_scored"):
+        return ragas
+    return _offline_proxy_score(rec)
 
 
 def select_case_studies(checkpoints_dir: Path) -> dict[str, dict[str, Any] | None]:

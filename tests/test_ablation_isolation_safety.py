@@ -164,3 +164,75 @@ def test_run_ablation_disables_demo_and_semantic_caches(
     assert os.environ.get("DEMO_CACHE") == "true"
     assert os.environ.get("SEMANTIC_CACHE") == "true"
     assert os.environ.get("ROUTER_MODE") == "local"
+
+
+def test_run_ablation_circuit_breaker_stops_and_protects_checkpoint(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """3 consecutive 0-token/quota responses must trigger SystemExit(2) without writing fallback rows."""
+    import src.evaluation.run_ablation as ra_mod
+
+    calls = {"n": 0}
+
+    def _fake_run_query(**_kw: Any) -> dict[str, Any]:
+        calls["n"] += 1
+        if calls["n"] == 1:
+            return {
+                "final_answer": "Câu trả lời hợp lệ [Điều 1].",
+                "retrieved_chunks": [{"content": "Điều 1 quy định."}],
+                "strategy": "HYBRID_SEARCH",
+                "retry_count": 0,
+                "verification_passed": True,
+                "confidence_score": 0.9,
+                "latency_by_node": {"router": 10.0},
+                "total_tokens": {"total_tokens": 120},
+                "trace_logs": [],
+            }
+        # Queries 2, 3, 4 simulate 0-token extractive fallback after 429 RESOURCE_EXHAUSTED
+        return {
+            "final_answer": "**Căn cứ trích xuất trực tiếp từ quy chế ICTU:**\n- ...",
+            "retrieved_chunks": [{"content": "Điều 2."}],
+            "strategy": "HYBRID_SEARCH",
+            "retry_count": 0,
+            "verification_passed": False,
+            "confidence_score": 0.0,
+            "latency_by_node": {"router": 5.0},
+            "total_tokens": {"total_tokens": 0},
+            "trace_logs": [],
+        }
+
+    monkeypatch.setattr(ra_mod, "Neo4jClient", _DummyNeo4j)
+    monkeypatch.setattr(ra_mod, "run_query", _fake_run_query)
+
+    ds_path = tmp_path / "mini_eval.jsonl"
+    rows = [
+        {
+            "id": f"Q{i}",
+            "category": "simple_lookup",
+            "expected_strategy": "HYBRID_SEARCH",
+            "question": f"Câu hỏi {i}?",
+            "ground_truth": "Đáp án.",
+        }
+        for i in range(1, 6)
+    ]
+    ds_path.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n", encoding="utf-8")
+
+    res_dir = tmp_path / "res"
+    with pytest.raises(SystemExit) as exc_info:
+        run_ablation_study(
+            dataset_path=ds_path,
+            results_dir=res_dir,
+            modes=["naive_rag"],
+            skip_ragas=True,
+        )
+
+    assert exc_info.value.code == 2
+    assert calls["n"] == 4  # 1 clean + 3 consecutive degraded -> abort immediately (Q5 never called)
+    out = capsys.readouterr().out
+    assert "[CIRCUIT BREAKER ACTIVATED]" in out
+
+    ckpt_lines = (res_dir / "checkpoints" / "naive_rag.jsonl").read_text(encoding="utf-8").splitlines()
+    assert len(ckpt_lines) == 1
+    assert json.loads(ckpt_lines[0])["id"] == "Q1"

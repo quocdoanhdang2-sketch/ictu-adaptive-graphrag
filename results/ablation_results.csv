@@ -1,6 +1,6 @@
-﻿mode,faithfulness,answer_correctness,context_precision,context_recall,router_accuracy,self_correction_rate,avg_latency_sec,avg_tokens,num_samples
-naive_rag,0.0,0.0,0.0,0.0,0.2,0.0,11.73,2063.6,5
-static_graph,0.0,0.0,0.0,0.0,0.6,0.0,5.151,5355.6,5
-adaptive_only,0.0,0.0,0.0,0.0,0.2,0.0,6.58,5849.6,5
-adaptive_graph_no_verify,0.0,0.0,0.0,0.0,0.6,0.0,7.939,6620.2,5
-full_system,0.0,0.0,0.0,0.0,0.6,0.0,18.055,15539.6,5
+﻿mode,faithfulness,answer_correctness,context_precision,context_recall,faithfulness_ci95_low,faithfulness_ci95_high,answer_correctness_ci95_low,answer_correctness_ci95_high,citation_grounding_rate,router_accuracy,self_correction_rate,avg_latency_sec,avg_tokens,num_samples
+naive_rag,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9889,0.1222,0.0,10.301,2921.8,180
+static_graph,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.6,0.0,13.202,5828.3,180
+adaptive_only,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.2,0.0,10.79,5379.7,180
+adaptive_graph_no_verify,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9231,0.6389,0.0,12.454,6037.4,180
+full_system,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9828,0.5556,0.0,24.779,12531.2,180

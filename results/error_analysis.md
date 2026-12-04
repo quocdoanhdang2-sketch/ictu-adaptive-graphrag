@@ -9,6 +9,11 @@ Danh sách các câu hỏi đạt điểm trung bình (`answer_correctness`, `fa
 | 3 | `ICTU_QA_003` | `multi_condition_calc` | `HYBRID_SEARCH` | 0 | 1.00 | 0.000 | 0.000 | Lệch Router (HYBRID_SEARCH vs DEEP_HYPOTHESIS); Faithfulness thấp (suy luận vượt ngữ cảnh) |
 | 4 | `ICTU_QA_004` | `exception_temporal` | `HYBRID_SEARCH` | 0 | 1.00 | 0.000 | 0.000 | Lệch Router (HYBRID_SEARCH vs GRAPH_TRAVERSAL); Faithfulness thấp (suy luận vượt ngữ cảnh) |
 | 5 | `ICTU_QA_005` | `multi_turn_context` | `GRAPH_TRAVERSAL` | 0 | 1.00 | 0.000 | 0.000 | Faithfulness thấp (suy luận vượt ngữ cảnh) |
+| 6 | `ICTU_QA_006` | `simple_lookup` | `HYBRID_SEARCH` | 0 | 1.00 | 0.000 | 0.000 | Faithfulness thấp (suy luận vượt ngữ cảnh) |
+| 7 | `ICTU_QA_007` | `cross_reference` | `HYBRID_SEARCH` | 0 | 1.00 | 0.000 | 0.000 | Lệch Router (HYBRID_SEARCH vs GRAPH_TRAVERSAL); Faithfulness thấp (suy luận vượt ngữ cảnh) |
+| 8 | `ICTU_QA_008` | `multi_condition_calc` | `GRAPH_TRAVERSAL` | 0 | 1.00 | 0.000 | 0.000 | Lệch Router (GRAPH_TRAVERSAL vs DEEP_HYPOTHESIS); Faithfulness thấp (suy luận vượt ngữ cảnh) |
+| 9 | `ICTU_QA_009` | `exception_temporal` | `HYBRID_SEARCH` | 0 | 1.00 | 0.000 | 0.000 | Lệch Router (HYBRID_SEARCH vs GRAPH_TRAVERSAL); Faithfulness thấp (suy luận vượt ngữ cảnh) |
+| 10 | `ICTU_QA_010` | `multi_turn_context` | `HYBRID_SEARCH` | 0 | 1.00 | 0.000 | 0.000 | Lệch Router (HYBRID_SEARCH vs GRAPH_TRAVERSAL); Faithfulness thấp (suy luận vượt ngữ cảnh) |
 
 ---
 
@@ -60,3 +65,43 @@ Trong văn bản Quyết định số 1117/QĐ-ĐHCNTT&TT được cung cấp, k
 Sinh viên muốn nghỉ học tạm thời vì nhu cầu cá nhân cần đáp ứng đầy đủ các điều kiện sau:
 *   **Thời gian học tập:** Đã hoàn thành ít nh
 - **Chẩn đoán:** Faithfulness thấp (suy luận vượt ngữ cảnh)
+
+### 6. `ICTU_QA_006` (`simple_lookup`)
+- **Câu hỏi:** Quy định về công tác người học tại Trường Đại học Công nghệ Thông tin và Truyền thông được ban hành kèm theo văn bản nào?
+- **Ground Truth:** Được ban hành kèm theo Quyết định số 256/QĐ-HCNTT-TT.
+- **System Answer:** Quy định về công tác người học tại Trường Đại học Công nghệ Thông tin và Truyền thông (ICTU) được ban hành kèm theo **Quyết định số 256/QĐ-ĐHCNTT&TT ngày 14 tháng 4 năm 2023** của Hiệu trưởng Trường Đại học Công nghệ Thông tin và Truyền thông `[256/QĐ-ĐHCNTT&TT - Quy chế công tác người học]`.
+- **Chẩn đoán:** Faithfulness thấp (suy luận vượt ngữ cảnh)
+
+### 7. `ICTU_QA_007` (`cross_reference`)
+- **Câu hỏi:** Khi sinh viên xin nghỉ học tạm thời vì nhu cầu cá nhân theo Điều 14, thời gian nghỉ này được tính vào đâu theo quy định của trường?
+- **Ground Truth:** Thời gian nghỉ học tạm thời vì nhu cầu cá nhân phải được tính vào thời gian học chính thức quy định tại khoản 3 Điều 7 của quy định này (thời gian tối đa hoàn thành chương trình).
+- **System Answer:** Theo quy định của Trường Đại học Công nghệ Thông tin và Truyền thông ICTU, khi sinh viên xin nghỉ học tạm thời vì nhu cầu cá nhân (hoặc vì lý do cá nhân khác), thời gian nghỉ này **bắt buộc phải được tính vào thời gian học chính thức** của chương trình đào tạo `[1117/QĐ-ĐHCNTT&TT - Điều 14, Khoản 1]`, `[Quyết định Về việc ban hành Quy chế đào tạo đại học và cao đẳng hệ chính quy theo hệ thống tín 
+- **Chẩn đoán:** Lệch Router (HYBRID_SEARCH vs GRAPH_TRAVERSAL); Faithfulness thấp (suy luận vượt ngữ cảnh)
+
+### 8. `ICTU_QA_008` (`multi_condition_calc`)
+- **Câu hỏi:** Em là sinh viên đang học học kỳ chính. Em đã đăng ký học phần từ đầu kỳ nhưng đến tuần thứ 3 em mới muốn làm thủ tục rút bớt học phần này thì có được phép không và nếu em không đi học nữa thì sẽ bị xử lý thế nào?
+- **Ground Truth:** Sinh viên được phép rút bớt học phần vì thời điểm tuần thứ 3 nằm sau 2 tuần kể từ đầu học kỳ chính. Nếu sau thời hạn này mà sinh viên không đi học học phần đã đăng ký thì sẽ bị xem như tự ý bỏ học và phải nhận điểm F.
+- **System Answer:** Dưới đây là tổng hợp quy chế chính thức của ICTU liên quan đến việc rút bớt học phần và xử lý khi sinh viên tự ý nghỉ học:
+
+1. **Về việc rút bớt học phần vào tuần thứ 3:**
+   * **Theo Quyết định số 135/QĐ-ĐHTN và Quyết định số 1117/QĐ-ĐHCNTT&TT:** Việc rút bớt học phần trong học kỳ chính được chấp nhận sau 2 tuần kể từ đầu học kỳ và không được muộn quá 4 tuần (hoặc theo quy định cụ thể của trường)
+- **Chẩn đoán:** Lệch Router (GRAPH_TRAVERSAL vs DEEP_HYPOTHESIS); Faithfulness thấp (suy luận vượt ngữ cảnh)
+
+### 9. `ICTU_QA_009` (`exception_temporal`)
+- **Câu hỏi:** Những ai chịu trách nhiệm thi hành Quyết định ban hành Quy định đào tạo trình độ đại học áp dụng cơ chế đặc thù tại Trường Đại học Công nghệ Thông tin và Truyền thông?
+- **Ground Truth:** Thủ trưởng các đơn vị và các cá nhân có liên quan trong trường chịu trách nhiệm thi hành Quyết định này.
+- **System Answer:** Theo quy định của Trường Đại học Công nghệ Thông tin và Truyền thông (ICTU), những đối tượng chịu trách nhiệm thi hành Quyết định ban hành Quy định đào tạo trình độ đại học áp dụng cơ chế đặc thù bao gồm:
+
+* **Thủ trưởng các đơn vị** thuộc trường.
+* **Các cá nhân có liên quan** trong trường.
+
+[1117/QĐ-ĐHCNTT&TT - Điều 3]
+- **Chẩn đoán:** Lệch Router (HYBRID_SEARCH vs GRAPH_TRAVERSAL); Faithfulness thấp (suy luận vượt ngữ cảnh)
+
+### 10. `ICTU_QA_010` (`multi_turn_context`)
+- **Câu hỏi:** Thế thời gian nghỉ tạm thời vì nhu cầu cá nhân đó có được tính vào thời gian học chính thức hay không?
+- **Ground Truth:** Với sinh viên năm 3 hệ cơ chế đặc thù, thời gian nghỉ học tạm thời vì nhu cầu cá nhân vẫn bị trừ vào quỹ thời gian học tập chính thức tối đa quy định tại Khoản 3 Điều 7 QĐ 1117/QĐ-ĐHCNTT&TT, không được cộng thêm thời gian như trường hợp nghỉ do nghĩa vụ quân sự hay ốm đau dài ngày.
+- **System Answer:** Theo quy định tại Trường Đại học Công nghệ Thông tin và Truyền thông (ICTU), thời gian sinh viên nghỉ học tạm thời vì nhu cầu cá nhân **được tính** vào thời gian học chính thức [1117/QĐ-ĐHCNTT&TT - Điều 14, Khoản 1].
+
+Cụ thể, đối với sinh viên hệ cơ chế đặc thù, quy chế quy định rõ: *“Thời gian nghỉ học tạm thời vì nhu cầu cá nhân phải được tính vào thời gian học chính thức quy định tại khoản 3 Đi
+- **Chẩn đoán:** Lệch Router (HYBRID_SEARCH vs GRAPH_TRAVERSAL); Faithfulness thấp (suy luận vượt ngữ cảnh)

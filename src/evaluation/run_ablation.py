@@ -106,6 +106,26 @@ def save_checkpoint_all(ckpt_path: Path, records: list[dict[str, Any]]) -> None:
     ckpt_path.write_text(content, encoding="utf-8")
 
 
+CIRCUIT_BREAKER_THRESHOLD = 3
+CIRCUIT_BREAKER_MESSAGE = (
+    "[CIRCUIT BREAKER ACTIVATED] Đã phát hiện 3 câu liên tiếp hết hạn mức/0 tokens. "
+    "Dừng tiến trình an toàn để bảo vệ checkpoint."
+)
+
+
+def _is_quota_or_fallback_record(rec: dict[str, Any]) -> tuple[bool, str]:
+    """Detect quota-exhausted (429 / RESOURCE_EXHAUSTED) or 0-token extractive fallback records."""
+    if int(rec.get("total_tokens", 0)) == 0:
+        return True, "zero_tokens"
+    ans = str(rec.get("answer", ""))
+    low = ans.lower()
+    if "căn cứ trích xuất trực tiếp từ quy chế ictu" in low:
+        return True, "extractive_fallback"
+    if "429" in ans or "resource_exhausted" in low:
+        return True, "quota_text"
+    return False, ""
+
+
 def _is_ragas_scored(rec: dict[str, Any]) -> bool:
     """Return True if a checkpoint record already has persisted RAGAS Judge scores."""
     if rec.get("ragas_scored"):
@@ -539,6 +559,9 @@ def _run_ablation_study_body(
     summary_rows: list[dict[str, Any]] = []
     records_by_mode: dict[str, list[dict[str, Any]]] = {}
 
+    consecutive_failures = 0
+    newly_completed = 0
+
     with Neo4jClient() as neo4j:
         for mode in active_modes:
             ckpt_path = ckpt_dir / f"{mode}.jsonl"
@@ -554,14 +577,34 @@ def _run_ablation_study_body(
                     cached.setdefault("chat_history", item.get("chat_history") or [])
                     mode_records.append(cached)
                     continue
-                state = run_query(
-                    question=item["question"],
-                    neo4j=neo4j,
-                    chat_history=item.get("chat_history") or [],
-                    ablation_mode=mode,
-                    max_retries=2,
-                    user_profile=item.get("user_profile") or {},
-                )
+                try:
+                    state = run_query(
+                        question=item["question"],
+                        neo4j=neo4j,
+                        chat_history=item.get("chat_history") or [],
+                        ablation_mode=mode,
+                        max_retries=2,
+                        user_profile=item.get("user_profile") or {},
+                    )
+                except Exception as exc:
+                    err_str = str(exc)
+                    is_quota_err = "429" in err_str or "RESOURCE_EXHAUSTED" in err_str.upper()
+                    consecutive_failures += 1
+                    logger.warning(
+                        "[CIRCUIT BREAKER] %d/%d consecutive error (mode=%s, id=%s, quota=%s): %s — NOT writing to checkpoint.",
+                        consecutive_failures,
+                        CIRCUIT_BREAKER_THRESHOLD,
+                        mode,
+                        qid,
+                        is_quota_err,
+                        err_str[:200],
+                    )
+                    if consecutive_failures >= CIRCUIT_BREAKER_THRESHOLD:
+                        logger.error(CIRCUIT_BREAKER_MESSAGE)
+                        print(CIRCUIT_BREAKER_MESSAGE, flush=True)
+                        raise SystemExit(2) from exc
+                    continue
+
                 total_lat_ms = sum((state.get("latency_by_node") or {}).values())
                 ver_logs = [t for t in (state.get("trace_logs") or []) if t.get("step") == "verifier"]
                 revised = bool(ver_logs[-1].get("conclusion_revised", False)) if ver_logs else False
@@ -583,9 +626,37 @@ def _run_ablation_study_body(
                     "conclusion_revised": revised,
                     "latency_sec": round(total_lat_ms / 1000.0, 3),
                     "total_tokens": int((state.get("total_tokens") or {}).get("total_tokens", 0)),
+                    "ragas_scored": False,
                 }
+                is_bad, bad_reason = _is_quota_or_fallback_record(rec)
+                if is_bad:
+                    consecutive_failures += 1
+                    logger.warning(
+                        "[CIRCUIT BREAKER] %d/%d consecutive degraded record (mode=%s, id=%s, reason=%s) — NOT writing to checkpoint.",
+                        consecutive_failures,
+                        CIRCUIT_BREAKER_THRESHOLD,
+                        mode,
+                        qid,
+                        bad_reason,
+                    )
+                    if consecutive_failures >= CIRCUIT_BREAKER_THRESHOLD:
+                        logger.error(CIRCUIT_BREAKER_MESSAGE)
+                        print(CIRCUIT_BREAKER_MESSAGE, flush=True)
+                        raise SystemExit(2)
+                    continue
+
+                consecutive_failures = 0
                 append_checkpoint(ckpt_path, rec)
                 mode_records.append(rec)
+                newly_completed += 1
+                if newly_completed % 50 == 0:
+                    logger.info(
+                        "[PROGRESS] Newly completed=%d | Current mode=%s (%d/%d)",
+                        newly_completed,
+                        mode,
+                        len(mode_records),
+                        len(eval_items),
+                    )
 
             if skip_ragas:
                 ragas_means = {

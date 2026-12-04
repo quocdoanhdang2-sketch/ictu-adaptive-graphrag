@@ -82,18 +82,27 @@ uv run python -m src.evaluation.plot_results
 <!-- RESULTS_START -->
 ### Quy mô Đồ thị Tri thức ICTU (Neo4j 5.26)
 
-- **Tổng nút:** `3051` (`VanBan`: 45, `Chuong`: 111, `Dieu`: 658, `Khoan`: 2161, `SemanticEntity`: 76 — `DoiTuong`: 29, `DieuKien`: 19, `QuyenLoi_NghiaVu`: 28, `CheTai`: 0, `NgoaiLe`: 0)
-- **Tổng cạnh:** `3238` (`CHUA`: 2998, `THAM_CHIEU`: 157, `SUA_DOI_BO_SUNG`: 1, `AP_DUNG_CHO`: 34, `YEU_CAU_DIEU_KIEN`: 20, `DAN_DEN_KET_QUA`: 28, `CO_NGOAI_LE`: 0)
+- **Tổng nút:** `4351` (`VanBan`: 52, `Chuong`: 133, `Dieu`: 758, `Khoan`: 2431, `SemanticEntity`: 977 — `DoiTuong`: 184, `DieuKien`: 313, `QuyenLoi_NghiaVu`: 392, `CheTai`: 50, `NgoaiLe`: 38)
+- **Tổng cạnh:** `4988` (`CHUA`: 3403, `THAM_CHIEU`: 186, `SUA_DOI_BO_SUNG`: 3, `AP_DUNG_CHO`: 486, `YEU_CAU_DIEU_KIEN`: 362, `DAN_DEN_KET_QUA`: 508, `CO_NGOAI_LE`: 40)
 
 ### Bảng Kết Quả Ablation Study (Judge: OpenAI `gpt-4o-mini`)
 
 | Cấu hình (`ablation_mode`) | Faithfulness | Answer Correctness | Context Precision | Context Recall | Avg. Latency (s) | Avg. Tokens |
 |---|---:|---:|---:|---:|---:|---:|
-| `naive_rag` (Vector Only) | *(pending)* | *(pending)* | *(pending)* | *(pending)* | *(pending)* | *(pending)* |
-| `static_graph` (Static GraphRAG) | *(pending)* | *(pending)* | *(pending)* | *(pending)* | *(pending)* | *(pending)* |
-| `adaptive_only` (No Graph) | *(pending)* | *(pending)* | *(pending)* | *(pending)* | *(pending)* | *(pending)* |
-| `adaptive_graph_no_verify` | *(pending)* | *(pending)* | *(pending)* | *(pending)* | *(pending)* | *(pending)* |
-| **`full_system` (Ours)** | *(pending)* | *(pending)* | *(pending)* | *(pending)* | *(pending)* | *(pending)* |
+| `naive_rag` (Vector Only) | 0.000 | 0.000 | 0.000 | 0.000 | 10.30 | 2,922 |
+| `static_graph` (Static GraphRAG) | 0.000 | 0.000 | 0.000 | 0.000 | 13.20 | 5,828 |
+| `adaptive_only` (No Graph) | 0.000 | 0.000 | 0.000 | 0.000 | 10.79 | 5,380 |
+| `adaptive_graph_no_verify` | 0.000 | 0.000 | 0.000 | 0.000 | 12.45 | 6,037 |
+| **`full_system` (Ours)** | 0.000 | 0.000 | 0.000 | 0.000 | 24.78 | 12,531 |
+
+### Kiểm định ý nghĩa thống kê (Wilcoxon Signed-Rank Test)
+
+| So sánh | Chỉ số | Statistic | p-value | Mean Diff | Ý nghĩa (p < 0.05) |
+|---|---|---:|---:|---:|---|
+| `full_system_vs_naive_rag` | `faithfulness` | 0.0 | 1.0 | - | Chưa đủ bằng chứng |
+| `full_system_vs_naive_rag` | `answer_correctness` | 0.0 | 1.0 | - | Chưa đủ bằng chứng |
+| `full_system_vs_static_graph` | `faithfulness` | 0.0 | 1.0 | - | Chưa đủ bằng chứng |
+| `full_system_vs_static_graph` | `answer_correctness` | 0.0 | 1.0 | - | Chưa đủ bằng chứng |
 <!-- RESULTS_END -->
 
 Biểu đồ so sánh và đường biên Pareto được lưu tự động tại `results/figures/ablation_quality_bars.png` và `results/figures/pareto_correctness_vs_cost.png`.
