@@ -1,0 +1,63 @@
+\chapter{Mở đầu}
+\label{chap:introduction}
+
+\section{Tính cấp thiết của đề tài}
+\label{sec:motivation}
+
+Trong môi trường giáo dục đại học theo học chế tín chỉ tại Trường Đại học Công nghệ Thông tin và Truyền thông (ICTU) -- Đại học Thái Nguyên, hệ thống văn bản quy chế đào tạo, đánh giá kết quả rèn luyện, xét học bổng khuyến khích học tập, cảnh báo học vụ, bảo lưu, thôi học và đào tạo theo cơ chế đặc thù có cấu trúc pháp quy phức tạp và liên tục được cập nhật. Thực tế khảo sát kho văn bản chính thức của Nhà trường cho thấy có ít nhất \textbf{52 văn bản quy chế, quy định và quyết định hiện hành} ban hành bởi nhiều cấp thẩm quyền khác nhau (Bộ Giáo dục và Đào tạo, Đại học Thái Nguyên và Hiệu trưởng Trường ĐH CNTT\&TT), bao gồm hàng nghìn điều khoản đan xen.
+
+Sinh viên, cố vấn học tập và cán bộ phòng ban thường xuyên đối mặt với ba thách thức lớn khi tra cứu quy chế:
+\begin{enumerate}
+    \item \textbf{Phân tán và tham chiếu chéo liên văn bản:} Một câu hỏi thực tế hiếm khi nằm gọn trong một đoạn văn duy nhất. Ví dụ, điều kiện xét học bổng khuyến khích học tập đòi hỏi đồng thời đối chiếu ngưỡng điểm trung bình chung, số tín chỉ tối thiểu tại Quyết định \texttt{488/QĐ-ĐHCNTT\&TT} với tiêu chuẩn điểm rèn luyện tại Nghị định \texttt{84/2020/NĐ-CP}.
+    \item \textbf{Biến động hiệu lực theo thời gian và ngoại lệ đặc thù:} Nhiều quy định mới sửa đổi, bổ sung hoặc thay thế một phần văn bản cũ (như Nghị định \texttt{84/2020/NĐ-CP} thay thế Quyết định \texttt{1121/1997/QĐ-TTg}, hay Quyết định \texttt{520/QĐ-ĐHCNTT\&TT} sửa đổi Quyết định \texttt{472}). Ngoài ra, sinh viên hệ đào tạo áp dụng cơ chế đặc thù chịu sự điều chỉnh của các quy định ngoại lệ riêng (Quyết định \texttt{1117/QĐ-ĐHCNTT\&TT}) khác với hệ đại trà.
+    \item \textbf{Suy luận đa điều kiện kết hợp tính toán học vụ:} Các câu hỏi như xác định mức cảnh báo học vụ, phân loại điểm rèn luyện, hoặc kiểm tra đủ điều kiện học bổng dựa trên GPA và điểm rèn luyện cụ thể đòi hỏi tính toán chính xác định lượng, không thể chỉ dựa vào ước lượng xác suất từ mô hình ngôn ngữ lớn (LLM).
+\end{enumerate}
+
+\section{Hạn chế của các phương pháp RAG hiện hành}
+\label{sec:limitations_existing}
+
+Sự phát triển của kiến trúc Tạo sinh Tăng cường Truy xuất (\textit{Retrieval-Augmented Generation -- RAG}) đã mở ra hướng tiếp cận hiệu quả giúp giảm thiểu ảo giác (\textit{hallucination}) của LLM. Tuy nhiên, khi áp dụng trực tiếp các mô hình RAG truyền thống vào miền văn bản quy chế đại học tiếng Việt, hai nhóm phương pháp phổ biến đều bộc lộ những hạn chế căn bản:
+\begin{itemize}
+    \item \textbf{Naive RAG (Truy xuất vector phẳng):} Việc cắt nhỏ văn bản theo độ dài ký tự cố định làm đứt gãy cấu trúc phân cấp \textit{Văn bản $\rightarrow$ Chương $\rightarrow$ Điều $\rightarrow$ Khoản}, khiến hệ thống dễ bỏ sót các điều khoản tham chiếu chéo hoặc điều khoản ngoại lệ nằm ở văn bản khác. Hơn nữa, Naive RAG thường mất ngữ cảnh trong hội thoại đa lượt (\textit{multi-turn context}), dẫn đến hiện tượng trả lời chung chung hoặc thậm chí suy diễn sai thẩm quyền phê duyệt.
+    \item \textbf{Static GraphRAG (RAG đồ thị tĩnh):} Dù khắc phục được một phần bài toán liên kết thực thể, các hệ thống GraphRAG tĩnh áp dụng cùng một chiến lược truy xuất đồ thị tốn kém cho mọi loại câu hỏi -- kể cả những câu hỏi định nghĩa đơn giản -- gây lãng phí token và độ trễ. Đồng thời, thiếu vắng cơ chế kiểm chứng hậu kỳ (\textit{post-hoc verification}) và giải quyết xung đột thời gian khiến hệ thống vẫn có thể trích dẫn nhầm văn bản đã hết hiệu lực hoặc đưa ra khẳng định vượt ngoài bằng chứng truy xuất.
+\end{itemize}
+
+\section{Mục tiêu, đối tượng và phạm vi nghiên cứu}
+\label{sec:objectives_scope}
+
+\subsection{Mục tiêu nghiên cứu}
+Nghiên cứu hướng tới xây dựng thành công một kiến trúc \textbf{RAG Đồ thị Đa tác tử Thích ứng, Nhận thức ngữ cảnh kết hợp Kiểm chứng Giả thuyết} (\textit{ICTU Adaptive GraphRAG}) có khả năng:
+\begin{enumerate}
+    \item Tự động phân loại độ phức tạp truy vấn và nhận thức ngữ cảnh hội thoại đa lượt (hồ sơ sinh viên, lịch sử trao đổi) để lựa chọn chiến lược truy xuất tối ưu.
+    \item Kết hợp tìm kiếm lai (BM25 + Vector RRF), duyệt Đồ thị Tri thức 2 tầng trên Neo4j và các kỹ năng thực thi chuyên biệt (tính toán học vụ, truy vấn bảng biểu, kiểm tra xung đột hiệu lực thời gian).
+    \item Kiểm chứng chéo từng mệnh đề trả lời với bằng chứng nguyên bản, tự động phát hiện phản chứng, kích hoạt vòng tự sửa lỗi có giới hạn (\texttt{max\_retries = 2}) và đảm bảo cơ chế từ chối trung thực (\textit{Honest Fallback}) khi thiếu căn cứ.
+\end{enumerate}
+
+\subsection{Đối tượng và phạm vi nghiên cứu}
+\begin{itemize}
+    \item \textbf{Đối tượng nghiên cứu:} Kiến trúc RAG đồ thị đa tác tử thích ứng trên nền LangGraph, mô hình biểu diễn tri thức pháp quy trên Neo4j 5.26 và quy trình kiểm chứng luận điểm kết hợp ký hiệu (\textit{Neuro-Symbolic Verification}).
+    \item \textbf{Phạm vi dữ liệu:} Tập hợp \textbf{52 văn bản quy chế đào tạo và công tác học sinh -- sinh viên} đang áp dụng tại Trường Đại học Công nghệ Thông tin và Truyền thông (ICTU), Đại học Thái Nguyên và Bộ Giáo dục và Đào tạo (tổng cộng 2.431 Khoản và 977 thực thể ngữ nghĩa pháp lý).
+\end{itemize}
+
+\section{Đóng góp chính của đề tài}
+\label{sec:contributions}
+
+Đề tài mang lại 4 đóng góp chính cả về mặt phương pháp luận lẫn sản phẩm kỹ thuật có thể tái lập:
+\begin{enumerate}
+    \item \textbf{Kiến trúc 4 Tác tử Thích ứng tích hợp Kiểm chứng Giả thuyết:} Điều phối trên LangGraph StateGraph gồm \textit{Adaptive Router}, \textit{Adaptive Retriever} (7 kỹ năng thời gian thực), \textit{Hypothesis \& Counter-Hypothesis Agent} và \textit{Verification \& Critic Agent}, kết hợp bộ định tuyến cục bộ \texttt{LinearSVC} (90,0\% hold-out, 4,55 ms/truy vấn) và chốt chặn an toàn \textit{Circuit Breaker}.
+    \item \textbf{Ontology pháp quy 2 tầng trên Neo4j 5.26:} Mô hình hóa đồng thời tầng cấu trúc phân cấp (\texttt{VanBan}, \texttt{Chuong}, \texttt{Dieu}, \texttt{Khoan}) và tầng ngữ nghĩa pháp lý (\texttt{DoiTuong}, \texttt{DieuKien}, \texttt{QuyenLoi\_NghiaVu}, \texttt{CheTai}, \texttt{NgoaiLe}) với 4.351 nút và 4.988 cạnh.
+    \item \textbf{Bộ dữ liệu đánh giá chuẩn vàng 180 câu (\texttt{ictu\_qa\_gold.jsonl}):} Phân tầng đều trên 5 nhóm bài toán phức tạp, được gán nhãn và thẩm định độc lập bởi 2 người đánh giá với hệ số đồng thuận \textbf{Cohen's $\kappa = 0{,}9531$}.
+    \item \textbf{Tập dữ liệu căn chỉnh mở gồm 153 cặp DPO (\texttt{ictu\_dpo\_pairs.jsonl}):} Thu hoạch tự động từ các cặp trả lời đã qua kiểm chứng đối chiếu với bản chưa kiểm chứng theo chuẩn HuggingFace TRL, sẵn sàng cho hướng tinh chỉnh mô hình ngôn ngữ nhỏ tiếng Việt.
+\end{enumerate}
+
+\section{Bố cục khóa luận}
+\label{sec:thesis_outline}
+
+Ngoài phần Mở đầu và Tài liệu tham khảo, nội dung khóa luận được tổ chức thành 5 chương:
+\begin{itemize}
+    \item \textbf{Chương 1 -- Mở đầu:} Trình bày tính cấp thiết, hạn chế của các phương pháp RAG hiện hành, mục tiêu, phạm vi và các đóng góp chính của đề tài.
+    \item \textbf{Chương 2 -- Cơ sở lý thuyết và Nghiên cứu liên quan:} Hệ thống hóa nền tảng lý thuyết về RAG (Naive, Advanced, Modular), Đồ thị Tri thức và GraphRAG, Hệ đa tác tử trên LangGraph, kỹ thuật căn chỉnh DPO và tổng quan các công trình liên quan.
+    \item \textbf{Chương 3 -- Phương pháp đề xuất:} Mô tả chi tiết kiến trúc tổng thể 4 tác tử, 7 kỹ năng truy xuất thực thi, Ontology 2 tầng trên Neo4j và quy trình xây dựng Đồ thị Tri thức tự động 3 pha.
+    \item \textbf{Chương 4 -- Thực nghiệm và Đánh giá:} Báo cáo thống kê Đồ thị Tri thức, kiểm định bất biến Agent Harness, kết quả Ablation Study trên 900 lượt truy vấn thực tế, ma trận nhầm lẫn bộ định tuyến, 3 tình huống phân tích định tính và tập dữ liệu DPO.
+    \item \textbf{Chương 5 -- Kết luận và Hướng phát triển:} Tổng kết kết quả đạt được, chỉ ra các hạn chế tồn đọng và đề xuất hướng nghiên cứu mở rộng trong tương lai.
+\end{itemize}

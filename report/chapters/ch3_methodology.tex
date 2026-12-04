@@ -1,0 +1,99 @@
+\chapter{Phương pháp đề xuất}
+\label{chap:methodology}
+
+Chương này trình bày chi tiết phương pháp thiết kế hệ thống \textbf{ICTU Adaptive GraphRAG}, bao gồm kiến trúc điều phối 4 tác tử trên LangGraph, bộ 7 kỹ năng truy xuất thời gian thực, mô hình Ontology pháp quy 2 tầng trên Neo4j 5.26 và quy trình xây dựng Đồ thị Tri thức tự động 3 pha.
+
+\section{Kiến trúc tổng thể hệ thống 4 Tác tử}
+\label{sec:overall_architecture}
+
+Hệ thống được mô hình hóa dưới dạng đồ thị trạng thái có hướng (\texttt{LangGraph StateGraph}) vận hành trên cấu trúc trạng thái chia sẻ \texttt{AgentState}, điều phối tuần tự và lặp có điều kiện 4 tác tử chuyên biệt (Hình~\ref{fig:system_architecture}). Mọi truy vấn đến Neo4j đều bắt buộc đi qua bộ kiểm toán chỉ đọc (\textit{Read-Only Cypher Auditor}) có tham số hóa và giới hạn \texttt{LIMIT <= 20} nhằm triệt tiêu rủi ro tấn công tiêm mã Cypher.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=1.3cm and 1.2cm,
+    agent/.style={rectangle, rounded corners=4pt, draw=blue!70!black, fill=blue!7, thick, text width=3.1cm, align=center, minimum height=1.2cm, font=\small},
+    io/.style={rectangle, rounded corners=2pt, draw=black!70, fill=gray!10, thick, text width=2.4cm, align=center, minimum height=0.9cm, font=\small},
+    arrow/.style={->, >=stealth, thick}
+]
+    \node[io] (input) {Truy vấn + Hồ sơ\\ + Lịch sử};
+    \node[agent, right=0.9cm of input] (router) {\textbf{1. Adaptive Router}\\4 chiến lược\\(Local / LLM)};
+    \node[agent, right=0.9cm of router] (retriever) {\textbf{2. Adaptive Retriever}\\7 Runtime Skills\\(Neo4j + SQLite)};
+    \node[agent, below=1.4cm of retriever] (hyp) {\textbf{3. Hypothesis Agent}\\Luận điểm nguyên tử\\+ Phản chứng};
+    \node[agent, left=0.9cm of hyp] (ver) {\textbf{4. Verification Agent}\\Grounding + Symbolic\\(\texttt{max\_retries=2})};
+    \node[io, left=0.9cm of ver] (output) {Câu trả lời cuối\\+ Trích dẫn\\+ Subgraph};
+
+    \draw[arrow] (input) -- (router);
+    \draw[arrow] (router) -- node[above, font=\scriptsize] {Retrieval} (retriever);
+    \draw[arrow] (retriever) -- (hyp);
+    \draw[arrow] (hyp) -- (ver);
+    \draw[arrow] (ver) -- node[above, font=\scriptsize] {PASS / Fallback} (output);
+    \draw[arrow, dashed, red!75!black] (ver.north east) -- node[right, font=\scriptsize, text=red!75!black] {Retry ($\le 2$)} (retriever.south west);
+    \draw[arrow, dashed, green!50!black] (router.south) to[bend right=18] node[left, font=\scriptsize, text=green!50!black] {\texttt{DIRECT}} (output.north);
+\end{tikzpicture}
+\caption{Kiến trúc điều phối 4 Tác tử trên LangGraph StateGraph của hệ thống ICTU Adaptive GraphRAG.}
+\label{fig:system_architecture}
+\end{figure}
+
+\subsection{Tác tử 1: Context-Aware Adaptive Router Agent}
+Tác tử định tuyến đảm nhiệm hai vai trò song song trước khi kích hoạt truy xuất:
+\begin{enumerate}
+    \item \textbf{Khử đại từ và nhận thức ngữ cảnh đa lượt:} Kết hợp lịch sử hội thoại (\texttt{chat\_history}) và hồ sơ sinh viên (\texttt{user\_profile}: hệ đào tạo đại trà hay cơ chế đặc thù, khóa học) để viết lại câu hỏi độc lập, giàu ngữ cảnh (\texttt{standalone\_query}) tránh mất thông tin ở các câu hỏi nối tiếp.
+    \item \textbf{Phân luồng thích ứng 4 chiến lược theo tầng tin cậy (\textit{Confidence-Cascaded Routing}):} Phân loại truy vấn vào một trong bốn nhánh:
+    \begin{itemize}
+        \item \texttt{DIRECT}: Chào hỏi hoặc câu hỏi giao tiếp đơn giản không cần truy vấn cơ sở dữ liệu.
+        \item \texttt{HYBRID\_SEARCH}: Tra cứu định nghĩa, ngưỡng số liệu trong phạm vi hẹp.
+        \item \texttt{GRAPH\_TRAVERSAL}: Truy vấn liên điều khoản, tham chiếu chéo liên văn bản, ngoại lệ theo hệ đào tạo hoặc xung đột hiệu lực thời gian.
+        \item \texttt{DEEP\_HYPOTHESIS}: Bài toán suy luận đa điều kiện, tính toán học vụ kết hợp phản chứng sâu.
+    \end{itemize}
+\end{enumerate}
+
+Nhằm tối ưu độ trễ thực thi thực tế, nhóm xây dựng bộ phân loại cục bộ nhẹ \texttt{LinearSVC} trên đặc trưng TF-IDF n-gram (\texttt{models/local\_router.joblib}), đạt \textbf{83,2\%} kiểm định chéo 5-fold và \textbf{90,0\%} trên tập kiểm thử độc lập với độ trễ trung bình chỉ \textbf{4,55 ms/truy vấn}. Khi độ tin cậy vượt ngưỡng Pareto tối ưu (\texttt{ROUTER\_CONFIDENCE\_THRESHOLD = 0,60}), hệ thống sử dụng kết quả cục bộ; ngược lại tự động chuyển tiếp sang LLM Router để đảm bảo độ chính xác.
+
+\subsection{Tác tử 2: Adaptive Retrieval Agent và 7 Runtime Skills}
+Tùy theo chiến lược do Router chỉ định, Tác tử Truy xuất tự động kích hoạt tổ hợp phù hợp trong 7 kỹ năng thực thi (\textit{Runtime Skills}):
+\begin{enumerate}
+    \item \textbf{\texttt{hybrid\_search\_rrf}:} Kết hợp tìm kiếm ngữ nghĩa Vector Cosine (768 chiều) và tìm kiếm từ khóa BM25 Lucene trên Neo4j, hợp nhất thứ hạng bằng Reciprocal Rank Fusion với $k = 60$ (Công thức~\ref{eq:rrf}).
+    \item \textbf{\texttt{exact\_clause\_lookup}:} Tra cứu chính xác trực tiếp nút \texttt{Dieu}/\texttt{Khoan} khi câu hỏi chỉ định rõ số hiệu văn bản hoặc số Điều/Khoản.
+    \item \textbf{\texttt{cross\_reference\_expander}:} Mở rộng đồ thị 2 bước theo các cạnh \texttt{THAM\_CHIEU}, \texttt{CO\_NGOAI\_LE}, \texttt{YEU\_CAU\_DIEU\_KIEN} và \texttt{DAN\_DEN\_KET\_QUA} để thu nạp đầy đủ điều khoản liên quan và ngoại lệ.
+    \item \textbf{\texttt{temporal\_conflict\_checker}:} Kiểm tra chuỗi hiệu lực thời gian (\texttt{valid\_from}, \texttt{valid\_to}, trạng thái văn bản) và cạnh \texttt{SUA\_DOI\_BO\_SUNG} nhằm ưu tiên văn bản mới nhất và cảnh báo điều khoản đã hết hiệu lực.
+    \item \textbf{\texttt{academic\_calculator}:} Bộ tính toán định lượng xác định (\textit{deterministic}) đánh giá ngưỡng GPA, điểm rèn luyện, cảnh báo học vụ và điều kiện xét học bổng, triệt tiêu lỗi tính nhẩm của LLM.
+    \item \textbf{\texttt{structured\_table\_skill}:} Truy vấn các bảng định mức học phí, thang điểm quy đổi và khung tín chỉ đã được chuẩn hóa sang lược đồ SQLite.
+    \item \textbf{\texttt{rerank\_skill}:} Xếp hạng lại danh sách ngữ cảnh ứng viên theo độ liên quan ngữ nghĩa và độ phủ điều khoản trước khi chuyển sang bước tổng hợp giả thuyết.
+\end{enumerate}
+
+\subsection{Tác tử 3: Hypothesis \& Counter-Hypothesis Agent}
+Tác tử Giả thuyết tổng hợp toàn bộ bằng chứng truy xuất (văn bản điều khoản, kết quả mở rộng đồ thị, kết quả từ \texttt{academic\_calculator} và cảnh báo hiệu lực thời gian) để sinh ra:
+\begin{itemize}
+    \item \textbf{Bản nháp câu trả lời (\texttt{hypothesis\_answer})} kèm trích dẫn nguồn chặt chẽ theo định dạng chuẩn \texttt{[Số hiệu văn bản -- Điều X, Khoản Y]}.
+    \item \textbf{Danh sách mệnh đề nguyên tử (\texttt{claims}):} Tách câu trả lời thành từng phát biểu độc lập gắn liền với tập \texttt{supporting\_node\_ids} để phục vụ kiểm chứng chi tiết.
+    \item \textbf{Danh sách giả thuyết phản chứng (\texttt{counter\_hypotheses}):} Chủ động rà soát các trường hợp ngoại lệ (ví dụ hệ cơ chế đặc thù, thẩm quyền cấp Đại học Thái Nguyên thay vì Hiệu trưởng) tránh kết luận phiến diện.
+\end{itemize}
+
+\subsection{Tác tử 4: Verification \& Critic Agent}
+Tác tử Kiểm chứng đóng vai trò ``Tổng kiểm chứng viên pháp lý'' vận hành theo ba lớp bảo vệ:
+\begin{enumerate}
+    \item \textbf{Kiểm chứng bám sát trích dẫn (\textit{Claim Grounding}):} Đối chiếu từng mệnh đề nguyên tử với nội dung nguyên bản của các nút \texttt{Khoan} đã truy xuất; đánh dấu \texttt{MISSING\_EVIDENCE} với mọi phát biểu suy diễn vượt ngữ cảnh hoặc trích dẫn bịa đặt.
+    \item \textbf{Kiểm chứng ký hiệu (\textit{Neuro-Symbolic Verifier}):} So khớp chéo các con số, ngưỡng điểm và kết luận phân loại trong câu trả lời với đầu ra xác định của \texttt{academic\_calculator} và kết quả \texttt{temporal\_conflict\_checker}.
+    \item \textbf{Vòng lặp tự sửa lỗi có chặn và Honest Fallback:} Nếu phát hiện mâu thuẫn hoặc thiếu bằng chứng, Verifier phát tín hiệu phản hồi (\texttt{feedback}) quay lại \textit{Adaptive Retriever} với giới hạn trần cứng \texttt{max\_retries = 2}. Khi chạm trần mà vẫn không đủ căn cứ, hệ thống kích hoạt cơ chế từ chối trung thực (\textit{Honest Fallback}), khuyến nghị sinh viên liên hệ Phòng Đào tạo hoặc Phòng Công tác HSSV thay vì trả lời phỏng đoán.
+\end{enumerate}
+
+\section{Thiết kế Ontology pháp quy 2 tầng trên Neo4j}
+\label{sec:ontology_design}
+
+Để biểu diễn trung thực cấu trúc văn bản quy phạm Việt Nam đồng thời hỗ trợ suy luận ngữ nghĩa sâu, hệ thống thiết kế \textbf{Ontology 2 tầng} khai báo tường minh trong \texttt{configs/ontology.yaml}:
+
+\begin{itemize}
+    \item \textbf{Tầng 1 -- Tầng cấu trúc phân cấp (\textit{Structural Layer}):} Gồm 4 lớp nút \texttt{VanBan} (số hiệu, tiêu đề, ngày hiệu lực, trạng thái), \texttt{Chuong}, \texttt{Dieu} và \texttt{Khoan} (lưu nội dung nguyên bản, đường dẫn \texttt{breadcrumb}, và vector nhúng 768 chiều). Các nút liên kết theo cây phân cấp bằng cạnh \texttt{CHUA}, liên kết tham chiếu liên điều khoản/liên văn bản bằng cạnh \texttt{THAM\_CHIEU}, và liên kết hiệu lực theo thời gian bằng cạnh \texttt{SUA\_DOI\_BO\_SUNG}.
+    \item \textbf{Tầng 2 -- Tầng ngữ nghĩa pháp lý (\textit{Semantic Layer}):} Gồm 5 lớp thực thể dưới nhãn chung \texttt{:SemanticEntity}: \texttt{DoiTuong} (sinh viên, người học, giảng viên), \texttt{DieuKien} (ngưỡng tín chỉ, GPA, điểm rèn luyện), \texttt{QuyenLoi\_NghiaVu}, \texttt{CheTai} (cảnh báo học vụ, buộc thôi học) và \texttt{NgoaiLe}. Tầng này liên kết với các nút \texttt{Khoan} thông qua 4 loại quan hệ có hướng: \texttt{AP\_DUNG\_CHO}, \texttt{YEU\_CAU\_DIEU\_KIEN}, \texttt{DAN\_DEN\_KET\_QUA} và \texttt{CO\_NGOAI\_LE}.
+\end{itemize}
+
+\section{Quy trình xây dựng Đồ thị Tri thức tự động 3 pha}
+\label{sec:kg_pipeline}
+
+Kho 52 văn bản quy chế gốc (định dạng PDF/DOCX/HTML) được chuẩn hóa và nạp tự động lên Neo4j qua 3 pha độc lập có lưu vết checkpoint (\texttt{ingested\_ids.txt}):
+\begin{enumerate}
+    \item \textbf{Pha A -- Tách cấu trúc pháp quy và nhúng vector (\textit{Legal Semantic Chunking}):} Chuẩn hóa bảng mã Unicode NFD sang NFC, loại bỏ nhiễu OCR, bảo toàn bảng biểu Markdown và tách chính xác theo ranh giới \textit{Chương / Điều / Khoản}. Mỗi \texttt{Khoan} được gán đường dẫn \texttt{breadcrumb} đầy đủ và nhúng bằng \texttt{gemini-embedding-001} (768 chiều).
+    \item \textbf{Pha B -- Phân giải tham chiếu chéo và hiệu lực thời gian:} Trích xuất tự động các mẫu tham chiếu (\textit{``theo khoản X Điều Y''}, \textit{``sửa đổi, bổ sung Quyết định số...''}), chuẩn hóa số hiệu viết tắt ICTU và khởi tạo các cạnh \texttt{THAM\_CHIEU} (tỷ lệ phân giải đạt 221/245 = 90,2\%) cùng \texttt{SUA\_DOI\_BO\_SUNG}.
+    \item \textbf{Pha C -- Trích xuất thực thể ngữ nghĩa và khử trùng lặp (\textit{Entity Resolution}):} Nhóm các \texttt{Khoan} theo lô từng \texttt{Dieu} để gọi LLM trích xuất có cấu trúc 5 lớp \texttt{:SemanticEntity}. Sau đó áp dụng bước hợp nhất thực thể theo độ tương đồng cosine và chuẩn hóa từ viết tắt (\textit{SV $\rightarrow$ Sinh viên}, \textit{ĐRL $\rightarrow$ Điểm rèn luyện}) nhằm tránh phân mảnh đồ thị.
+\end{enumerate}

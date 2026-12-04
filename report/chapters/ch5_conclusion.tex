@@ -1,0 +1,34 @@
+\chapter{Kết luận và Hướng phát triển}
+\label{chap:conclusion}
+
+\section{Tổng kết các kết quả đạt được}
+\label{sec:summary_achievements}
+
+Khóa luận đã thiết kế, cài đặt hoàn chỉnh và đánh giá thực nghiệm thành công hệ thống \textbf{ICTU Adaptive GraphRAG} -- mô hình RAG Đồ thị Đa tác tử Thích ứng, Nhận thức ngữ cảnh kết hợp Kiểm chứng Giả thuyết ứng dụng trong bài toán hỏi đáp quy chế đào tạo Trường Đại học Công nghệ Thông tin và Truyền thông (ICTU). Các kết quả nổi bật đạt được gồm:
+
+\begin{enumerate}
+    \item \textbf{Về kiến trúc và giải pháp kỹ thuật:} Xây dựng hoàn chỉnh hệ thống 4 tác tử trên \texttt{LangGraph StateGraph} (\textit{Adaptive Router -- Adaptive Retriever -- Hypothesis Agent -- Verification Agent}) tích hợp 7 kỹ năng thời gian thực, bộ định tuyến cục bộ \texttt{LinearSVC} (90,0\% hold-out, 4,55 ms/truy vấn), cơ chế kiểm chứng ký hiệu kết hợp vòng tự sửa có chặn (\texttt{max\_retries = 2}), cơ chế \textit{Honest Fallback} và chốt chặn bảo vệ hạn mức \textit{Circuit Breaker}. Toàn bộ mã nguồn đạt chuẩn kỹ thuật cao với \textbf{4/4 Quality Gates PASS} (\texttt{Ruff}, \texttt{Mypy} 0 lỗi trên 58 tệp nguồn, \texttt{Bandit} 0 lỗi Medium/High, \textbf{79/79 unit tests PASS}) và \textbf{6/6 bất biến Agent Harness PASS} (chặn 8/8 tải trọng Cypher injection).
+    \item \textbf{Về dữ liệu và Đồ thị Tri thức:} Số hóa và nạp sống thành công \textbf{52 văn bản quy chế ICTU} lên Neo4j 5.26 theo Ontology 2 tầng với \textbf{4.351 nút} (2.431 Khoản, 977 thực thể ngữ nghĩa), \textbf{4.988 cạnh} và 0\% thiếu vector nhúng. Xây dựng tập dữ liệu kiểm thử chuẩn vàng 180 câu hỏi đạt độ đồng thuận liên người đánh giá \textbf{Cohen's $\kappa = 0{,}9531$}.
+    \item \textbf{Về kết quả thực nghiệm:} Hoàn thành trọn vẹn \textbf{900/900 lượt truy vấn thực nghiệm Ablation Study} (180 câu $\times$ 5 chế độ, 0 dòng fallback). Cấu hình đề xuất \texttt{full\_system} đạt tỷ lệ trích dẫn có căn cứ \textbf{98,28\%} (tăng +5,97 điểm phần trăm so với bản bỏ Verifier là 92,31\%), vượt kiểm chứng trên \textbf{88,89\%} câu hỏi và thể hiện ưu thế vượt trội qua các tình huống định tính về khử đại từ đa lượt, thẩm quyền phê duyệt và hiệu lực thời gian. Đồng thời đóng góp tập dữ liệu mở gồm \textbf{153 cặp DPO} chuẩn HuggingFace TRL (\texttt{ictu\_dpo\_pairs.jsonl}) cùng giao diện tương tác trực quan trên Chainlit.
+\end{enumerate}
+
+\section{Những hạn chế hiện tại}
+\label{sec:current_limitations}
+
+Bên cạnh những kết quả đạt được, hệ thống vẫn tồn tại một số hạn chế cần tiếp tục khắc phục:
+\begin{itemize}
+    \item \textbf{Độ trễ và chi phí token ở cấu hình đầy đủ:} Do phải thực hiện nhiều bước suy luận tuần tự (tách mệnh đề nguyên tử, sinh phản chứng, kiểm chứng và tự sửa tối đa 2 lượt), độ trễ trung bình của \texttt{full\_system} đạt \textbf{24,779 giây} và tiêu thụ trung bình \textbf{12.531,2 token/truy vấn} (gấp khoảng 2,4 lần độ trễ của Naive RAG).
+    \item \textbf{Phụ thuộc vào hạn mức API của LLM thương mại:} Quá trình vận hành quy mô lớn phụ thuộc vào hạn mức yêu cầu theo ngày (RPD) và theo phút (RPM) của nhà cung cấp Gemini API, đồng thời 4 chỉ số đánh giá ngữ nghĩa sâu RAGAS (\textit{Faithfulness}, \textit{Answer Correctness}, \textit{Context Precision}, \textit{Context Recall}) cần ngân sách chấm độc lập qua OpenAI Judge (\texttt{gpt-4o-mini}) trên 900 checkpoint đã lưu.
+    \item \textbf{Độ phủ phân giải tham chiếu chéo liên văn bản ngoài kho:} Vẫn còn 24/245 (9,8\%) tham chiếu chéo trỏ tới các Thông tư/Quyết định cũ của Bộ Giáo dục và Đào tạo chưa có tệp nguồn trong kho 52 văn bản hiện tại.
+\end{itemize}
+
+\section{Hướng phát triển tương lai}
+\label{sec:future_work}
+
+Từ nền tảng kiến trúc và tài nguyên dữ liệu đã xây dựng, đề tài mở ra bốn hướng phát triển tiếp theo có tính ứng dụng thực tiễn cao:
+\begin{enumerate}
+    \item \textbf{Tinh chỉnh mô hình ngôn ngữ nhỏ (SLM) bằng dữ liệu DPO:} Khai thác tập dữ liệu \textbf{153 cặp DPO} đã thu hoạch (và tiếp tục mở rộng từ nhật ký vận hành thực tế) để tinh chỉnh căn chỉnh các mô hình mã nguồn mở gọn nhẹ (như Qwen2.5-7B hoặc Vistral-7B) bằng QLoRA + DPO, giúp triển khai hoàn toàn nội bộ tại máy chủ nhà trường, giảm mạnh độ trễ và xóa bỏ phụ thuộc vào API bên ngoài.
+    \item \textbf{Tích hợp đa kênh phục vụ sinh viên ICTU:} Kết nối lớp webhook đã sẵn sàng trong hệ thống với \textbf{Zalo Official Account (OA)}, \textbf{Telegram Bot} và cổng thông tin đào tạo ICTU để sinh viên có thể tra cứu quy chế và nhận tư vấn học vụ cá nhân hóa trực tiếp theo hồ sơ học tập thực tế.
+    \item \textbf{Cơ chế cập nhật đồ thị động (\textit{Dynamic Incremental Ingestion}):} Tự động theo dõi cổng văn bản quy phạm của ICTU để phát hiện quyết định mới ban hành, tự động phân tích quan hệ \texttt{SUA\_DOI\_BO\_SUNG}, cập nhật \texttt{valid\_to} cho điều khoản cũ và chạy cổng kiểm định hồi quy (\textit{regression gate}) trước khi đưa vào vận hành.
+    \item \textbf{Hoàn thiện đánh giá RAGAS độc lập và mở rộng sang miền khác:} Chấm bổ sung 4 chỉ số RAGAS và kiểm định thống kê Wilcoxon có dấu trên 900 checkpoint đã đóng băng, đồng thời tận dụng thiết kế độc lập miền (\textit{domain-agnostic}) của hệ thống để chuyển giao sang các lĩnh vực văn bản quy phạm khác như pháp luật hành chính hoặc nội quy doanh nghiệp.
+\end{enumerate}

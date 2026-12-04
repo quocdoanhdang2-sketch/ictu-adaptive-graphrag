@@ -1,0 +1,72 @@
+\chapter{Cơ sở lý thuyết và Nghiên cứu liên quan}
+\label{chap:background}
+
+Chương này trình bày các nền tảng lý thuyết cốt lõi làm cơ sở cho việc thiết kế hệ thống \textbf{ICTU Adaptive GraphRAG}, bao gồm sự tiến hóa của kiến trúc RAG, mô hình Đồ thị Tri thức kết hợp GraphRAG trên Neo4j, hệ đa tác tử điều phối trạng thái bằng LangGraph, kỹ thuật căn chỉnh mô hình ngôn ngữ bằng DPO và tổng quan các công trình nghiên cứu liên quan trong và ngoài nước.
+
+\section{Tổng quan về Retrieval-Augmented Generation (RAG)}
+\label{sec:rag_overview}
+
+Mô hình ngôn ngữ lớn (LLM) tuy đạt năng lực tổng quát hóa vượt trội nhưng vẫn chịu hai giới hạn cố hữu: tri thức tham số bị đóng băng tại thời điểm huấn luyện và xu hướng sinh thông tin sai lệch (\textit{hallucination}) đối với tri thức chuyên ngành hẹp. Kiến trúc \textbf{Retrieval-Augmented Generation (RAG)} khắc phục hạn chế này bằng cách kết hợp một bộ truy xuất phi tham số (\textit{non-parametric retriever}) với bộ sinh văn bản có tham số (\textit{parametric generator}). Theo phân loại của Gao và cộng sự, RAG trải qua ba giai đoạn phát triển chính:
+\begin{enumerate}
+    \item \textbf{Naive RAG:} Tuân theo quy trình tuyến tính ba bước \textit{Indexing -- Retrieval -- Generation}. Văn bản được chia đoạn cố định, mã hóa thành vector nhúng và truy xuất top-$k$ đoạn tương đồng cosine gần nhất. Phương pháp này đơn giản nhưng dễ gặp lỗi truy xuất nhiễu, mất ngữ cảnh phân cấp và không có cơ chế tự kiểm lỗi.
+    \item \textbf{Advanced RAG:} Bổ sung các kỹ thuật tối ưu trước truy xuất (\textit{pre-retrieval}: viết lại câu hỏi, khử đại từ, tìm kiếm lai BM25 kết hợp Vector) và sau truy xuất (\textit{post-retrieval}: xếp hạng lại \textit{reranking}, nén ngữ cảnh) nhằm nâng cao độ chính xác và độ phủ ngữ cảnh.
+    \item \textbf{Modular RAG và Adaptive RAG:} Chuyển đổi quy trình tuyến tính thành các mô-đun có thể tái cấu trúc linh hoạt theo độ phức tạp truy vấn. Thay vì xử lý mọi câu hỏi như nhau, một bộ định tuyến thích ứng (\textit{Adaptive Router}) quyết định tuyến đường phù hợp nhất (trả lời trực tiếp, tìm kiếm một bước hay suy luận đa bước kèm phản hồi).
+\end{enumerate}
+
+Trong bài toán tìm kiếm lai, thuật toán \textbf{Reciprocal Rank Fusion (RRF)} cho phép hợp nhất danh sách xếp hạng từ tìm kiếm từ khóa BM25 và tìm kiếm ngữ nghĩa Vector mà không cần chuẩn hóa thang điểm tuyệt đối:
+\begin{equation}
+    \mathrm{RRF}(d) = \sum_{r \in \mathcal{R}} \frac{1}{k + \mathrm{rank}_r(d)}
+    \label{eq:rrf}
+\end{equation}
+trong đó $\mathcal{R}$ là tập các bộ truy xuất thành phần, $\mathrm{rank}_r(d)$ là thứ hạng của tài liệu $d$ trong bộ truy xuất $r$, và hằng số làm mượt thường được chọn $k = 60$.
+
+\section{Đồ thị tri thức (Knowledge Graph) và GraphRAG}
+\label{sec:kg_graphrag}
+
+\textbf{Đồ thị Tri thức (Knowledge Graph -- KG)} biểu diễn tri thức dưới dạng tập hợp các bộ ba có hướng $\mathcal{G} = (\mathcal{V}, \mathcal{E})$, trong đó $\mathcal{V}$ là tập các thực thể (nút có nhãn và thuộc tính) và $\mathcal{E} \subseteq \mathcal{V} \times \mathcal{R}_{rel} \times \mathcal{V}$ là tập các mối quan hệ ngữ nghĩa có hướng.
+
+\textbf{Neo4j} là hệ quản trị cơ sở dữ liệu đồ thị bản địa (\textit{native graph database}) sử dụng mô hình \textit{Labeled Property Graph} và ngôn ngữ truy vấn khai báo \textbf{Cypher}. Từ phiên bản Neo4j 5.x, hệ thống hỗ trợ đồng thời \textit{Vector Index} (tìm kiếm láng giềng gần nhất HNSW), \textit{Full-Text Index} (Apache Lucene BM25) và duyệt đồ thị nhiều bước (\textit{multi-hop traversal}) trong cùng một truy vấn duy nhất.
+
+Khác với Vector RAG chỉ đo khoảng cách ngữ nghĩa cục bộ giữa từng đoạn văn rời rạc, \textbf{GraphRAG} tận dụng cấu trúc liên kết của đồ thị để:
+\begin{itemize}
+    \item Bảo toàn ngữ cảnh phân cấp của văn bản pháp quy (\textit{Văn bản $\rightarrow$ Chương $\rightarrow$ Điều $\rightarrow$ Khoản}).
+    \item Mở rộng tự động theo các cạnh tham chiếu chéo (\texttt{THAM\_CHIEU}), quan hệ ngoại lệ (\texttt{CO\_NGOAI\_LE}) và quan hệ sửa đổi/thay thế theo thời gian (\texttt{SUA\_DOI\_BO\_SUNG}).
+    \item Cho phép kiểm toán tường minh nguồn gốc suy luận thông qua đường dẫn đồ thị (\textit{reasoning subgraph}).
+\end{itemize}
+
+\section{Hệ đa tác tử (Multi-Agent Systems) và LangGraph}
+\label{sec:mas_langgraph}
+
+Trong các bài toán suy luận pháp quy phức tạp, việc gộp toàn bộ nhiệm vụ (hiểu ý định, lập kế hoạch truy xuất, tính toán định lượng, tổng hợp câu trả lời và tự kiểm chứng) vào một lời nhắc (\textit{prompt}) duy nhất thường làm suy giảm độ tin cậy. Kiến trúc \textbf{Hệ đa tác tử (Multi-Agent System)} phân rã bài toán thành các tác tử chuyên biệt, mỗi tác tử đảm nhiệm một vai trò rõ ràng và trao đổi thông tin qua một trạng thái chia sẻ (\textit{shared state}).
+
+\textbf{LangGraph} mở rộng mô hình chuỗi tuần tự thành đồ thị trạng thái có hướng hỗ trợ chu trình (\textbf{StateGraph}), đặc biệt phù hợp cho các kiến trúc tác tử tự phản hồi:
+\begin{itemize}
+    \item \textbf{Trạng thái định kiểu (\texttt{AgentState}):} Lưu trữ tập trung câu hỏi, hồ sơ người dùng, lịch sử hội thoại, ngữ cảnh truy xuất, giả thuyết nháp, danh sách mệnh đề, nhật ký vết (\texttt{trace\_logs}) và biến đếm vòng lặp (\texttt{retry\_count}).
+    \item \textbf{Cạnh điều kiện (\textit{Conditional Edges}):} Cho phép rẽ nhánh động dựa trên quyết định của tác tử kiểm chứng (vượt kiểm chứng để kết thúc hoặc quay lại tác tử truy xuất để bổ sung bằng chứng).
+    \item \textbf{Tính dừng đảm bảo (\textit{Bounded Loops}):} Ràng buộc trần cứng số vòng thử lại (ví dụ \texttt{max\_retries = 2}) giúp triệt tiêu nguy cơ lặp vô hạn và kiểm soát chi phí thực thi.
+\end{itemize}
+
+\section{Căn chỉnh mô hình ngôn ngữ bằng Direct Preference Optimization (DPO)}
+\label{sec:dpo_theory}
+
+Các phương pháp học tăng cường từ phản hồi con người truyền thống (\textit{RLHF -- PPO}) đòi hỏi huấn luyện riêng một mô hình phần thưởng (\textit{Reward Model}) và tối ưu hóa chính sách thiếu ổn định. \textbf{Direct Preference Optimization (DPO)} (Rafailov và cộng sự, 2023) chứng minh rằng hàm mục tiêu tối ưu chính sách dưới ràng buộc phân kỳ KL có thể được tái tham số hóa trực tiếp qua xác suất của chính mô hình ngôn ngữ mà không cần mô hình phần thưởng tường minh.
+
+Với tập dữ liệu ưa thích $\mathcal{D} = \{(x^{(i)}, y_w^{(i)}, y_l^{(i)})\}_{i=1}^N$ gồm câu hỏi đầu vào $x$, câu trả lời được ưu tiên $y_w$ (\textit{chosen}) và câu trả lời bị từ chối $y_l$ (\textit{rejected}), hàm mất mát DPO được định nghĩa như sau:
+\begin{equation}
+    \mathcal{L}_{\mathrm{DPO}}(\pi_\theta; \pi_{\mathrm{ref}}) = -\mathbb{E}_{(x, y_w, y_l) \sim \mathcal{D}} \left[ \log \sigma \left( \beta \log \frac{\pi_\theta(y_w \mid x)}{\pi_{\mathrm{ref}}(y_w \mid x)} - \beta \log \frac{\pi_\theta(y_l \mid x)}{\pi_{\mathrm{ref}}(y_l \mid x)} \right) \right]
+    \label{eq:dpo_loss}
+\end{equation}
+trong đó $\pi_\theta$ là mô hình đang tối ưu, $\pi_{\mathrm{ref}}$ là mô hình tham chiếu ban đầu, $\sigma$ là hàm sigmoid và $\beta > 0$ kiểm soát mức độ bám sát mô hình tham chiếu. Trong hệ thống đa tác tử tự kiểm chứng, các cặp câu trả lời trước và sau khi được tác tử Verifier chỉnh sửa thành công tạo thành nguồn dữ liệu DPO chất lượng cao hoàn toàn tự động.
+
+\section{Tổng quan các công trình nghiên cứu liên quan}
+\label{sec:related_work}
+
+\subsection{Các nghiên cứu quốc tế}
+\begin{itemize}
+    \item \textbf{Self-RAG} (Asai và cộng sự, 2023) và \textbf{CRAG -- Corrective RAG} (Yan và cộng sự, 2024) tiên phong tích hợp cơ chế tự đánh giá độ liên quan của tài liệu truy xuất và tự sửa câu trả lời, song vẫn vận hành chủ yếu trên kho văn bản phẳng không có cấu trúc đồ thị pháp quy.
+    \item \textbf{Adaptive-RAG} (Jeong và cộng sự, 2024) đề xuất bộ phân loại độ phức tạp truy vấn để định tuyến giữa không truy xuất, truy xuất một bước và truy xuất lặp nhiều bước, giúp cân bằng hiệu quả giữa độ chính xác và chi phí tính toán.
+    \item \textbf{Microsoft GraphRAG} (Edge và cộng sự, 2024) và \textbf{LightRAG} (Guo và cộng sự, 2024) chứng minh ưu thế vượt trội của Đồ thị Tri thức và tóm tắt cộng đồng (\textit{community summaries}) cho các câu hỏi tổng hợp toàn cục, nhưng chưa tích hợp cơ chế kiểm chứng ký hiệu định lượng và giải quyết xung đột hiệu lực văn bản pháp quy theo thời gian.
+\end{itemize}
+
+\subsection{Các nghiên cứu trong nước}
+Tại Việt Nam, nhiều nghiên cứu gần đây đã ứng dụng RAG cho hỏi đáp pháp luật (như hệ thống hỏi đáp Luật Giao thông, Luật Lao động hoặc tư vấn tuyển sinh đại học sử dụng PhoBERT, BGE-M3 kết hợp FAISS/Qdrant). Tuy nhiên, đa số hệ thống hiện có vẫn dừng ở kiến trúc Naive RAG hoặc Hybrid Search một lượt, chưa mô hình hóa tường minh mạng lưới tham chiếu chéo liên văn bản và ngoại lệ theo hệ đào tạo, đồng thời chưa có vòng kiểm chứng độc lập chống suy diễn sai thẩm quyền. Đề tài này kế thừa thế mạnh của Adaptive RAG, GraphRAG và Multi-Agent Verification để giải quyết trọn vẹn các khoảng trống trên trong miền quy chế đại học tiếng Việt.

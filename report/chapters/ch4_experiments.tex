@@ -1,0 +1,212 @@
+\chapter{Thực nghiệm và Đánh giá}
+\label{chap:experiments}
+
+Chương này trình bày toàn bộ quy trình thiết lập môi trường thực nghiệm, thống kê Đồ thị Tri thức Quy chế đào tạo ICTU sau khi nạp sống trên Neo4j 5.26, quy trình xây dựng và kiểm định tập dữ liệu chuẩn vàng (\textit{Gold Dataset}) 180 câu hỏi, kết quả kiểm định tính bất biến của hệ thống đa tác tử (\textit{Agent Harness}), kết quả thực nghiệm loại bỏ thành phần (\textit{Ablation Study}) trên 900 lượt truy vấn thực tế, phân tích hiệu năng bộ định tuyến thích ứng (\textit{Adaptive Router}), phân tích tình huống định tính (\textit{Case Studies}) và tập dữ liệu ưa thích DPO phục vụ tự cải thiện mô hình.
+
+\section{Môi trường thực nghiệm và cấu hình hệ thống}
+\label{sec:exp_setup}
+
+Hệ thống \textbf{ICTU Adaptive GraphRAG} được triển khai và đánh giá trên môi trường đồng nhất nhằm đảm bảo tính tái lập (\textit{reproducibility}):
+\begin{itemize}
+    \item \textbf{Cơ sở dữ liệu đồ thị:} Neo4j 5.26 chạy trong container Docker (\texttt{ictu-neo4j}), tích hợp đồng thời 9 chỉ mục trực tuyến (\texttt{ONLINE}) gồm chỉ mục vector cosine 768 chiều (\texttt{khoan\_vector\_index}), chỉ mục toàn văn Lucene (\texttt{khoan\_fulltext\_index}) và các ràng buộc định danh duy nhất cho từng lớp nút. Toàn bộ trạng thái cơ sở dữ liệu sau nạp đã được đóng băng thành bản sao lưu \texttt{backups/ictu\_kg.dump} (50,78 MB).
+    \item \textbf{Mô hình ngôn ngữ và nhúng:} Nhúng văn bản sử dụng \texttt{gemini-embedding-001} (768 chiều); suy luận các tác tử sử dụng chuỗi mô hình Gemini Flash có cơ chế xoay vòng chịu lỗi khi chạm hạn mức tốc độ (\texttt{429/503}). Trong thực nghiệm Ablation Study, hệ thống ép khóa \texttt{ROUTER\_MODE=llm}, \texttt{DEMO\_CACHE=false} và \texttt{SEMANTIC\_CACHE=false} nhằm loại bỏ hoàn toàn rò rỉ dữ liệu (\textit{data leakage}) và sai lệch bộ nhớ đệm.
+    \item \textbf{Độ tin cậy kỹ thuật (CI/CD Quality Gates):} Toàn bộ mã nguồn vượt qua 4/4 cổng kiểm định chất lượng tự động: \texttt{Ruff} (0 lỗi chuẩn mã), \texttt{Mypy} (0 lỗi kiểu tĩnh trên 58 tệp nguồn), \texttt{Bandit} (0 cảnh báo bảo mật mức Trung bình/Cao) và \texttt{Pytest} (79/79 kiểm thử đơn vị và đối kháng đạt \texttt{PASS}).
+\end{itemize}
+
+\section{Thống kê Đồ thị Tri thức Quy chế ICTU}
+\label{sec:kg_stats}
+
+Kho văn bản đầu vào gồm \textbf{52 văn bản quy chế, quy định và quyết định hiện hành} của Trường Đại học Công nghệ Thông tin và Truyền thông (ICTU), Đại học Thái Nguyên và Bộ Giáo dục và Đào tạo. Sau 3 pha xây dựng Đồ thị Tri thức (Pha A: cấu trúc phân cấp và nhúng vector; Pha B: tham chiếu chéo và quan hệ sửa đổi/bổ sung; Pha C: trích xuất thực thể ngữ nghĩa pháp lý theo lô Điều), đồ thị đạt \textbf{4.351 nút} và \textbf{4.988 cạnh} với 0\% Khoản thiếu vector nhúng (\textit{missing embedding = 0}). Bảng~\ref{tab:kg_stats} tổng hợp phân bố chi tiết.
+
+\begin{table}[H]
+\centering
+\caption{Thống kê thành phần Đồ thị Tri thức Quy chế ICTU trên Neo4j 5.26}
+\label{tab:kg_stats}
+\begin{tabular}{llrr}
+\toprule
+\textbf{Nhóm thành phần} & \textbf{Nhãn nút / Loại cạnh} & \textbf{Số lượng} & \textbf{Ghi chú kiểm toán} \\
+\midrule
+\multirow{4}{*}{Nút cấu trúc (3.374)}
+  & \texttt{VanBan} & 52 & 100\% có Khoản, 0 tiêu đề lỗi \\
+  & \texttt{Chuong} & 133 & Phân cấp cấu trúc văn bản \\
+  & \texttt{Dieu} & 758 & Đơn vị lô trích xuất Pha C \\
+  & \texttt{Khoan} & 2.431 & 100\% có embedding 768d \\
+\midrule
+\multirow{5}{*}{Thực thể ngữ nghĩa (977)}
+  & \texttt{QuyenLoi\_NghiaVu} & 392 & Quyền lợi, nghĩa vụ người học \\
+  & \texttt{DieuKien} & 313 & Điều kiện định mức, tín chỉ, GPA \\
+  & \texttt{DoiTuong} & 184 & Sinh viên, người học, giảng viên \\
+  & \texttt{CheTai} & 50 & Cảnh báo học vụ, buộc thôi học \\
+  & \texttt{NgoaiLe} & 38 & Các trường hợp miễn trừ, đặc thù \\
+\midrule
+\multirow{7}{*}{Cạnh quan hệ (4.988)}
+  & \texttt{CHUA} & 3.403 & Quan hệ phân cấp cấu trúc \\
+  & \texttt{DAN\_DEN\_KET\_QUA} & 508 & Hệ quả pháp lý / học vụ \\
+  & \texttt{AP\_DUNG\_CHO} & 486 & Phạm vi đối tượng áp dụng \\
+  & \texttt{YEU\_CAU\_DIEU\_KIEN} & 362 & Ràng buộc điều kiện tiên quyết \\
+  & \texttt{THAM\_CHIEU} & 186 & Phân giải 221/245 (90,2\%) \\
+  & \texttt{CO\_NGOAI\_LE} & 40 & Liên kết ngoại lệ 2 bước \\
+  & \texttt{SUA\_DOI\_BO\_SUNG} & 3 & NĐ 84/2020, QĐ 520, QĐ 715 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Xây dựng và Kiểm định Tập dữ liệu chuẩn vàng (Gold Dataset)}
+\label{sec:gold_dataset}
+
+Tập dữ liệu đánh giá chuẩn vàng \texttt{ictu\_qa\_gold.jsonl} gồm \textbf{180 câu hỏi} được thiết kế phân tầng đồng đều trên \textbf{5 nhóm bài toán} (36 câu hỏi/nhóm):
+\begin{enumerate}
+    \item \texttt{simple\_lookup} (36 câu): Tra cứu trực tiếp định nghĩa, ngưỡng số liệu trong một điều khoản đơn lẻ.
+    \item \texttt{cross\_reference} (36 câu): Truy vấn liên văn bản hoặc liên điều khoản đòi hỏi mở rộng đồ thị tham chiếu.
+    \item \texttt{multi\_condition\_calc} (36 câu): Suy luận đa điều kiện kết hợp tính toán định lượng (GPA, điểm rèn luyện, tín chỉ, học bổng, cảnh báo học vụ).
+    \item \texttt{exception\_temporal} (36 câu): Xử lý ngoại lệ quy chế, hiệu lực thi hành và văn bản sửa đổi/thay thế.
+    \item \texttt{multi\_turn\_context} (36 câu): Hội thoại đa lượt gắn kèm hồ sơ sinh viên (\texttt{user\_profile}) và lịch sử trao đổi (\texttt{chat\_history}).
+\end{enumerate}
+
+Phân bố nhãn chiến lược định tuyến chuẩn trên 180 câu gồm: \texttt{DIRECT} (14 câu), \texttt{HYBRID\_SEARCH} (22 câu), \texttt{GRAPH\_TRAVERSAL} (108 câu) và \texttt{DEEP\_HYPOTHESIS} (36 câu). Toàn bộ 180 câu được hai thành viên nhóm nghiên cứu (Đặng Quốc Doanh và Ngô Quang Minh) rà soát và gán nhãn độc lập. Kết quả kiểm định độ đồng thuận liên người đánh giá (\textit{Inter-Annotator Agreement}) đạt:
+\begin{itemize}
+    \item \textbf{Đồng thuận nhãn chiến lược định tuyến:} 175/180 câu khớp tuyệt đối (97,22\%), hệ số \textbf{Cohen's $\kappa = 0{,}9531$} (mức \textit{Almost Perfect Agreement} theo thang Landis--Koch). 5 câu bất đồng đã được hòa giải thống nhất vào tập vàng.
+    \item \textbf{Đồng thuận phê duyệt Ground Truth:} 180/180 câu đạt chuẩn đối chiếu văn bản gốc (100\%, $\kappa = 1{,}0$), 0 câu trùng lặp gần (\textit{near-duplicate}) và 100\% mã \texttt{source\_node\_ids} khớp tồn tại trong Đồ thị Tri thức.
+\end{itemize}
+
+\section{Kiểm định bất biến hệ thống đa tác tử (Agent Harness)}
+\label{sec:agent_harness}
+
+Trước khi tiến hành thực nghiệm quy mô lớn, hệ thống được kiểm định toàn diện bằng khung \texttt{Agent Harness} trên cả chế độ mô phỏng độc lập và Neo4j sống. Cả \textbf{6/6 bất biến cốt lõi} đều đạt \texttt{PASS} (Bảng~\ref{tab:harness_invariants}).
+
+\begin{table}[H]
+\centering
+\caption{Kết quả kiểm định 6 bất biến hệ thống đa tác tử (Agent Harness)}
+\label{tab:harness_invariants}
+\begin{tabular}{clp{7.2cm}c}
+\toprule
+\textbf{Mã} & \textbf{Bất biến kiểm định} & \textbf{Kết quả đo thực tế} & \textbf{Trạng thái} \\
+\midrule
+INV-1 & Router Trajectory & Khớp quỹ đạo cả 4 chiến lược định tuyến & PASS \\
+INV-2 & Tool Contract & Hợp đồng RRF, mở rộng đồ thị, tính toán học vụ & PASS \\
+INV-3 & Bounded Retry Loop & Giới hạn trần \texttt{max\_retries = 2}, không lặp vô hạn & PASS \\
+INV-4 & Citation Grounding & Đánh dấu \texttt{MISSING\_EVIDENCE} với trích dẫn bịa & PASS \\
+INV-5 & Cypher Injection Guard & Chặn thành công 8/8 tải trọng tấn công Cypher & PASS \\
+INV-6 & Telemetry Completeness & Ghi đủ 4 bước trace và độ trễ từng tác tử & PASS \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Kết quả Thực nghiệm Loại bỏ Thành phần (Ablation Study)}
+\label{sec:ablation_results}
+
+Để định lượng đóng góp của từng mô-đun kiến trúc, nghiên cứu tiến hành đánh giá 5 cấu hình hệ thống trên toàn bộ 180 câu hỏi chuẩn vàng (tổng cộng \textbf{$180 \times 5 = 900$ lượt truy vấn sống}, 0 dòng lỗi/fallback nhờ cơ chế chốt chặn \textit{Circuit Breaker}):
+\begin{enumerate}
+    \item \textbf{Naive RAG (\texttt{naive\_rag}):} Chỉ truy xuất vector cơ bản, không định tuyến, không đồ thị, không kiểm chứng.
+    \item \textbf{Static GraphRAG (\texttt{static\_graph}):} Luôn mở rộng đồ thị cố định cho mọi câu hỏi, không có bộ định tuyến thích ứng.
+    \item \textbf{Adaptive RAG -- No Graph (\texttt{adaptive\_only}):} Có định tuyến thích ứng và tìm kiếm lai RRF, loại bỏ hoàn toàn duyệt đồ thị.
+    \item \textbf{Adaptive GraphRAG -- No Verifier (\texttt{adaptive\_graph\_no\_verify}):} Đầy đủ định tuyến và duyệt đồ thị 2 bước, loại bỏ tác tử kiểm chứng (\textit{Verifier}) và vòng phản hồi tự sửa.
+    \item \textbf{Full Multi-Agent GraphRAG (\texttt{full\_system} -- Đề xuất):} Kiến trúc đầy đủ 4 tác tử (\textit{Router -- Retriever -- Hypothesis -- Verifier}) tích hợp kiểm chứng ký hiệu (\textit{Neuro-Symbolic Verifier}) và vòng tự sửa tối đa 2 lượt.
+\end{enumerate}
+
+\subsection{So sánh hiệu năng, chi phí và tỷ lệ trích dẫn căn cứ}
+Bảng~\ref{tab:ablation_telemetry} trình bày kết quả tổng hợp đo được trên toàn bộ 900 lượt truy vấn thực tế (vòng thu hoạch không gọi OpenAI Judge; 900/900 checkpoint đã lưu đầy đủ câu trả lời và ngữ cảnh truy xuất để phục vụ chấm bổ sung 4 chỉ số RAGAS độc lập).
+
+\begin{table}[H]
+\centering
+\caption{Kết quả đo hiệu năng, chi phí token và tỷ lệ trích dẫn căn cứ trên 5 cấu hình Ablation ($N = 180$ câu/chế độ, tổng 900 lượt truy vấn)}
+\label{tab:ablation_telemetry}
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Cấu hình hệ thống} & \textbf{Số mẫu} & \textbf{Độ trễ TB (s)} & \textbf{Token TB} & \textbf{Citation Grounding} & \textbf{Router Acc.} \\
+\midrule
+Naive RAG (Vector Only) & 180 & \textbf{10,301} & \textbf{2.921,8} & 98,89\% & 12,22\% \\
+Static GraphRAG & 180 & 13,202 & 5.828,3 & \textbf{100,00\%} & 60,00\% \\
+Adaptive RAG (No Graph) & 180 & 10,790 & 5.379,7 & \textbf{100,00\%} & 20,00\% \\
+Adaptive GraphRAG (No Verifier) & 180 & 12,454 & 6.037,4 & 92,31\% & \textbf{63,89\%} \\
+\textbf{Full Multi-Agent GraphRAG (Ours)} & \textbf{180} & 24,779 & 12.531,2 & 98,28\% & 55,56\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Từ Bảng~\ref{tab:ablation_telemetry} và các biểu đồ trực quan hóa (Hình~\ref{fig:ablation_pareto}), có thể rút ra ba nhận định kỹ thuật quan trọng:
+\begin{itemize}
+    \item \textbf{Tác động của tác tử kiểm chứng (\textit{Verifier}) lên độ bám sát trích dẫn:} Khi loại bỏ Verifier (\texttt{adaptive\_graph\_no\_verify}), tỷ lệ trích dẫn có căn cứ (\textit{Citation Grounding Rate}) giảm mạnh từ \textbf{98,28\%} xuống còn \textbf{92,31\%} (giảm 5,97 điểm phần trăm). Điều này chứng minh khâu kiểm chứng luận điểm giúp loại bỏ đáng kể các trích dẫn thiếu căn cứ khi ngữ cảnh đồ thị trở nên phong phú.
+    \item \textbf{Đánh đổi chi phí -- độ tin cậy (Pareto Trade-off):} Cấu hình \texttt{full\_system} có độ trễ trung bình 24,779 giây và 12.531,2 token/truy vấn do thực thi thêm bước tách luận điểm, đối chiếu ký hiệu và vòng tự sửa lỗi (\texttt{retry > 0} được kích hoạt trên 12/180 câu, đặc biệt tập trung ở nhóm \texttt{multi\_condition\_calc} với 7/12 trường hợp). Tỷ lệ vượt qua kiểm chứng cuối cùng đạt \textbf{160/180 câu (88,89\%)}.
+    \item \textbf{Phân bổ độ trễ theo độ phức tạp bài toán:} Trong \texttt{full\_system}, nhóm đơn giản \texttt{simple\_lookup} chỉ tốn trung bình \textbf{18,224 giây} (7.355,4 token), trong khi nhóm tính toán đa điều kiện \texttt{multi\_condition\_calc} tốn \textbf{30,223 giây} (17.421,7 token) và nhóm tham chiếu chéo \texttt{cross\_reference} tốn \textbf{27,841 giây} (13.340,1 token). Điều này phản ánh đúng cơ chế phân bổ tài nguyên thích ứng theo độ khó của truy vấn.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{pareto_correctness_vs_cost.png}
+    \caption{Biểu đồ đánh đổi hiệu quả và chi phí (Độ trễ / Token) giữa 5 cấu hình Ablation.}
+    \label{fig:ablation_pareto}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{category_breakdown.png}
+    \caption{Phân rã kết quả thực nghiệm theo 5 nhóm câu hỏi trên tập chuẩn vàng 180 câu.}
+    \label{fig:category_breakdown}
+\end{figure}
+
+\subsection{Đánh giá Bộ định tuyến Thích ứng (Adaptive Router)}
+\label{sec:router_eval}
+
+Hình~\ref{fig:router_cm} trình bày ma trận nhầm lẫn (\textit{Confusion Matrix}) 4 lớp của LLM Router trên cấu hình \texttt{full\_system} (180 câu hỏi), đạt \texttt{Accuracy = 55,56\%}, \texttt{Macro-F1 = 0,6449} và \texttt{Weighted-F1 = 0,5960}. Chi tiết theo từng lớp được tổng hợp tại Bảng~\ref{tab:router_per_class}.
+
+\begin{table}[H]
+\centering
+\caption{Hiệu năng phân loại 4 lớp của LLM Adaptive Router trên tập vàng 180 câu}
+\label{tab:router_per_class}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Chiến lược định tuyến} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-Score} & \textbf{Support} \\
+\midrule
+\texttt{DIRECT} & 0,8750 & 1,0000 & \textbf{0,9333} & 14 \\
+\texttt{HYBRID\_SEARCH} & 0,2316 & 1,0000 & 0,3761 & 22 \\
+\texttt{GRAPH\_TRAVERSAL} & 0,9348 & 0,3981 & 0,5584 & 108 \\
+\texttt{DEEP\_HYPOTHESIS} & 0,9130 & 0,5833 & 0,7119 & 36 \\
+\midrule
+\textbf{Tổng hợp (Macro / Weighted)} & -- & -- & \textbf{0,6449 / 0,5960} & \textbf{180} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.72\textwidth]{router_confusion_matrix.png}
+    \caption{Ma trận nhầm lẫn 4 lớp của Adaptive Router trên 180 câu hỏi chuẩn vàng.}
+    \label{fig:router_cm}
+\end{figure}
+
+Phân tích ma trận nhầm lẫn cho thấy LLM Router có xu hướng bảo thủ khi đẩy 62/108 câu \texttt{GRAPH\_TRAVERSAL} về nhánh \texttt{HYBRID\_SEARCH} (khiến Recall của \texttt{GRAPH\_TRAVERSAL} đạt 39,81\% dù Precision rất cao tới 93,48\%). Để khắc phục độ trễ và độ nhạy định tuyến khi vận hành thực tế, nhóm đã huấn luyện bổ sung bộ phân loại nhẹ cục bộ \textbf{Local Router} (\texttt{LinearSVC} trên đặc trưng TF-IDF n-gram, lưu tại \texttt{models/local\_router.joblib}), đạt \textbf{83,2\%} kiểm định chéo 5-fold, \textbf{90,0\%} trên tập kiểm thử độc lập với độ trễ chỉ \textbf{4,55 ms/truy vấn} (ngưỡng tin cậy Pareto tối ưu \texttt{ROUTER\_CONFIDENCE\_THRESHOLD = 0,60}, xử lý cục bộ 84\% truy vấn với độ chính xác nhánh cục bộ đạt 95,24\%).
+
+\section{Phân tích tình huống định tính (Qualitative Case Studies)}
+\label{sec:case_studies}
+
+Nhằm minh họa rõ nét ưu thế suy luận pháp lý của \texttt{full\_system} so với \texttt{naive\_rag}, Bảng~\ref{tab:case_studies} tổng hợp 3 tình huống đối đầu tiêu biểu trích xuất trực tiếp từ nhật ký thực nghiệm (\texttt{results/case\_studies.md}) và kịch bản trình diễn trực tiếp (\textit{Live Demo}).
+
+\begin{table}[H]
+\centering
+\caption{So sánh định tính 3 tình huống đối đầu giữa Naive RAG và Full Multi-Agent GraphRAG}
+\label{tab:case_studies}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{p{2.3cm}p{4.3cm}p{5.8cm}}
+\toprule
+\textbf{Tình huống} & \textbf{Naive RAG (Baseline)} & \textbf{Full Multi-Agent GraphRAG (Ours)} \\
+\midrule
+\textbf{Case 1:} \texttt{ICTU\_QA\_145} \newline (\textit{Multi-turn Context}) &
+Mất ngữ cảnh ``hệ cơ chế đặc thù'' từ lịch sử hội thoại; \textbf{bịa sai thẩm quyền} rằng việc chuyển hệ phụ thuộc vào ``quyết định của Hiệu trưởng'' (37,41s). &
+Giữ vững ngữ cảnh hệ cơ chế đặc thù; trả lời đúng thẩm quyền: nhà trường \textbf{báo cáo Giám đốc Đại học Thái Nguyên} xem xét giải quyết, trích dẫn chính xác \texttt{[1117/QĐ-ĐHCNTT\&TT -- Điều 15, Khoản 3]} (10,52s, nhanh gấp 3,5 lần). \\
+\midrule
+\textbf{Case 2:} \texttt{ICTU\_QA\_004} \newline (\textit{Exception / Temporal}) &
+\textbf{Thất bại hoàn toàn}, báo không tìm thấy văn bản quy chế hoặc điều khoản quy định thời điểm hiệu lực của QĐ cơ chế đặc thù (1,81s). &
+Truy xuất đúng Quyết định số \texttt{1117/QĐ-ĐHCNTT\&TT} (ký ngày 25/11/2019), trích dẫn \texttt{[1117/QĐ-ĐHCNTT\&TT -- Phần căn cứ]}, kết luận hiệu lực kể từ ngày ký kèm khuyến nghị xác minh trung thực (15,11s). \\
+\midrule
+\textbf{Case 3:} Live Demo Học bổng \newline (\textit{GPA 3,25 \& ĐRL 75}) &
+Không có công cụ tính định mức học vụ, dễ nhầm ngưỡng phân loại hoặc trích lẫn quy định cũ đã hết hiệu lực. &
+Router cục bộ chọn \texttt{DEEP\_HYPOTHESIS} trong \textbf{3,75 ms}, kích hoạt đồng thời \texttt{academic\_calculator} và \texttt{structured\_table\_skill}; kết hợp đúng hai văn bản hiện hành \texttt{488/QĐ-ĐHCNTT\&TT} và \texttt{84/2020/NĐ-CP} (Confidence = 1,00). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Thu hoạch tập dữ liệu ưa thích DPO tự cải thiện}
+\label{sec:dpo_export}
+
+Từ 180 lượt chạy của cấu hình \texttt{full\_system} đối chiếu với cấu hình chưa qua kiểm chứng (\texttt{adaptive\_graph\_no\_verify}), mô-đun \texttt{dpo\_exporter} đã tự động lọc và xuất thành công \textbf{153 cặp dữ liệu ưa thích} (\texttt{prompt}, \texttt{chosen}, \texttt{rejected}) đạt chuẩn định dạng HuggingFace TRL vào tệp \texttt{results/dpo\_pairs.jsonl} (và \texttt{data/dpo/ictu\_dpo\_pairs.jsonl}). Tập dữ liệu này tạo tiền đề trực tiếp cho hướng tinh chỉnh căn chỉnh mô hình ngôn ngữ nhỏ (\textit{Direct Preference Optimization}) chuyên biệt cho miền quy chế đào tạo đại học Việt Nam trong các nghiên cứu tiếp theo.
