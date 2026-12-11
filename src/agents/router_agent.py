@@ -29,6 +29,7 @@ from src.agents.state import (
     accumulate_latency,
     accumulate_tokens,
 )
+from src.config.prompt_registry import get_agent_prompt
 from src.ingestion.entity_resolver import normalize_ictu_text
 
 logger = logging.getLogger("agents.router")
@@ -159,6 +160,11 @@ def make_router_node(llm: ResilientGeminiLLM | None = None):
     """Create the LangGraph ``router`` node callable."""
     prompt_cfg = yaml.safe_load(ROUTER_PROMPT_PATH.read_text(encoding="utf-8"))
     direct_cfg = yaml.safe_load(DIRECT_PROMPT_PATH.read_text(encoding="utf-8"))
+    try:
+        reg_entry = get_agent_prompt("router")
+        prompt_version = str(reg_entry.get("version", "v1"))
+    except Exception:  # noqa: BLE001
+        prompt_version = "legacy"
     active_llm = llm or ResilientGeminiLLM(tier="fast")
 
     def router_node(state: AgentState) -> dict[str, Any]:
@@ -312,6 +318,7 @@ def make_router_node(llm: ResilientGeminiLLM | None = None):
             "model": model_used,
             "router_source": router_source,
             "router_confidence": router_confidence,
+            "prompt_version": prompt_version,
             "latency_ms": round(elapsed_ms, 2),
             "tokens": tokens,
         }

@@ -25,6 +25,7 @@ from src.agents.state import (
     accumulate_latency,
     accumulate_tokens,
 )
+from src.config.prompt_registry import get_agent_prompt
 
 logger = logging.getLogger("agents.hypothesis")
 
@@ -116,6 +117,11 @@ def _extractive_fallback_hypothesis(chunks: list[dict[str, Any]], calc_notes: li
 def make_hypothesis_node(llm: ResilientGeminiLLM | None = None):
     """Create the LangGraph ``hypothesis`` node callable."""
     prompt_cfg = yaml.safe_load(HYPOTHESIS_PROMPT_PATH.read_text(encoding="utf-8"))
+    try:
+        reg_entry = get_agent_prompt("hypothesis")
+        prompt_version = str(reg_entry.get("version", "v1"))
+    except Exception:  # noqa: BLE001
+        prompt_version = "legacy"
     active_llm = llm or ResilientGeminiLLM(tier="fast")
 
     def hypothesis_node(state: AgentState) -> dict[str, Any]:
@@ -165,6 +171,7 @@ def make_hypothesis_node(llm: ResilientGeminiLLM | None = None):
             "claims_count": len(output.claims),
             "counter_checks": output.counter_checks,
             "unchecked_exceptions": output.unchecked_exceptions,
+            "prompt_version": prompt_version,
             "model": model_used,
             "latency_ms": round(elapsed_ms, 2),
             "tokens": tokens,

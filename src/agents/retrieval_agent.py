@@ -28,6 +28,10 @@ from src.agent_skills.academic_calculator_skill import (
 from src.agent_skills.cross_reference_expander import expand_cross_references
 from src.agent_skills.exact_clause_lookup_skill import exact_clause_lookup
 from src.agent_skills.hybrid_search_skill import hybrid_search
+from src.agent_skills.regulation_diff_skill import (
+    compare_regulation_amendments,
+    format_amendment_diff_markdown,
+)
 from src.agent_skills.rerank_skill import rerank_chunks
 from src.agent_skills.structured_table_skill import (
     format_table_hit_note,
@@ -113,6 +117,45 @@ def _run_academic_calculations_from_query(query: str) -> list[str]:
                 )
 
     return notes
+
+
+def compress_retrieved_chunks(
+    chunks: list[dict[str, Any]],
+    max_chunks: int = 4,
+) -> list[dict[str, Any]]:
+    """Prune expanded chunks to Top-K core clauses to improve Context Precision & latency.
+
+    Preserves the top-2 primary ranked chunks plus up to 2 distinct cross-referenced /
+    exact-clause chunks, then backfills up to ``max_chunks`` by rank order.
+    """
+    if max_chunks <= 0 or len(chunks) <= max_chunks:
+        return list(chunks)
+
+    selected: list[dict[str, Any]] = []
+    seen_ids: set[str] = set()
+
+    def _add(ch: dict[str, Any]) -> None:
+        nid = str(ch.get("node_id") or id(ch))
+        if nid not in seen_ids and len(selected) < max_chunks:
+            seen_ids.add(nid)
+            selected.append(ch)
+
+    for ch in chunks[: min(2, max_chunks)]:
+        _add(ch)
+
+    for ch in chunks[2:]:
+        sources = set(ch.get("retrieval_sources") or [])
+        if sources & {"cross_reference", "exact_clause", "semantic_exception"}:
+            _add(ch)
+        if len(selected) >= max_chunks:
+            break
+
+    for ch in chunks:
+        if len(selected) >= max_chunks:
+            break
+        _add(ch)
+
+    return selected
 
 
 def make_retrieval_node(neo4j: Neo4jClient, rerank_llm: ResilientGeminiLLM | None = None):
@@ -204,6 +247,18 @@ def make_retrieval_node(neo4j: Neo4jClient, rerank_llm: ResilientGeminiLLM | Non
                 if w not in temporal_warnings:
                     temporal_warnings.append(w)
 
+            diff_kws = ("sửa đổi", "bổ sung", "thay thế", "so sánh", "khác nhau", "cũ và mới", "quy định mới")
+            if any(kw in rewritten_query.lower() for kw in diff_kws):
+                try:
+                    diffs = compare_regulation_amendments(neo4j, keyword="", limit=8)
+                    if diffs:
+                        skills_invoked.append("regulation_diff_skill")
+                        diff_md = format_amendment_diff_markdown(diffs)
+                        if diff_md not in temporal_warnings:
+                            temporal_warnings.append(diff_md)
+                except Exception as exc:  # noqa: BLE001
+                    logger.debug("regulation_diff_skill skipped: %s", exc)
+
         calc_notes = list(state.get("calculation_notes") or [])
         if not vector_only and (strategy == "DEEP_HYPOTHESIS" or any(ch.isdigit() for ch in rewritten_query)):
             new_notes = _run_academic_calculations_from_query(rewritten_query)
@@ -238,6 +293,11 @@ def make_retrieval_node(neo4j: Neo4jClient, rerank_llm: ResilientGeminiLLM | Non
             skills_invoked.append("rerank_skill")
         else:
             final_chunks = candidate_chunks[:10]
+
+        if os.getenv("CONTEXT_COMPRESSION", "false").strip().lower() in {"1", "true", "yes", "on"}:
+            max_k = max(1, int(os.getenv("CONTEXT_MAX_CHUNKS", "4")))
+            final_chunks = compress_retrieved_chunks(final_chunks, max_chunks=max_k)
+            skills_invoked.append("context_compressor")
 
         elapsed_ms = (time.perf_counter() - t0) * 1000.0
 

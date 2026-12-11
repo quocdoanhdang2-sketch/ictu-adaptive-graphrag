@@ -81,7 +81,11 @@ def _make_context_bucket(
 
 
 class SemanticCache:
-    """SQLite semantic cache matching paraphrased queries at cosine similarity >= 0.92."""
+    """Semantic cache matching paraphrased queries at cosine >= 0.92.
+
+    Supports optional Redis backend via ``REDIS_URL`` (or injected ``redis_client``)
+    with automatic fallback to local SQLite (``data/semantic_cache.sqlite``).
+    """
 
     def __init__(
         self,
@@ -89,16 +93,42 @@ class SemanticCache:
         embed_fn: Callable[[str], list[float]] | None = None,
         similarity_threshold: float = 0.92,
         enabled: bool | None = None,
+        redis_url: str | None = None,
+        redis_client: Any | None = None,
+        redis_ttl_sec: int = 86400,
     ) -> None:
         self.db_path = db_path
         self.embed_fn = embed_fn or _offline_hash_vector
         self.similarity_threshold = similarity_threshold
+        self.redis_ttl_sec = max(60, int(redis_ttl_sec))
+        self._redis: Any | None = redis_client
         if enabled is None:
             self.enabled = os.getenv("SEMANTIC_CACHE", "true").strip().lower() not in {"0", "false", "no", "off"}
         else:
             self.enabled = bool(enabled)
-        if self.enabled:
+
+        if self.enabled and self._redis is None:
+            url = (redis_url if redis_url is not None else os.getenv("REDIS_URL", "")).strip()
+            if url:
+                self._redis = self._connect_redis(url)
+        if self.enabled and self._redis is None:
             self._init_db()
+
+    @staticmethod
+    def _connect_redis(url: str) -> Any | None:
+        try:
+            import redis  # type: ignore[import-not-found]
+
+            client = redis.Redis.from_url(url, decode_responses=True, socket_connect_timeout=1.5)
+            client.ping()
+            return client
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("Redis SemanticCache unavailable (%s); falling back to SQLite.", exc)
+            return None
+
+    @property
+    def backend(self) -> str:
+        return "redis" if self._redis is not None else "sqlite"
 
     def _init_db(self) -> None:
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
@@ -139,13 +169,23 @@ class SemanticCache:
     ) -> None:
         if not self.enabled:
             return
-        self._init_db()
         key = make_cache_key(query, ablation_mode, user_profile, chat_history)
         bucket = _make_context_bucket(ablation_mode, user_profile, chat_history)
         vec = self._embed(query)
         snapshot = {k: state[k] for k in CACHED_STATE_KEYS if k in state}
         now = datetime.now(UTC).isoformat()
 
+        if self._redis is not None:
+            try:
+                redis_bucket_key = f"ictu:semcache:{bucket}"
+                entry = json.dumps({"vector": vec, "payload": snapshot, "created_at": now}, ensure_ascii=False)
+                self._redis.hset(redis_bucket_key, key, entry)
+                self._redis.expire(redis_bucket_key, self.redis_ttl_sec)
+                return
+            except Exception as exc:  # noqa: BLE001
+                logger.warning("Redis SemanticCache.set failed (%s); falling back to SQLite.", exc)
+
+        self._init_db()
         with sqlite3.connect(self.db_path) as conn:
             conn.execute(
                 """
@@ -173,12 +213,43 @@ class SemanticCache:
         chat_history: list[dict[str, str]] | None = None,
         similarity_threshold: float | None = None,
     ) -> dict[str, Any] | None:
-        if not self.enabled or not self.db_path.exists():
+        if not self.enabled:
             return None
 
         key = make_cache_key(query, ablation_mode, user_profile, chat_history)
         bucket = _make_context_bucket(ablation_mode, user_profile, chat_history)
         threshold = self.similarity_threshold if similarity_threshold is None else similarity_threshold
+
+        if self._redis is not None:
+            try:
+                redis_bucket_key = f"ictu:semcache:{bucket}"
+                raw_exact = self._redis.hget(redis_bucket_key, key)
+                if raw_exact:
+                    parsed = json.loads(raw_exact)
+                    out = dict(parsed["payload"])
+                    out["cache_similarity"] = 1.0
+                    return out
+                all_entries: dict[str, str] = self._redis.hgetall(redis_bucket_key) or {}
+                if all_entries:
+                    q_vec = self._embed(query)
+                    redis_best_sim = -1.0
+                    redis_best_payload: dict[str, Any] | None = None
+                    for raw_val in all_entries.values():
+                        item = json.loads(raw_val)
+                        sim = _cosine_similarity(q_vec, item.get("vector") or [])
+                        if sim > redis_best_sim:
+                            redis_best_sim = sim
+                            redis_best_payload = item.get("payload")
+                    if redis_best_payload is not None and redis_best_sim >= threshold:
+                        out = dict(redis_best_payload)
+                        out["cache_similarity"] = round(redis_best_sim, 4)
+                        return out
+                return None
+            except Exception as exc:  # noqa: BLE001
+                logger.warning("Redis SemanticCache.get failed (%s); falling back to SQLite.", exc)
+
+        if not self.db_path.exists():
+            return None
 
         with sqlite3.connect(self.db_path) as conn:
             exact = conn.execute(

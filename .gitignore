@@ -8,6 +8,7 @@
 neo4j_data/
 neo4j_logs/
 backups/*.dump
+backups/*.zip
 
 # Local runtime SQLite caches, telemetry logs & Chainlit uploads/translations
 data/demo_cache.sqlite
@@ -44,3 +45,9 @@ data/raw/*.doc
 Thumbs.db
 .vscode/
 .idea/
+~$*.docx
+~$*.xlsx
+
+# Frontend dependencies & build
+node_modules/
+frontend/dist/

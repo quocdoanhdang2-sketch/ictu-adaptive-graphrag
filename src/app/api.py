@@ -9,19 +9,29 @@ Exposes:
 
 from __future__ import annotations
 
+import json
 import logging
+import os
 from collections import OrderedDict
+from collections.abc import Iterator
 from contextlib import asynccontextmanager
 from typing import Any
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
+from src.agent_skills.regulation_diff_skill import (
+    compare_regulation_amendments,
+    format_amendment_diff_markdown,
+)
+from src.agent_skills.sis_credit_audit_skill import audit_graduation_credits
 from src.agents.state import AblationMode, AgentState, default_initial_state
 from src.agents.workflow import build_workflow
 from src.app.demo_cache import DemoCache
 from src.app.escalation_store import EscalationStore
+from src.app.semantic_cache import SemanticCache
 from src.app.webhooks import build_webhooks_router
 from src.graph.neo4j_client import Neo4jClient
 from src.integrations.sis_adapter import (
@@ -288,25 +298,41 @@ def analytics_endpoint() -> dict[str, Any]:
     return aggregator.summarize()
 
 
+def _get_semantic_cache() -> SemanticCache:
+    sem_cache: SemanticCache | None = _APP_STATE.get("semantic_cache")
+    if sem_cache is None:
+        sem_cache = SemanticCache()
+        _APP_STATE["semantic_cache"] = sem_cache
+    return sem_cache
+
+
 @app.get("/health")
 def health_check() -> dict[str, Any]:
     neo4j: Neo4jClient | None = _APP_STATE.get("neo4j")
+    sem_cache = _get_semantic_cache()
+    meta = {
+        "semantic_cache_backend": sem_cache.backend,
+        "prompt_version": os.getenv("PROMPT_VERSION", "v1"),
+    }
     if neo4j is None:
-        return {"status": "degraded", "neo4j": "uninitialized"}
+        return {"status": "degraded", "neo4j": "uninitialized", **meta}
     try:
         neo4j.verify_connectivity()
-        return {"status": "ok", "neo4j": "connected"}
+        return {"status": "ok", "neo4j": "connected", **meta}
     except Exception as exc:  # noqa: BLE001
-        return {"status": "degraded", "neo4j": f"error: {exc}"}
+        return {"status": "degraded", "neo4j": f"error: {exc}", **meta}
 
 
 @app.post("/api/chat", response_model=ChatResponse)
 def chat_endpoint(req: ChatRequest) -> ChatResponse:
     cache = DemoCache()
+    sem_cache = _get_semantic_cache()
     history = _get_session_history(req.session_id)
     recent_for_cache = history[-4:]
 
     cached = cache.get(req.query, req.ablation_mode, req.user_profile, chat_history=recent_for_cache)
+    if cached is None and sem_cache.enabled:
+        cached = sem_cache.get(req.query, req.ablation_mode, req.user_profile, chat_history=recent_for_cache)
     cache_hit = cached is not None
     if cached is not None:
         result: AgentState = cached  # type: ignore[assignment]
@@ -331,6 +357,8 @@ def chat_endpoint(req: ChatRequest) -> ChatResponse:
         )
         result = workflow.invoke(init_state, config={"recursion_limit": 15})
         cache.set(req.query, req.ablation_mode, req.user_profile, dict(result), chat_history=recent_for_cache)
+        if sem_cache.enabled:
+            sem_cache.set(req.query, req.ablation_mode, req.user_profile, dict(result), chat_history=recent_for_cache)
         try:
             record_telemetry_span(dict(result), query=req.query, session_id=req.session_id)
         except Exception as exc:  # noqa: BLE001
@@ -357,3 +385,56 @@ def chat_endpoint(req: ChatRequest) -> ChatResponse:
         trace_logs=list(result.get("trace_logs") or []),
         subgraph=build_subgraph_payload(result),
     )
+
+
+class CreditAuditRequest(BaseModel):
+    completed_credits: int = Field(..., ge=0, le=300)
+    cpa_4: float = Field(..., ge=0.0, le=4.0)
+    program_type: str = Field(default="dai_tra")
+    required_credits: int | None = Field(default=None, ge=60, le=220)
+    english_exit_met: bool = Field(default=False)
+    failed_credits: int = Field(default=0, ge=0, le=100)
+
+
+@app.post("/api/audit-credits")
+def audit_credits_endpoint(req: CreditAuditRequest) -> dict[str, Any]:
+    """Deterministic graduation credit & CPA audit endpoint for the Frontend SIS Advisor."""
+    return audit_graduation_credits(
+        completed_credits=req.completed_credits,
+        cpa_4=req.cpa_4,
+        program_type=req.program_type,
+        required_credits=req.required_credits,
+        english_exit_met=req.english_exit_met,
+        failed_credits=req.failed_credits,
+    ).to_dict()
+
+
+@app.get("/api/regulation-diff")
+def regulation_diff_endpoint(keyword: str = "", limit: int = 10) -> dict[str, Any]:
+    """Compare old vs amended ICTU regulations along SUA_DOI_BO_SUNG edges."""
+    neo4j: Neo4jClient | None = _APP_STATE.get("neo4j")
+    if neo4j is None:
+        raise HTTPException(status_code=503, detail="Neo4j client is not initialized.")
+    rows = compare_regulation_amendments(neo4j, keyword=keyword, limit=max(1, min(limit, 20)))
+    return {
+        "count": len(rows),
+        "amendments": rows,
+        "markdown": format_amendment_diff_markdown(rows),
+    }
+
+
+def _format_sse(event_name: str, payload: dict[str, Any]) -> str:
+    return f"event: {event_name}\ndata: {json.dumps(payload, ensure_ascii=False)}\n\n"
+
+
+@app.post("/api/chat/stream")
+def chat_stream_endpoint(req: ChatRequest) -> StreamingResponse:
+    """Server-Sent Events (SSE) endpoint streaming 4-Agent trace steps and final answer."""
+    resp = chat_endpoint(req)
+
+    def _event_generator() -> Iterator[str]:
+        for step in resp.trace_logs:
+            yield _format_sse("step", step)
+        yield _format_sse("final", resp.model_dump())
+
+    return StreamingResponse(_event_generator(), media_type="text/event-stream")

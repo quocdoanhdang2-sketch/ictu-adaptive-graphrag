@@ -15,6 +15,7 @@ Follows ``.agent/rules/architecture.md`` and ``.agent/skills/langgraph-debugger/
 from __future__ import annotations
 
 import logging
+import os
 import time
 from difflib import SequenceMatcher
 from pathlib import Path
@@ -31,6 +32,7 @@ from src.agents.state import (
     accumulate_latency,
     accumulate_tokens,
 )
+from src.config.prompt_registry import get_agent_prompt
 
 logger = logging.getLogger("agents.verifier")
 
@@ -72,6 +74,11 @@ def _detect_conclusion_revision(
 def make_verifier_node(llm: ResilientGeminiLLM | None = None):
     """Create the LangGraph ``verifier`` node callable."""
     prompt_cfg = yaml.safe_load(VERIFIER_PROMPT_PATH.read_text(encoding="utf-8"))
+    try:
+        reg_entry = get_agent_prompt("verifier")
+        prompt_version = str(reg_entry.get("version", "v1"))
+    except Exception:  # noqa: BLE001
+        prompt_version = "legacy"
     active_llm = llm or ResilientGeminiLLM(tier="strong")
 
     def verifier_node(state: AgentState) -> dict[str, Any]:
@@ -194,10 +201,23 @@ def make_verifier_node(llm: ResilientGeminiLLM | None = None):
             )
         )
 
+        selective_fast_pass = (
+            os.getenv("SELECTIVE_VERIFICATION", "false").strip().lower() in {"1", "true", "yes", "on"}
+            and passed
+            and str(state.get("strategy", "")).upper() == "HYBRID_SEARCH"
+            and not temporal_warnings
+            and not calc_notes
+            and bool(hypothesis_answer.strip())
+        )
+
         if not has_evidence or (len(verifications) > 0 and supported_count == 0):
             final_answer = _build_honest_fallback(chunks, calc_notes)
             decision_label = "HONEST_FALLBACK"
             model_used = "policy_fallback"
+        elif selective_fast_pass:
+            final_answer = hypothesis_answer
+            decision_label = "SELECTIVE_FAST_PASS"
+            model_used = "selective_skip_synthesis"
         else:
             verif_block = "\n".join(
                 f"- {v['claim_id']} [{v['verdict']}]: {v['statement']} (Lý do: {v['reason']})"
@@ -253,6 +273,7 @@ def make_verifier_node(llm: ResilientGeminiLLM | None = None):
             "reason": f"supported={supported_count}, contradicted={contradicted_count}, missing={missing_count}",
             "symbolic_consistent": sym_consistent,
             "symbolic_violated_rules": sym_violated_rules,
+            "prompt_version": prompt_version,
             "model": model_used,
             "latency_ms": round(elapsed_ms, 2),
             "tokens": tokens,
