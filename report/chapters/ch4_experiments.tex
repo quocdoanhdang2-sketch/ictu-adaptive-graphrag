@@ -105,7 +105,7 @@ INV-6 & Telemetry Completeness & Ghi đủ 4 bước trace và độ trễ từn
 \end{enumerate}
 
 \subsection{So sánh chất lượng RAGAS, chi phí và tỷ lệ trích dẫn căn cứ}
-Bảng~\ref{tab:ablation_telemetry} trình bày kết quả tổng hợp đo được trên toàn bộ 900 lượt truy vấn thực tế, kết hợp đánh giá 4 chỉ số \textbf{RAGAS} (\textit{Faithfulness}, \textit{Answer Correctness}, \textit{Context Precision}, \textit{Context Recall}) sử dụng \textbf{Google Gemini} làm \textit{LLM-as-a-Judge} (trên 823/900 bản ghi đã hoàn tất chấm điểm RAGAS trong hạn mức Free Tier: 180/180 cho \texttt{naive\_rag}, \texttt{static\_graph}, \texttt{adaptive\_only}; 177/180 cho \texttt{adaptive\_graph\_no\_verify}; và 106/180 cho \texttt{full\_system}).
+Bảng~\ref{tab:ablation_telemetry} trình bày kết quả tổng hợp đo được trên toàn bộ 900 lượt truy vấn thực tế, kết hợp đánh giá 4 chỉ số \textbf{RAGAS} (\textit{Faithfulness}, \textit{Answer Correctness}, \textit{Context Precision}, \textit{Context Recall}) sử dụng \textbf{Google Gemini} làm \textit{LLM-as-a-Judge} (hoàn tất chấm điểm trên \textbf{892/900 bản ghi -- 99,1\%}: 180/180 cho 4 cấu hình đầu và 172/180 cho \texttt{full\_system}).
 
 \begin{table}[H]
 \centering
@@ -120,24 +120,24 @@ Bảng~\ref{tab:ablation_telemetry} trình bày kết quả tổng hợp đo đ�
 Naive RAG & 0,582 & \textbf{0,526} & \textbf{0,426} & \textbf{0,724} & 98,89\% & \textbf{10,30} & \textbf{2.922} \\
 Static GraphRAG & \textbf{0,606} & 0,463 & 0,336 & 0,598 & \textbf{100,00\%} & 13,20 & 5.828 \\
 Adaptive RAG (No Graph) & 0,506 & 0,385 & 0,279 & 0,531 & \textbf{100,00\%} & 10,79 & 5.380 \\
-Adaptive Graph (No Ver.) & 0,548 & 0,401 & 0,245 & 0,606 & 92,31\% & 12,45 & 6.037 \\
-\textbf{Full System (Ours)} & 0,441 & 0,327 & 0,189 & 0,568 & 98,28\% & 24,78 & 12.531 \\
+Adaptive Graph (No Ver.) & 0,548 & 0,400 & 0,241 & 0,598 & 92,31\% & 12,45 & 6.037 \\
+\textbf{Full System (Ours)} & 0,457 & 0,379 & 0,240 & 0,582 & 98,28\% & 24,78 & 12.531 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{table}[H]
 \centering
-\caption{Kiểm định ý nghĩa thống kê Wilcoxon Signed-Rank Test ($N = 106$ cặp đã chấm RAGAS đồng bộ)}
+\caption{Kiểm định ý nghĩa thống kê Wilcoxon Signed-Rank Test ($N = 172$ cặp đã chấm RAGAS đồng bộ)}
 \label{tab:wilcoxon_tests}
 \begin{tabular}{llcccc}
 \toprule
 \textbf{Cặp so sánh} & \textbf{Chỉ số RAGAS} & \textbf{Statistic} & \textbf{$p$-value} & \textbf{Mean Diff} & \textbf{Ý nghĩa ($p < 0{,}05$)} \\
 \midrule
-\texttt{full\_system} vs \texttt{naive\_rag} & \texttt{faithfulness} & 1281,5 & 0,000333 & $-0{,}1769$ & Có ($p < 0{,}05$) \\
-\texttt{full\_system} vs \texttt{naive\_rag} & \texttt{answer\_correctness} & 1361,0 & 0,000039 & $-0{,}1820$ & Có ($p < 0{,}05$) \\
-\texttt{full\_system} vs \texttt{static\_graph} & \texttt{faithfulness} & 1086,5 & 0,000458 & $-0{,}1859$ & Có ($p < 0{,}05$) \\
-\texttt{full\_system} vs \texttt{static\_graph} & \texttt{answer\_correctness} & 1106,0 & 0,000002 & $-0{,}1751$ & Có ($p < 0{,}05$) \\
+\texttt{full\_system} vs \texttt{naive\_rag} & \texttt{faithfulness} & 3488,5 & 0,000244 & $-0{,}1337$ & Có ($p < 0{,}05$) \\
+\texttt{full\_system} vs \texttt{naive\_rag} & \texttt{answer\_correctness} & 4129,5 & 0,000004 & $-0{,}1458$ & Có ($p < 0{,}05$) \\
+\texttt{full\_system} vs \texttt{static\_graph} & \texttt{faithfulness} & 3237,0 & 0,000271 & $-0{,}1434$ & Có ($p < 0{,}05$) \\
+\texttt{full\_system} vs \texttt{static\_graph} & \texttt{answer\_correctness} & 4651,0 & 0,001603 & $-0{,}0853$ & Có ($p < 0{,}05$) \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -145,7 +145,7 @@ Adaptive Graph (No Ver.) & 0,548 & 0,401 & 0,245 & 0,606 & 92,31\% & 12,45 & 6.0
 Từ Bảng~\ref{tab:ablation_telemetry}, Bảng~\ref{tab:wilcoxon_tests} và các biểu đồ trực quan hóa (Hình~\ref{fig:ablation_bars}, Hình~\ref{fig:ablation_pareto}), có thể rút ra bốn nhận định khoa học khách quan:
 \begin{itemize}
     \item \textbf{Hiệu quả của Đồ thị Tri thức lên độ trung thực (\textit{Faithfulness}):} \texttt{static\_graph} đạt điểm \textit{Faithfulness} cao nhất (\textbf{0,606}) và \textit{Citation Grounding} đạt \textbf{100,00\%}, vượt \texttt{naive\_rag} (0,582), khẳng định việc mở rộng ngữ cảnh có cấu trúc giúp tăng độ trung thực của câu trả lời.
-    \item \textbf{Tác động của tác tử kiểm chứng (\textit{Verifier}) lên độ bám sát trích dẫn:} Khi loại bỏ Verifier (\texttt{adaptive\_graph\_no\_verify}), tỷ lệ trích dẫn có căn cứ (\textit{Citation Grounding Rate}) giảm mạnh từ \textbf{98,28\%} xuống còn \textbf{92,31\%} (giảm 5,97 điểm phần trăm). Đồng thời, cơ chế tự sửa lỗi đạt \texttt{self\_correction\_rate = 2,78\%} (cải thiện định lượng sau vòng retry) và tỷ lệ vượt kiểm chứng cuối đạt \textbf{160/180 câu (88,89\%)}.
+    \item \textbf{Tác động của tác tử kiểm chứng (\textit{Verifier}) lên độ bám sát trích dẫn:} Khi loại bỏ Verifier (\texttt{adaptive\_graph\_no\_verify}), tỷ lệ trích dẫn có căn cứ (\textit{Citation Grounding Rate}) giảm mạnh từ \textbf{98,28\%} xuống còn \textbf{92,31\%} (giảm 5,97 điểm phần trăm). Đồng thời, cơ chế tự sửa lỗi đạt \texttt{self\_correction\_rate = 4,44\%} (cải thiện định lượng sau vòng retry) và tỷ lệ vượt kiểm chứng cuối đạt \textbf{160/180 câu (88,89\%)}.
     \item \textbf{Phân tích nguyên nhân chênh lệch trên chỉ số RAGAS tự động:} Kiểm định Wilcoxon (Bảng~\ref{tab:wilcoxon_tests}) ghi nhận sự khác biệt có ý nghĩa thống kê ($p < 0{,}001$) giữa \texttt{full\_system} và hai đường cơ sở trên thang điểm tự động của RAGAS. Phân tích sâu cho thấy hai nguyên nhân kỹ thuật: (i) việc mở rộng đồ thị 2 bước nạp tối đa 10 ngữ cảnh (gồm cả điều khoản tham chiếu và ngoại lệ) làm giảm điểm \textit{Context Precision} theo từng đoạn của RAGAS; và (ii) câu trả lời của \texttt{full\_system} diễn giải chi tiết đa điều khoản kèm khuyến nghị trung thực (\textit{Honest Guardrail}), dài hơn nhiều so với Ground Truth ngắn gọn 1--2 câu, dẫn tới việc bộ chấm tự động phạt độ dài khi tách mệnh đề.
     \item \textbf{Đánh đổi chi phí -- độ trễ theo độ khó truy vấn:} Trong \texttt{full\_system}, nhóm đơn giản \texttt{simple\_lookup} chỉ tốn trung bình \textbf{18,22 giây} (7.355 token), trong khi nhóm tính toán đa điều kiện \texttt{multi\_condition\_calc} tốn \textbf{30,22 giây} (17.422 token) và nhóm tham chiếu chéo \texttt{cross\_reference} tốn \textbf{27,84 giây} (13.340 token).
 \end{itemize}

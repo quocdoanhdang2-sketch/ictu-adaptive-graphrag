@@ -6,80 +6,74 @@ Tài liệu được trích xuất tự động từ `results/checkpoints/` nh�
 
 ## Case Study 1: Tự kiểm chứng & Sửa sai (Self-Correction via Retry Loop)
 
-- **Mã câu hỏi:** `ICTU_QA_147` | **Nhóm:** `cross_reference`
-- **Câu hỏi:** Theo Khoản 2 Điều 13 Quyết định số 580/QĐ-ĐHCNTT&TT tham chiếu tới Khoản 1 Điều 13, sinh viên bị buộc thôi học do cảnh báo học tập khi vượt quá giới hạn bao nhiêu lần và có quyền bảo lưu kết quả chuyển sang chương trình thấp hơn theo Khoản 3 không?
-- **Ground Truth:** Theo Khoản 1 và Khoản 2 điểm a Điều 13 Quyết định số 580/QĐ-ĐHCNTT&TT, sinh viên bị buộc thôi học khi số lần cảnh báo học tập vượt quá 02 lần liên tiếp hoặc quá 03 lần toàn khóa. Theo Khoản 3 Điều 13, sinh viên thuộc diện bị buộc thôi học theo điểm a, b Khoản 2 được quyền xin xét chuyển sang chương trình đào tạo trình độ thấp hơn hoặc giáo dục thường xuyên tương ứng và được xem xét bảo lưu một phần kết quả học tập đã tích lũy.
-- **Chiến lược Router:** `GRAPH_TRAVERSAL` | **Retry:** `1/2` | **Confidence:** `1.00`
+- **Mã câu hỏi:** `ICTU_QA_038` | **Nhóm:** `multi_condition_calc`
+- **Câu hỏi:** Em là sinh viên năm nhất, đã hoàn thành học kỳ 1 với điểm trung bình chung là 2.5. Em muốn đăng ký học thêm ngành thứ hai không thuộc cơ chế đặc thù và khác ngành chính của em. Em có đủ điều kiện để đăng ký học cùng lúc hai chương trình không?
+- **Ground Truth:** Bạn đủ điều kiện để đăng ký học cùng lúc hai chương trình vì đã kết thúc học kỳ thứ nhất, không thuộc diện xếp hạng học lực yếu (điểm trung bình chung 2.5 > 2.0) và ngành thứ hai thỏa mãn điều kiện khác ngành chính, không áp dụng cơ chế đặc thù.
+- **Chiến lược Router:** `DEEP_HYPOTHESIS` | **Retry:** `1/2` | **Confidence:** `1.00`
 
 ### So sánh định lượng
 | Cấu hình | Faithfulness | Answer Correctness | Latency (s) |
 |---|---:|---:|---:|
-| Naive RAG | 0.667 | 0.998 | 2.90 |
-| Adaptive GraphRAG (No Verifier) | 0.400 | 0.000 | 17.44 |
-| **Full System (Ours)** | 0.000 | 0.000 | 90.94 |
+| Naive RAG | 0.000 | 0.631 | 6.82 |
+| Adaptive GraphRAG (No Verifier) | 0.167 | 0.452 | 8.91 |
+| **Full System (Ours)** | 0.700 | 0.728 | 35.03 |
 
 ### So sánh câu trả lời
-- **Naive RAG:** Theo Khoản 2 Điều 13 của Quyết định số 580/QĐ-ĐHCNTT&TT, sinh viên bị buộc thôi học do cảnh báo học tập khi số lần cảnh báo kết quả học tập vượt quá giới hạn quy định tại Khoản 1 Điều này, cụ thể là vượt quá 02 lần liên tiếp hoặc không quá 03 lần trong toàn khóa học. Ngoài ra, theo Khoản 3 Điều 13 của Quyết định này, trường hợp sinh viên thuộc diện bị buộc thôi học theo điểm a, b Khoản 2 sẽ có quyền xin xét chuyển qua các chương trình đào tạo ở trình độ thấp hơn hoặc chương trình giáo dục thường
-- **No Verifier:** Theo Khoản 2 Điều 13 Quyết định số 580/QĐ-ĐHCNTT&TT, sinh viên bị buộc thôi học khi số lần cảnh báo học tập vượt quá giới hạn theo quy định tại Khoản 1 Điều 13 (cụ thể là không vượt quá 02 lần liên tiếp hoặc không quá 03 lần trong toàn khóa học). Theo Khoản 3 Điều 13 của Quyết định này, sinh viên thuộc diện bị buộc thôi học theo các điểm a, b khoản 2 có quyền xin xét chuyển qua các chương trình đào tạo ở trình độ thấp hơn hoặc chương trình giáo dục thường xuyên tương ứng và được bảo lưu một phần
-- **Full System (Ours):** Theo quy định tại **Quyết định số 580/QĐ-ĐHCNTT&TT**, các vấn đề liên quan đến việc buộc thôi học do cảnh báo học tập và quyền chuyển chương trình đào tạo của sinh viên được quy định cụ thể như sau:
+- **Naive RAG:** Dựa trên các quy chế đào tạo của trường, để đăng ký học cùng lúc hai chương trình, sinh viên năm nhất cần đáp ứng các điều kiện cơ bản sau: (1) Ngành đào tạo chính ở chương trình thứ hai phải khác ngành đào tạo chính ở chương trình thứ nhất [Quyết định Về việc ban hành Quy chế đào tạo đại học và cao đẳng hệ chính quy theo hệ thống tín chỉ - Điều 17, Khoản 2]; (2) Đã kết thúc học kỳ thứ nhất năm học đầu tiên của chương trình thứ nhất [Quyết định Về việc ban hành Quy chế đào tạo đại học và cao đẳn
+- **No Verifier:** Dựa trên các quy định hiện hành tại ICTU, việc sinh viên năm nhất hoàn thành học kỳ 1 với điểm trung bình chung tích lũy 2.5 muốn đăng ký học cùng lúc hai chương trình (không thuộc cơ chế đặc thù) cần thỏa mãn các điều kiện cụ thể. Theo Quyết định 1117/QĐ-ĐHCNTT&TT, sinh viên được phép đăng ký sau khi kết thúc học kỳ thứ nhất năm học đầu tiên và không thuộc diện xếp hạng học lực yếu. Tuy nhiên, các quy định khác như Quyết định 580/QĐ-ĐHCNTT&TT yêu cầu sinh viên phải được xếp trình độ năm thứ hai
+- **Full System (Ours):** Dựa trên quy chế hiện hành của Trường Đại học Công nghệ Thông tin và Truyền thông (ICTU), yêu cầu của bạn đã được kiểm chứng chính xác như sau:
 
-1. **Về giới hạn cảnh báo học tập dẫn đến buộc thôi học:**
-   Sinh viên bị buộc thôi học nếu số lần cảnh báo kết quả học tập vượt quá giới hạn quy định, cụ thể là **vượt quá 02 lần liên tiếp hoặc quá 03 lần trong toàn khóa học** [580/QĐ-ĐHCNTT&TT - Điều 13, Khoản 1 & Khoản 2].
+Sinh viên năm nhất đã hoàn thành học kỳ 1 với điểm trung bình chung học tập là 2.5 **hoàn toàn có đủ điều kiện** để đăng ký học cùng lúc hai chương trình (học thêm ngành thứ hai khác ngành chính và không thuộc cơ chế đặc thù). 
 
-2. **Về quyền chuyển chương trình và bảo lưu kết quả:**
-   Sinh viên bị buộc thôi học do cảnh báo kết quả học tập hoàn toàn **có quyền** xin xét chuyển qua các chương trình đào tạo ở trình độ thấp hơn hoặc chương trình gi
+Cụ thể, các điều kiện bao gồm:
+1. **Về ngành đào tạo:** Ngành đào tạo chính ở chương trình thứ hai phải khác ngành đào tạo chính ở chương trình thứ nhất và chương trình thứ hai không phải là chương trình đào tạo áp dụng cơ chế đặc thù `[1117/QĐ-ĐHCNTT&TT - Điều 16, Khoản 2, điểm a]`.
+2. **Về thời điểm và học lực:** Sinh viên
 
 ---
 
 ## Case Study 2: Hội thoại Đa lượt & Hồ sơ Người dùng (Multi-turn Context)
 
-- **Mã câu hỏi:** `ICTU_QA_170` | **Nhóm:** `multi_turn_context`
-- **Câu hỏi:** Nếu sau khi đăng ký xong mà em thấy quá sức, em được rút bớt học phần đó trong vòng mấy tuần và nếu tự ý bỏ học quá hạn thì bị xử lý thế nào?
-- **Ground Truth:** Theo Khoản 4 Điều 10 Quyết định số 580/QĐ-ĐHCNTT&TT, sinh viên chỉ được rút bớt học phần trong 02 tuần kể từ đầu học kỳ chính (01 tuần đầu học kỳ phụ) và không được dưới mức tín chỉ tối thiểu quy định. Ngoài thời hạn này, học phần vẫn giữ nguyên; nếu sinh viên tự ý bỏ học sẽ phải nhận điểm F.
-- **Chiến lược Router:** `GRAPH_TRAVERSAL` | **Retry:** `0/2` | **Confidence:** `1.00`
-
-### So sánh định lượng
-| Cấu hình | Faithfulness | Answer Correctness | Latency (s) |
-|---|---:|---:|---:|
-| Naive RAG | 0.000 | 0.000 | 4.71 |
-| Adaptive GraphRAG (No Verifier) | 0.000 | 0.000 | 20.75 |
-| **Full System (Ours)** | 0.000 | 0.000 | 14.14 |
-
-### So sánh câu trả lời
-- **Naive RAG:** Theo Quy chế đào tạo của trường, thời hạn để sinh viên rút bớt học phần đã đăng ký tùy thuộc vào từng quy chế áp dụng (ví dụ theo Quy chế tín chỉ chung, thời gian này là từ sau 6 tuần đến không quá 8 tuần đối với học kỳ chính, và từ sau 2 tuần đến không quá 4 tuần đối với học kỳ phụ; hoặc theo một số quy định đặc thù/Đại học Thái Nguyên có mốc thời gian khác như từ sau 2 tuần học kỳ chính và không quá 4 tuần). Ngoài thời hạn quy định trên, học phần vẫn được giữ nguyên trong phiếu đăng ký và nếu 
-- **No Verifier:** Theo các văn bản quy chế đào tạo áp dụng tại hệ thống của Đại học Thái Nguyên và Trường Đại học Công nghệ Thông tin và Truyền thông (ICTU), việc rút bớt học phần đã đăng ký trong học kỳ chính có sự khác biệt tùy theo quyết định cụ thể áp dụng. Theo Quyết định số 135/QĐ-ĐHTN, việc rút bớt học phần chỉ được chấp nhận sau 2 tuần kể từ đầu học kỳ chính và không được muộn quá 4 tuần [135/QĐ-ĐHTN - Điều 11, Khoản 1]. Trong khi đó, theo Quy chế đào tạo theo hệ thống tín chỉ chung, thời hạn này là sau 6
-- **Full System (Ours):** Chào bạn, dưới đây là thông tin tổng hợp về quy định rút bớt học phần tại ICTU dựa trên các văn bản quy chế hiện hành:
-
-### 1. Thời hạn rút bớt học phần
-Thời hạn rút bớt học phần được quy định khác nhau tùy theo văn bản áp dụng cho từng giai đoạn hoặc đối tượng đào tạo cụ thể:
-
-*   **Theo Quyết định 1117/QĐ-ĐHCNTT&TT:** Việc rút bớt học phần được thực hiện sau 2 tuần kể từ đầu học kỳ chính hoặc sau 1 tuần kể từ đầu học kỳ hè `[Quyết định 1117/QĐ-ĐHCNTT&TT - Điều 10, Khoản 1]`.
-*   **Theo Quyết định 135/QĐ-ĐHTN:** Thời hạn rút học phần là từ sau 2 tuần đến không quá 4 tuần đầu học kỳ chính, hoặc sau 1 tuần đến không quá 2 tuần đầu học kỳ hè `[Quyết định 135/QĐ-ĐHTN - Điều 11, Khoản 1]`.
-*   *
-
----
-
-## Case Study 3: Ngoại lệ & Hiệu lực Văn bản (Temporal / Exception Graph Traversal)
-
-- **Mã câu hỏi:** `ICTU_QA_074` | **Nhóm:** `exception_temporal`
-- **Câu hỏi:** Ngoài việc cử chuyên gia tham gia giảng dạy và hướng dẫn thực hành, doanh nghiệp có phải thực hiện thêm nghĩa vụ nào khác đối với sinh viên theo học tại doanh nghiệp không?
-- **Ground Truth:** Ngoài việc cử chuyên gia giảng dạy và hướng dẫn, doanh nghiệp còn có trách nhiệm phối hợp với nhà trường quản lý sinh viên theo học các học phần tại doanh nghiệp và tổ chức các khóa đào tạo bồi dưỡng, cập nhật kiến thức, kỹ năng cần thiết cho đội ngũ cán bộ của hai bên.
+- **Mã câu hỏi:** `ICTU_QA_100` | **Nhóm:** `multi_turn_context`
+- **Câu hỏi:** Vậy với hệ của em thì quy định này có áp dụng không?
+- **Ground Truth:** Có, quy định này áp dụng đối với sinh viên các khóa đào tạo đại học hệ chính quy theo hệ thống học chế tín chỉ áp dụng cơ chế đặc thù tại Trường Đại học Công nghệ Thông tin và Truyền thông.
 - **Chiến lược Router:** `HYBRID_SEARCH` | **Retry:** `0/2` | **Confidence:** `1.00`
 
 ### So sánh định lượng
 | Cấu hình | Faithfulness | Answer Correctness | Latency (s) |
 |---|---:|---:|---:|
-| Naive RAG | 0.083 | 0.338 | 13.79 |
-| Adaptive GraphRAG (No Verifier) | 1.000 | 0.488 | 16.53 |
-| **Full System (Ours)** | 0.000 | 0.000 | 59.06 |
+| Naive RAG | 0.000 | 0.216 | 22.43 |
+| Adaptive GraphRAG (No Verifier) | 0.667 | 0.600 | 9.03 |
+| **Full System (Ours)** | 0.667 | 0.725 | 16.08 |
 
 ### So sánh câu trả lời
-- **Naive RAG:** Ngoài việc cử chuyên gia tham gia giảng dạy và hướng dẫn thực hành, theo quy định của nhà trường, doanh nghiệp còn phải thực hiện nhiều nghĩa vụ khác đối với sinh viên và nhà trường trong quá trình phối hợp đào tạo. Cụ thể, doanh nghiệp có trách nhiệm chia sẻ cơ sở vật chất, trang thiết bị phần cứng, phần mềm để phục vụ học tập và giảng dạy [1117/QĐ-ĐHCNTT&TT - Điều 3, Khoản 2]; tham gia đánh giá kết quả học tập và thực hiện nhiệm vụ đào tạo theo kế hoạch [1117/QĐ-ĐHCNTT&TT - Điều 3, Khoản 2]; p
-- **No Verifier:** Theo quy định của Trường Đại học Công nghệ Thông tin và Truyền thông (ICTU), ngoài việc cử chuyên gia tham gia giảng dạy và hướng dẫn thực hành, doanh nghiệp còn có nhiều nghĩa vụ quan trọng khác trong quá trình phối hợp đào tạo và tiếp nhận sinh viên thực tập. Cụ thể, doanh nghiệp phải chia sẻ cơ sở vật chất, trang thiết bị phần cứng và phần mềm để phục vụ học tập; phối hợp quản lý sinh viên; tổ chức các khóa đào tạo bồi dưỡng kiến thức cho cán bộ hai bên; cam kết tạo điều kiện tuyển dụng sinh 
-- **Full System (Ours):** Chào bạn, với tư cách là Tổng Kiểm Chứng Viên Pháp Lý của ICTU, tôi xin giải đáp thắc mắc của bạn như sau:
+- **Naive RAG:** Việc quy định có áp dụng cho hệ đào tạo của sinh viên hay không phụ thuộc hoàn toàn vào lĩnh vực cụ thể của văn bản quy chế và hệ đào tạo mà sinh viên đang theo học. Đối với hoạt động ngoại khóa, quy định áp dụng cho sinh viên đại học hệ chính quy học tập trung tại Trường [113/QĐ-ĐHCNTT&TT - Điều 1, Khoản 2]. Đối với chính sách học bổng, quy định áp dụng cho sinh viên đại học hệ chính quy trong thời gian đào tạo chuẩn, đồng thời loại trừ sinh viên học hình thức vừa làm vừa học, từ xa và liên thô
+- **No Verifier:** Quy định đào tạo trình độ đại học áp dụng cơ chế đặc thù tại Trường Đại học Công nghệ Thông tin và Truyền thông (ban hành kèm theo Quyết định số 1117/QĐ-ĐHCNTT&TT) áp dụng cho sinh viên các khóa đào tạo đại học hệ chính quy theo hệ thống học chế tín chỉ áp dụng cơ chế đặc thù tại Trường. Do đó, sinh viên khóa K20 thuộc hệ cơ chế đặc thù này nằm trong phạm vi đối tượng áp dụng của quy định nêu trên.
+- **Full System (Ours):** Quy chế đào tạo theo cơ chế đặc thù **có áp dụng** đối với sinh viên hệ cơ chế đặc thù (bao gồm sinh viên khóa K20) tại Trường Đại học Công nghệ Thông tin và Truyền thông (ICTU). 
 
-Theo quy định của Trường Đại học Công nghệ Thông tin và Truyền thông (ICTU), ngoài việc cử chuyên gia tham gia giảng dạy và hướng dẫn thực hành, doanh nghiệp còn có các nghĩa vụ phối hợp quan trọng sau đây:
+Theo quy định, quy chế này áp dụng đối với sinh viên các khóa đào tạo đại học hệ chính quy theo hệ thống học chế tín chỉ áp dụng cơ chế đặc thù tại Trường [Quyết định số 1117/QĐ-ĐHCNTT&TT - Điều 1, Khoản 2].
 
-**1. Đối với công tác đào tạo và phối hợp chung:**
-*   **Chia sẻ nguồn lực:** Doanh nghiệp có trách nhiệm chia sẻ cơ sở vật chất, trang thiết bị phần cứng và phần mềm để phục vụ quá trình học tập, giảng dạy nhằm nâng cao kỹ năng thực hành cho sinh viên `[1117/QĐ-ĐHCNTT&TT - Điều 3, Khoản 2, điểm b]`.
-*   **Quản lý và bồi dưỡng:** Phối hợp với nhà trường trong việc quản lý sinh viên
+---
+
+## Case Study 3: Ngoại lệ & Hiệu lực Văn bản (Temporal / Exception Graph Traversal)
+
+- **Mã câu hỏi:** `ICTU_QA_179` | **Nhóm:** `exception_temporal`
+- **Câu hỏi:** Quyết định số 1175/QĐ-ĐHCNTT&TT ngày 30/10/2017 về công tác thực tập tốt nghiệp thay thế cho quyết định cũ nào của Trường ĐH CNTT&TT?
+- **Ground Truth:** Theo Điều 2 Quyết định số 1175/QĐ-ĐHCNTT&TT ngày 30/10/2017, Quyết định này có hiệu lực kể từ ngày ký và thay thế cho Quyết định số 739/QĐ-ĐHCNTT&TT ngày 27/9/2016 của Hiệu trưởng Trường Đại học Công nghệ Thông tin và Truyền thông.
+- **Chiến lược Router:** `HYBRID_SEARCH` | **Retry:** `0/2` | **Confidence:** `1.00`
+
+### So sánh định lượng
+| Cấu hình | Faithfulness | Answer Correctness | Latency (s) |
+|---|---:|---:|---:|
+| Naive RAG | 0.000 | 0.221 | 2.13 |
+| Adaptive GraphRAG (No Verifier) | 1.000 | 0.221 | 8.75 |
+| **Full System (Ours)** | 0.000 | 0.000 | 6.31 |
+
+### So sánh câu trả lời
+- **Naive RAG:** Dựa trên các văn bản quy chế và quyết định của Trường Đại học Công nghệ Thông tin và Truyền thông, hiện tại không có dữ liệu văn bản nào trong hệ thống đề cập đến Quyết định số 1175/QĐ-Trường Đại học Công nghệ Thông tin và Truyền thông ngày 30/10/2017 về công tác thực tập tốt nghiệp thay thế cho quyết định cũ nào. Các tài liệu được truy xuất chỉ bao gồm các quyết định khác như Quyết định số 256/QĐ-ĐHCNTT&TT thay thế Quyết định số 862/QĐ-ĐHCNTT&TT và Quyết định số 112/QĐ-ĐHCNTT&TT thay thế Quyết 
+- **No Verifier:** Dựa trên các văn bản quy chế và quyết định được truy xuất từ hệ thống, hiện tại không có dữ liệu hoặc điều khoản nào trong các đoạn trích đề cập đến việc Quyết định số 1175/QĐ-ĐHCNTT&TT ngày 30/10/2017 về công tác thực tập tốt nghiệp thay thế cho quyết định nào trước đó của Trường Đại học Công nghệ Thông tin và Truyền thông Thái Nguyên.
+- **Full System (Ours):** Dựa trên kết quả tra cứu các văn bản quy chế hiện có trong hệ thống dữ liệu của Trường Đại học Công nghệ Thông tin và Truyền thông (ICTU), tôi xin phản hồi câu hỏi của bạn như sau:
+
+Hiện tại, hệ thống **không có bằng chứng hoặc thông tin xác nhận** Quyết định số 1175/QĐ-ĐHCNTT&TT ngày 30/10/2017 thay thế cho văn bản quy định nào trước đó. Các tài liệu được truy xuất liên quan đến Quyết định 1175 chỉ bao gồm các mẫu biểu phục vụ công tác thực tập tốt nghiệp và các điều khoản về cam kết hợp tác, không chứa nội dung bãi bỏ hoặc thay thế văn bản cũ `[1175/QĐ-ĐHCNTT&TT - Điều 5, Khoản 1]`.
+
+**Lưu ý cho sinh viên:**
+*   Nếu bạn cần xác minh chính xác về lịch sử ban hành hoặc hiệu lực của văn bản n
