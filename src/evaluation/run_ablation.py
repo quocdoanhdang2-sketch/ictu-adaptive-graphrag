@@ -24,6 +24,7 @@ Metrics computed:
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import logging
 import os
@@ -35,7 +36,7 @@ from typing import Any
 import pandas as pd
 from datasets import Dataset
 from dotenv import load_dotenv
-from langchain_openai import ChatOpenAI, OpenAIEmbeddings
+from langchain_google_genai import ChatGoogleGenerativeAI, GoogleGenerativeAIEmbeddings
 from scipy.stats import wilcoxon
 
 from src.agents.state import AblationMode
@@ -159,14 +160,28 @@ def compute_ablation_by_category(records_by_mode: dict[str, list[dict[str, Any]]
         for cat in ordered_cats:
             items = by_cat[cat]
             n = len(items)
+            scored_items = [i for i in items if _is_ragas_scored(i)]
+            n_sc = max(len(scored_items), 1)
             rows.append(
                 {
                     "mode": mode,
                     "category": cat,
-                    "faithfulness": round(sum(float(i.get("faithfulness", 0.0)) for i in items) / n, 4),
-                    "answer_correctness": round(sum(float(i.get("answer_correctness", 0.0)) for i in items) / n, 4),
-                    "context_precision": round(sum(float(i.get("context_precision", 0.0)) for i in items) / n, 4),
-                    "context_recall": round(sum(float(i.get("context_recall", 0.0)) for i in items) / n, 4),
+                    "faithfulness": round(sum(float(i.get("faithfulness", 0.0)) for i in scored_items) / n_sc, 4)
+                    if scored_items
+                    else 0.0,
+                    "answer_correctness": round(
+                        sum(float(i.get("answer_correctness", 0.0)) for i in scored_items) / n_sc, 4
+                    )
+                    if scored_items
+                    else 0.0,
+                    "context_precision": round(
+                        sum(float(i.get("context_precision", 0.0)) for i in scored_items) / n_sc, 4
+                    )
+                    if scored_items
+                    else 0.0,
+                    "context_recall": round(sum(float(i.get("context_recall", 0.0)) for i in scored_items) / n_sc, 4)
+                    if scored_items
+                    else 0.0,
                     "avg_latency_sec": round(sum(float(i.get("latency_sec", 0.0)) for i in items) / n, 3),
                     "avg_tokens": round(sum(float(i.get("total_tokens", 0.0)) for i in items) / n, 1),
                     "num_samples": n,
@@ -401,18 +416,40 @@ def bootstrap_ci_95(
     }
 
 
+GEMINI_JUDGE_FALLBACK_MODELS: tuple[str, ...] = (
+    "gemini-3.5-flash-lite",
+    "gemini-3.5-flash",
+    "gemini-3.6-flash",
+    "gemini-3.1-flash-lite",
+    "gemini-3.7-flash",
+)
+RAGAS_BATCH_SIZE = 5
+_EXHAUSTED_JUDGE_MODELS: set[str] = set()
+
+
+def _resolve_gemini_judge_candidates() -> list[str]:
+    primary = os.getenv("GEMINI_JUDGE_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
+    candidates: list[str] = []
+    for model_name in (primary, *GEMINI_JUDGE_FALLBACK_MODELS):
+        if model_name not in candidates and model_name not in _EXHAUSTED_JUDGE_MODELS:
+            candidates.append(model_name)
+    return candidates
+
+
 def evaluate_mode_with_ragas(records: list[dict[str, Any]]) -> tuple[dict[str, float], list[dict[str, float]]]:
-    """Run RAGAS evaluation using OpenAI as independent LLM-as-a-Judge.
+    """Run RAGAS evaluation using Google Gemini as LLM-as-a-Judge with model fallback.
 
     Returns ``(mean_metrics_dict, per_sample_metrics_list)``.
     """
     load_dotenv()
-    judge_model = os.getenv("OPENAI_JUDGE_MODEL", "gpt-4o-mini").strip() or "gpt-4o-mini"
-    openai_key = os.getenv("OPENAI_API_KEY", "").strip()
-    if not openai_key:
-        raise RuntimeError("OPENAI_API_KEY is required for independent RAGAS Judge evaluation.")
+    google_key = os.getenv("GOOGLE_API_KEY", "").strip()
+    if not google_key:
+        raise RuntimeError("GOOGLE_API_KEY is required for Google Gemini RAGAS Judge evaluation.")
+    embedding_model = os.getenv("EMBEDDING_MODEL", "models/gemini-embedding-001").strip() or "models/gemini-embedding-001"
+    if not embedding_model.startswith("models/"):
+        embedding_model = f"models/{embedding_model}"
 
-    from pydantic import SecretStr
+    from ragas import RunConfig
     from ragas import evaluate as ragas_evaluate
     from ragas.embeddings import LangchainEmbeddingsWrapper
     from ragas.llms import LangchainLLMWrapper
@@ -432,33 +469,78 @@ def evaluate_mode_with_ragas(records: list[dict[str, Any]]) -> tuple[dict[str, f
         }
     )
 
-    judge_llm = LangchainLLMWrapper(ChatOpenAI(model=judge_model, temperature=0.0, api_key=SecretStr(openai_key)))
-    judge_emb = LangchainEmbeddingsWrapper(OpenAIEmbeddings(api_key=SecretStr(openai_key)))
+    candidates = _resolve_gemini_judge_candidates()
+    if not candidates:
+        raise RuntimeError("ALL_GEMINI_JUDGE_MODELS_EXHAUSTED: 429 RESOURCE_EXHAUSTED across all Gemini models.")
 
-    result: Any = ragas_evaluate(
-        dataset=dataset,
-        metrics=[faithfulness, answer_correctness, context_precision, context_recall],
-        llm=judge_llm,
-        embeddings=judge_emb,
+    judge_emb = LangchainEmbeddingsWrapper(
+        GoogleGenerativeAIEmbeddings(model=embedding_model, google_api_key=google_key)  # type: ignore[call-arg]
     )
-    df = result.to_pandas().fillna(0.0)
-    per_sample: list[dict[str, float]] = []
-    for _, row in df.iterrows():
-        per_sample.append(
-            {
-                "faithfulness": round(float(row["faithfulness"]), 4),
-                "answer_correctness": round(float(row["answer_correctness"]), 4),
-                "context_precision": round(float(row["context_precision"]), 4),
-                "context_recall": round(float(row["context_recall"]), 4),
+    run_cfg = RunConfig(max_workers=2, max_retries=3, timeout=90)
+    last_err: Exception | None = None
+
+    for cand_model in candidates:
+        logger.info("[RAGAS-Gemini] Scoring %d record(s) with judge=%s, emb=%s", len(records), cand_model, embedding_model)
+        try:
+            judge_llm = LangchainLLMWrapper(
+                ChatGoogleGenerativeAI(
+                    model=cand_model,
+                    temperature=0.0,
+                    google_api_key=google_key,  # type: ignore[arg-type]
+                    max_retries=2,
+                )
+            )
+            result: Any = ragas_evaluate(
+                dataset=dataset,
+                metrics=[faithfulness, answer_correctness, context_precision, context_recall],
+                llm=judge_llm,
+                embeddings=judge_emb,
+                run_config=run_cfg,
+                raise_exceptions=False,
+            )
+            df = result.to_pandas().fillna(0.0)
+            per_sample: list[dict[str, float]] = []
+            for _, row in df.iterrows():
+                per_sample.append(
+                    {
+                        "faithfulness": round(float(row["faithfulness"]), 4),
+                        "answer_correctness": round(float(row["answer_correctness"]), 4),
+                        "context_precision": round(float(row["context_precision"]), 4),
+                        "context_recall": round(float(row["context_recall"]), 4),
+                    }
+                )
+            has_nonzero = any(
+                any(sc[k] > 0.0 for k in ("faithfulness", "answer_correctness", "context_precision", "context_recall"))
+                for sc in per_sample
+            )
+            if not has_nonzero:
+                logger.warning(
+                    "[RAGAS-Gemini] Model %s returned all-zero scores for batch (%d items) — likely 404/429; rotating.",
+                    cand_model,
+                    len(records),
+                )
+                _EXHAUSTED_JUDGE_MODELS.add(cand_model)
+                continue
+
+            means = {
+                "faithfulness": round(float(df["faithfulness"].mean()), 4),
+                "answer_correctness": round(float(df["answer_correctness"].mean()), 4),
+                "context_precision": round(float(df["context_precision"].mean()), 4),
+                "context_recall": round(float(df["context_recall"].mean()), 4),
             }
-        )
-    means = {
-        "faithfulness": round(float(df["faithfulness"].mean()), 4),
-        "answer_correctness": round(float(df["answer_correctness"].mean()), 4),
-        "context_precision": round(float(df["context_precision"].mean()), 4),
-        "context_recall": round(float(df["context_recall"].mean()), 4),
-    }
-    return means, per_sample
+            return means, per_sample
+        except Exception as exc:
+            last_err = exc
+            err_msg = str(exc).upper()
+            if "404" in err_msg or "NOT_FOUND" in err_msg or "429" in err_msg or "RESOURCE_EXHAUSTED" in err_msg:
+                logger.warning("[RAGAS-Gemini] Model %s unavailable/exhausted (%s); rotating.", cand_model, str(exc)[:160])
+                _EXHAUSTED_JUDGE_MODELS.add(cand_model)
+                continue
+            raise
+
+    raise RuntimeError(
+        f"ALL_GEMINI_JUDGE_MODELS_EXHAUSTED: 429 RESOURCE_EXHAUSTED across all Gemini models (last_err={last_err})."
+    )
 
 
 def export_latex_table(df: pd.DataFrame, tex_path: Path) -> str:
@@ -483,7 +565,7 @@ def export_latex_table(df: pd.DataFrame, tex_path: Path) -> str:
     lines = [
         r"\begin{table}[htbp]",
         r"\centering",
-        r"\caption{Ablation Study Results on ICTU Regulations QA Benchmark (Judge: OpenAI GPT-4o-mini)}",
+        r"\caption{Ablation Study Results on ICTU Regulations QA Benchmark (Judge: Google Gemini)}",
         r"\label{tab:ablation_results}",
         r"\begin{tabular}{lcccccc}",
         r"\toprule",
@@ -515,6 +597,7 @@ def run_ablation_study(
     limit: int = 0,
     skip_ragas: bool = False,
     router_mode: str = "llm",
+    aggregate_only: bool = False,
 ) -> pd.DataFrame:
     eval_items = load_eval_dataset(dataset_path, limit=limit)
     active_modes = modes or ABLATION_MODES
@@ -540,6 +623,7 @@ def run_ablation_study(
             results_dir=results_dir,
             ckpt_dir=ckpt_dir,
             skip_ragas=skip_ragas,
+            aggregate_only=aggregate_only,
         )
     finally:
         for env_key, prev_val in prev_env.items():
@@ -555,6 +639,7 @@ def _run_ablation_study_body(
     results_dir: Path,
     ckpt_dir: Path,
     skip_ragas: bool,
+    aggregate_only: bool = False,
 ) -> pd.DataFrame:
     summary_rows: list[dict[str, Any]] = []
     records_by_mode: dict[str, list[dict[str, Any]]] = {}
@@ -562,7 +647,15 @@ def _run_ablation_study_body(
     consecutive_failures = 0
     newly_completed = 0
 
-    with Neo4jClient() as neo4j:
+    needs_neo4j = any(
+        any(item["id"] not in load_checkpoint(ckpt_dir / f"{mode}.jsonl") for item in eval_items)
+        for mode in active_modes
+    )
+    neo4j_ctx: Any = Neo4jClient() if needs_neo4j else contextlib.nullcontext(None)
+    if not needs_neo4j:
+        logger.info("All %d x %d records already cached in checkpoints — skipping Neo4j connection.", len(eval_items), len(active_modes))
+
+    with neo4j_ctx as neo4j:
         for mode in active_modes:
             ckpt_path = ckpt_dir / f"{mode}.jsonl"
             done_map = load_checkpoint(ckpt_path)
@@ -658,7 +751,7 @@ def _run_ablation_study_body(
                         len(eval_items),
                     )
 
-            if skip_ragas:
+            if skip_ragas and not aggregate_only:
                 ragas_means = {
                     "faithfulness": 0.0,
                     "answer_correctness": 0.0,
@@ -669,55 +762,95 @@ def _run_ablation_study_body(
                     for metric_k, metric_v in ragas_means.items():
                         rec.setdefault(metric_k, metric_v)
             else:
-                unscored = [r for r in mode_records if not _is_ragas_scored(r)]
-                if unscored:
-                    logger.info(
-                        "[RAGAS] Mode=%s | scoring %d/%d unscored records (skipping %d already scored)",
-                        mode,
-                        len(unscored),
-                        len(mode_records),
-                        len(mode_records) - len(unscored),
-                    )
-                    _, per_sample = evaluate_mode_with_ragas(unscored)
-                    for rec, sc in zip(unscored, per_sample, strict=True):
-                        rec.update(sc)
-                        rec["ragas_scored"] = any(
-                            float(sc.get(k, 0.0)) > 0.0
-                            for k in (
-                                "faithfulness",
-                                "answer_correctness",
-                                "context_precision",
-                                "context_recall",
-                            )
+                if not aggregate_only:
+                    unscored = [r for r in mode_records if not _is_ragas_scored(r)]
+                    if unscored:
+                        logger.info(
+                            "[RAGAS] Mode=%s | scoring %d/%d unscored records in batches of %d (skipping %d already scored)",
+                            mode,
+                            len(unscored),
+                            len(mode_records),
+                            RAGAS_BATCH_SIZE,
+                            len(mode_records) - len(unscored),
                         )
-                    save_checkpoint_all(ckpt_path, mode_records)
-                else:
-                    logger.info(
-                        "[RAGAS] Mode=%s | all %d records already scored in checkpoint — skipping OpenAI Judge.",
-                        mode,
-                        len(mode_records),
-                    )
-                n_rec = max(len(mode_records), 1)
-                ragas_means = {
-                    "faithfulness": round(sum(float(r.get("faithfulness", 0.0)) for r in mode_records) / n_rec, 4),
-                    "answer_correctness": round(
-                        sum(float(r.get("answer_correctness", 0.0)) for r in mode_records) / n_rec, 4
-                    ),
-                    "context_precision": round(
-                        sum(float(r.get("context_precision", 0.0)) for r in mode_records) / n_rec, 4
-                    ),
-                    "context_recall": round(
-                        sum(float(r.get("context_recall", 0.0)) for r in mode_records) / n_rec, 4
-                    ),
-                }
+                        for start in range(0, len(unscored), RAGAS_BATCH_SIZE):
+                            batch = unscored[start : start + RAGAS_BATCH_SIZE]
+                            try:
+                                _, per_sample = evaluate_mode_with_ragas(batch)
+                            except Exception as exc:
+                                err_u = str(exc).upper()
+                                if (
+                                    "429" in err_u
+                                    or "RESOURCE_EXHAUSTED" in err_u
+                                    or "ALL_GEMINI_JUDGE_MODELS_EXHAUSTED" in err_u
+                                ):
+                                    save_checkpoint_all(ckpt_path, mode_records)
+                                    msg = (
+                                        f"[RAGAS CIRCUIT BREAKER] Hết hạn mức toàn bộ model Gemini Judge tại "
+                                        f"mode={mode} (đã lưu an toàn {sum(1 for r in mode_records if _is_ragas_scored(r))}/{len(mode_records)} câu). "
+                                        f"Dừng tiến trình an toàn."
+                                    )
+                                    logger.error(msg)
+                                    print(msg, flush=True)
+                                    raise SystemExit(2) from exc
+                                raise
+                            for rec, sc in zip(batch, per_sample, strict=True):
+                                rec.update(sc)
+                                rec["ragas_scored"] = any(
+                                    float(sc.get(k, 0.0)) > 0.0
+                                    for k in (
+                                        "faithfulness",
+                                        "answer_correctness",
+                                        "context_precision",
+                                        "context_recall",
+                                    )
+                                )
+                            save_checkpoint_all(ckpt_path, mode_records)
+                            done_now = sum(1 for r in mode_records if _is_ragas_scored(r))
+                            logger.info(
+                                "[RAGAS] Mode=%s | checkpoint saved (%d/%d scored)",
+                                mode,
+                                done_now,
+                                len(mode_records),
+                            )
+                    else:
+                        logger.info(
+                            "[RAGAS] Mode=%s | all %d records already scored in checkpoint — skipping Google Gemini Judge.",
+                            mode,
+                            len(mode_records),
+                        )
+                scored_recs = [r for r in mode_records if _is_ragas_scored(r)]
+                n_rec = max(len(scored_recs), 1)
+                ragas_means = (
+                    {
+                        "faithfulness": round(sum(float(r.get("faithfulness", 0.0)) for r in scored_recs) / n_rec, 4),
+                        "answer_correctness": round(
+                            sum(float(r.get("answer_correctness", 0.0)) for r in scored_recs) / n_rec, 4
+                        ),
+                        "context_precision": round(
+                            sum(float(r.get("context_precision", 0.0)) for r in scored_recs) / n_rec, 4
+                        ),
+                        "context_recall": round(
+                            sum(float(r.get("context_recall", 0.0)) for r in scored_recs) / n_rec, 4
+                        ),
+                    }
+                    if scored_recs
+                    else {
+                        "faithfulness": 0.0,
+                        "answer_correctness": 0.0,
+                        "context_precision": 0.0,
+                        "context_recall": 0.0,
+                    }
+                )
 
             records_by_mode[mode] = mode_records
             avg_lat = round(sum(r["latency_sec"] for r in mode_records) / max(len(mode_records), 1), 3)
             avg_tok = round(sum(r["total_tokens"] for r in mode_records) / max(len(mode_records), 1), 1)
             r_acc = compute_router_accuracy(mode_records)
             cite_rate = compute_citation_grounding_rate(mode_records)
-            faith_ci = bootstrap_ci_95([float(r.get("faithfulness", 0.0)) for r in mode_records])
-            corr_ci = bootstrap_ci_95([float(r.get("answer_correctness", 0.0)) for r in mode_records])
+            ci_source = [r for r in mode_records if _is_ragas_scored(r)] or mode_records
+            faith_ci = bootstrap_ci_95([float(r.get("faithfulness", 0.0)) for r in ci_source])
+            corr_ci = bootstrap_ci_95([float(r.get("answer_correctness", 0.0)) for r in ci_source])
 
             summary_rows.append(
                 {
@@ -752,7 +885,13 @@ def _run_ablation_study_body(
         for baseline in ("naive_rag", "static_graph"):
             if baseline in records_by_mode:
                 base_map = {r["id"]: r for r in records_by_mode[baseline]}
-                aligned = [(r, base_map[r["id"]]) for r in full_recs if r["id"] in base_map]
+                aligned = [
+                    (r, base_map[r["id"]])
+                    for r in full_recs
+                    if r["id"] in base_map and _is_ragas_scored(r) and _is_ragas_scored(base_map[r["id"]])
+                ]
+                if not aligned:
+                    aligned = [(r, base_map[r["id"]]) for r in full_recs if r["id"] in base_map]
                 wilcoxon_report[f"full_system_vs_{baseline}"] = {
                     "faithfulness": run_wilcoxon_comparison(
                         [float(a.get("faithfulness", 0.0)) for a, _ in aligned],
@@ -796,7 +935,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--dataset", type=Path, default=Path("data/eval_dataset/ictu_qa_draft.jsonl"))
     parser.add_argument("--results-dir", type=Path, default=Path("results"))
     parser.add_argument("--limit", type=int, default=0, help="Optional cap on questions (0 = all).")
-    parser.add_argument("--skip-ragas", action="store_true", help="Collect telemetry only without OpenAI Judge calls.")
+    parser.add_argument("--skip-ragas", action="store_true", help="Collect telemetry only without Judge calls.")
+    parser.add_argument(
+        "--aggregate-only",
+        action="store_true",
+        help="Aggregate existing RAGAS-scored checkpoints without invoking additional Judge calls.",
+    )
     parser.add_argument(
         "--router-mode",
         type=str,
@@ -815,6 +959,7 @@ def main() -> None:
         limit=args.limit,
         skip_ragas=args.skip_ragas,
         router_mode=args.router_mode,
+        aggregate_only=args.aggregate_only,
     )
     print(df.to_string(index=False))
 

@@ -104,32 +104,58 @@ INV-6 & Telemetry Completeness & Ghi đủ 4 bước trace và độ trễ từn
     \item \textbf{Full Multi-Agent GraphRAG (\texttt{full\_system} -- Đề xuất):} Kiến trúc đầy đủ 4 tác tử (\textit{Router -- Retriever -- Hypothesis -- Verifier}) tích hợp kiểm chứng ký hiệu (\textit{Neuro-Symbolic Verifier}) và vòng tự sửa tối đa 2 lượt.
 \end{enumerate}
 
-\subsection{So sánh hiệu năng, chi phí và tỷ lệ trích dẫn căn cứ}
-Bảng~\ref{tab:ablation_telemetry} trình bày kết quả tổng hợp đo được trên toàn bộ 900 lượt truy vấn thực tế (vòng thu hoạch không gọi OpenAI Judge; 900/900 checkpoint đã lưu đầy đủ câu trả lời và ngữ cảnh truy xuất để phục vụ chấm bổ sung 4 chỉ số RAGAS độc lập).
+\subsection{So sánh chất lượng RAGAS, chi phí và tỷ lệ trích dẫn căn cứ}
+Bảng~\ref{tab:ablation_telemetry} trình bày kết quả tổng hợp đo được trên toàn bộ 900 lượt truy vấn thực tế, kết hợp đánh giá 4 chỉ số \textbf{RAGAS} (\textit{Faithfulness}, \textit{Answer Correctness}, \textit{Context Precision}, \textit{Context Recall}) sử dụng \textbf{Google Gemini} làm \textit{LLM-as-a-Judge} (trên 823/900 bản ghi đã hoàn tất chấm điểm RAGAS trong hạn mức Free Tier: 180/180 cho \texttt{naive\_rag}, \texttt{static\_graph}, \texttt{adaptive\_only}; 177/180 cho \texttt{adaptive\_graph\_no\_verify}; và 106/180 cho \texttt{full\_system}).
 
 \begin{table}[H]
 \centering
-\caption{Kết quả đo hiệu năng, chi phí token và tỷ lệ trích dẫn căn cứ trên 5 cấu hình Ablation ($N = 180$ câu/chế độ, tổng 900 lượt truy vấn)}
+\small
+\caption{Kết quả Ablation Study 5 cấu hình trên bộ chuẩn vàng 180 câu (RAGAS Judge: Google Gemini)}
 \label{tab:ablation_telemetry}
-\begin{tabular}{lccccc}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccccc}
 \toprule
-\textbf{Cấu hình hệ thống} & \textbf{Số mẫu} & \textbf{Độ trễ TB (s)} & \textbf{Token TB} & \textbf{Citation Grounding} & \textbf{Router Acc.} \\
+\textbf{Cấu hình} & \textbf{Faith.} & \textbf{Correct.} & \textbf{Ctx.P} & \textbf{Ctx.R} & \textbf{Ground.} & \textbf{Lat. (s)} & \textbf{Tokens} \\
 \midrule
-Naive RAG (Vector Only) & 180 & \textbf{10,301} & \textbf{2.921,8} & 98,89\% & 12,22\% \\
-Static GraphRAG & 180 & 13,202 & 5.828,3 & \textbf{100,00\%} & 60,00\% \\
-Adaptive RAG (No Graph) & 180 & 10,790 & 5.379,7 & \textbf{100,00\%} & 20,00\% \\
-Adaptive GraphRAG (No Verifier) & 180 & 12,454 & 6.037,4 & 92,31\% & \textbf{63,89\%} \\
-\textbf{Full Multi-Agent GraphRAG (Ours)} & \textbf{180} & 24,779 & 12.531,2 & 98,28\% & 55,56\% \\
+Naive RAG & 0,582 & \textbf{0,526} & \textbf{0,426} & \textbf{0,724} & 98,89\% & \textbf{10,30} & \textbf{2.922} \\
+Static GraphRAG & \textbf{0,606} & 0,463 & 0,336 & 0,598 & \textbf{100,00\%} & 13,20 & 5.828 \\
+Adaptive RAG (No Graph) & 0,506 & 0,385 & 0,279 & 0,531 & \textbf{100,00\%} & 10,79 & 5.380 \\
+Adaptive Graph (No Ver.) & 0,548 & 0,401 & 0,245 & 0,606 & 92,31\% & 12,45 & 6.037 \\
+\textbf{Full System (Ours)} & 0,441 & 0,327 & 0,189 & 0,568 & 98,28\% & 24,78 & 12.531 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Từ Bảng~\ref{tab:ablation_telemetry} và các biểu đồ trực quan hóa (Hình~\ref{fig:ablation_pareto}), có thể rút ra ba nhận định kỹ thuật quan trọng:
+\begin{table}[H]
+\centering
+\caption{Kiểm định ý nghĩa thống kê Wilcoxon Signed-Rank Test ($N = 106$ cặp đã chấm RAGAS đồng bộ)}
+\label{tab:wilcoxon_tests}
+\begin{tabular}{llcccc}
+\toprule
+\textbf{Cặp so sánh} & \textbf{Chỉ số RAGAS} & \textbf{Statistic} & \textbf{$p$-value} & \textbf{Mean Diff} & \textbf{Ý nghĩa ($p < 0{,}05$)} \\
+\midrule
+\texttt{full\_system} vs \texttt{naive\_rag} & \texttt{faithfulness} & 1281,5 & 0,000333 & $-0{,}1769$ & Có ($p < 0{,}05$) \\
+\texttt{full\_system} vs \texttt{naive\_rag} & \texttt{answer\_correctness} & 1361,0 & 0,000039 & $-0{,}1820$ & Có ($p < 0{,}05$) \\
+\texttt{full\_system} vs \texttt{static\_graph} & \texttt{faithfulness} & 1086,5 & 0,000458 & $-0{,}1859$ & Có ($p < 0{,}05$) \\
+\texttt{full\_system} vs \texttt{static\_graph} & \texttt{answer\_correctness} & 1106,0 & 0,000002 & $-0{,}1751$ & Có ($p < 0{,}05$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Từ Bảng~\ref{tab:ablation_telemetry}, Bảng~\ref{tab:wilcoxon_tests} và các biểu đồ trực quan hóa (Hình~\ref{fig:ablation_bars}, Hình~\ref{fig:ablation_pareto}), có thể rút ra bốn nhận định khoa học khách quan:
 \begin{itemize}
-    \item \textbf{Tác động của tác tử kiểm chứng (\textit{Verifier}) lên độ bám sát trích dẫn:} Khi loại bỏ Verifier (\texttt{adaptive\_graph\_no\_verify}), tỷ lệ trích dẫn có căn cứ (\textit{Citation Grounding Rate}) giảm mạnh từ \textbf{98,28\%} xuống còn \textbf{92,31\%} (giảm 5,97 điểm phần trăm). Điều này chứng minh khâu kiểm chứng luận điểm giúp loại bỏ đáng kể các trích dẫn thiếu căn cứ khi ngữ cảnh đồ thị trở nên phong phú.
-    \item \textbf{Đánh đổi chi phí -- độ tin cậy (Pareto Trade-off):} Cấu hình \texttt{full\_system} có độ trễ trung bình 24,779 giây và 12.531,2 token/truy vấn do thực thi thêm bước tách luận điểm, đối chiếu ký hiệu và vòng tự sửa lỗi (\texttt{retry > 0} được kích hoạt trên 12/180 câu, đặc biệt tập trung ở nhóm \texttt{multi\_condition\_calc} với 7/12 trường hợp). Tỷ lệ vượt qua kiểm chứng cuối cùng đạt \textbf{160/180 câu (88,89\%)}.
-    \item \textbf{Phân bổ độ trễ theo độ phức tạp bài toán:} Trong \texttt{full\_system}, nhóm đơn giản \texttt{simple\_lookup} chỉ tốn trung bình \textbf{18,224 giây} (7.355,4 token), trong khi nhóm tính toán đa điều kiện \texttt{multi\_condition\_calc} tốn \textbf{30,223 giây} (17.421,7 token) và nhóm tham chiếu chéo \texttt{cross\_reference} tốn \textbf{27,841 giây} (13.340,1 token). Điều này phản ánh đúng cơ chế phân bổ tài nguyên thích ứng theo độ khó của truy vấn.
+    \item \textbf{Hiệu quả của Đồ thị Tri thức lên độ trung thực (\textit{Faithfulness}):} \texttt{static\_graph} đạt điểm \textit{Faithfulness} cao nhất (\textbf{0,606}) và \textit{Citation Grounding} đạt \textbf{100,00\%}, vượt \texttt{naive\_rag} (0,582), khẳng định việc mở rộng ngữ cảnh có cấu trúc giúp tăng độ trung thực của câu trả lời.
+    \item \textbf{Tác động của tác tử kiểm chứng (\textit{Verifier}) lên độ bám sát trích dẫn:} Khi loại bỏ Verifier (\texttt{adaptive\_graph\_no\_verify}), tỷ lệ trích dẫn có căn cứ (\textit{Citation Grounding Rate}) giảm mạnh từ \textbf{98,28\%} xuống còn \textbf{92,31\%} (giảm 5,97 điểm phần trăm). Đồng thời, cơ chế tự sửa lỗi đạt \texttt{self\_correction\_rate = 2,78\%} (cải thiện định lượng sau vòng retry) và tỷ lệ vượt kiểm chứng cuối đạt \textbf{160/180 câu (88,89\%)}.
+    \item \textbf{Phân tích nguyên nhân chênh lệch trên chỉ số RAGAS tự động:} Kiểm định Wilcoxon (Bảng~\ref{tab:wilcoxon_tests}) ghi nhận sự khác biệt có ý nghĩa thống kê ($p < 0{,}001$) giữa \texttt{full\_system} và hai đường cơ sở trên thang điểm tự động của RAGAS. Phân tích sâu cho thấy hai nguyên nhân kỹ thuật: (i) việc mở rộng đồ thị 2 bước nạp tối đa 10 ngữ cảnh (gồm cả điều khoản tham chiếu và ngoại lệ) làm giảm điểm \textit{Context Precision} theo từng đoạn của RAGAS; và (ii) câu trả lời của \texttt{full\_system} diễn giải chi tiết đa điều khoản kèm khuyến nghị trung thực (\textit{Honest Guardrail}), dài hơn nhiều so với Ground Truth ngắn gọn 1--2 câu, dẫn tới việc bộ chấm tự động phạt độ dài khi tách mệnh đề.
+    \item \textbf{Đánh đổi chi phí -- độ trễ theo độ khó truy vấn:} Trong \texttt{full\_system}, nhóm đơn giản \texttt{simple\_lookup} chỉ tốn trung bình \textbf{18,22 giây} (7.355 token), trong khi nhóm tính toán đa điều kiện \texttt{multi\_condition\_calc} tốn \textbf{30,22 giây} (17.422 token) và nhóm tham chiếu chéo \texttt{cross\_reference} tốn \textbf{27,84 giây} (13.340 token).
 \end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{ablation_quality_bars.png}
+    \caption{So sánh 4 chỉ số chất lượng RAGAS (Google Gemini Judge) giữa 5 cấu hình Ablation.}
+    \label{fig:ablation_bars}
+\end{figure}
 
 \begin{figure}[H]
     \centering

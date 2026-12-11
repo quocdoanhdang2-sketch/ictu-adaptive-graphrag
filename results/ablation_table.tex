@@ -1,16 +1,16 @@
 \begin{table}[htbp]
 \centering
-\caption{Ablation Study Results on ICTU Regulations QA Benchmark (Judge: OpenAI GPT-4o-mini)}
+\caption{Ablation Study Results on ICTU Regulations QA Benchmark (Judge: Google Gemini)}
 \label{tab:ablation_results}
 \begin{tabular}{lcccccc}
 \toprule
 \textbf{Configuration} & \textbf{Faithfulness} & \textbf{Ans. Correct.} & \textbf{Ctx. Prec.} & \textbf{Ctx. Recall} & \textbf{Latency (s)} & \textbf{Avg. Tokens} \\
 \midrule
-Naive RAG (Vector Only) & \textbf{0.000} & \textbf{0.000} & \textbf{0.000} & \textbf{0.000} & \textbf{10.30} & \textbf{2,922} \\
-Static GraphRAG & \textbf{0.000} & \textbf{0.000} & \textbf{0.000} & \textbf{0.000} & 13.20 & 5,828 \\
-Adaptive RAG (No Graph) & \textbf{0.000} & \textbf{0.000} & \textbf{0.000} & \textbf{0.000} & 10.79 & 5,380 \\
-Adaptive GraphRAG (No Verifier) & \textbf{0.000} & \textbf{0.000} & \textbf{0.000} & \textbf{0.000} & 12.45 & 6,037 \\
-Full Multi-Agent GraphRAG (Ours) & \textbf{0.000} & \textbf{0.000} & \textbf{0.000} & \textbf{0.000} & 24.78 & 12,531 \\
+Naive RAG (Vector Only) & 0.582 & \textbf{0.526} & \textbf{0.426} & \textbf{0.724} & \textbf{10.30} & \textbf{2,922} \\
+Static GraphRAG & \textbf{0.606} & 0.463 & 0.336 & 0.598 & 13.20 & 5,828 \\
+Adaptive RAG (No Graph) & 0.506 & 0.385 & 0.279 & 0.531 & 10.79 & 5,380 \\
+Adaptive GraphRAG (No Verifier) & 0.548 & 0.401 & 0.245 & 0.606 & 12.45 & 6,037 \\
+Full Multi-Agent GraphRAG (Ours) & 0.441 & 0.327 & 0.189 & 0.568 & 24.78 & 12,531 \\
 \bottomrule
 \end{tabular}
 \end{table}

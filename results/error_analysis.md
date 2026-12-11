@@ -4,104 +4,116 @@ Danh sách các câu hỏi đạt điểm trung bình (`answer_correctness`, `fa
 
 | # | ID | Nhóm | Strategy | Retry | Conf. | Faith. | Correct. | Nguyên nhân gợi ý |
 |---:|---|---|---|---:|---:|---:|---:|---|
-| 1 | `ICTU_QA_001` | `simple_lookup` | `HYBRID_SEARCH` | 1 | 1.00 | 0.000 | 0.000 | Faithfulness thấp (suy luận vượt ngữ cảnh) |
-| 2 | `ICTU_QA_002` | `cross_reference` | `GRAPH_TRAVERSAL` | 0 | 1.00 | 0.000 | 0.000 | Faithfulness thấp (suy luận vượt ngữ cảnh) |
-| 3 | `ICTU_QA_003` | `multi_condition_calc` | `HYBRID_SEARCH` | 0 | 1.00 | 0.000 | 0.000 | Lệch Router (HYBRID_SEARCH vs DEEP_HYPOTHESIS); Faithfulness thấp (suy luận vượt ngữ cảnh) |
-| 4 | `ICTU_QA_004` | `exception_temporal` | `HYBRID_SEARCH` | 0 | 1.00 | 0.000 | 0.000 | Lệch Router (HYBRID_SEARCH vs GRAPH_TRAVERSAL); Faithfulness thấp (suy luận vượt ngữ cảnh) |
-| 5 | `ICTU_QA_005` | `multi_turn_context` | `GRAPH_TRAVERSAL` | 0 | 1.00 | 0.000 | 0.000 | Faithfulness thấp (suy luận vượt ngữ cảnh) |
-| 6 | `ICTU_QA_006` | `simple_lookup` | `HYBRID_SEARCH` | 0 | 1.00 | 0.000 | 0.000 | Faithfulness thấp (suy luận vượt ngữ cảnh) |
-| 7 | `ICTU_QA_007` | `cross_reference` | `HYBRID_SEARCH` | 0 | 1.00 | 0.000 | 0.000 | Lệch Router (HYBRID_SEARCH vs GRAPH_TRAVERSAL); Faithfulness thấp (suy luận vượt ngữ cảnh) |
-| 8 | `ICTU_QA_008` | `multi_condition_calc` | `GRAPH_TRAVERSAL` | 0 | 1.00 | 0.000 | 0.000 | Lệch Router (GRAPH_TRAVERSAL vs DEEP_HYPOTHESIS); Faithfulness thấp (suy luận vượt ngữ cảnh) |
-| 9 | `ICTU_QA_009` | `exception_temporal` | `HYBRID_SEARCH` | 0 | 1.00 | 0.000 | 0.000 | Lệch Router (HYBRID_SEARCH vs GRAPH_TRAVERSAL); Faithfulness thấp (suy luận vượt ngữ cảnh) |
-| 10 | `ICTU_QA_010` | `multi_turn_context` | `HYBRID_SEARCH` | 0 | 1.00 | 0.000 | 0.000 | Lệch Router (HYBRID_SEARCH vs GRAPH_TRAVERSAL); Faithfulness thấp (suy luận vượt ngữ cảnh) |
+| 1 | `ICTU_QA_007` | `cross_reference` | `HYBRID_SEARCH` | 0 | 1.00 | 0.000 | 0.000 | Lệch Router (HYBRID_SEARCH vs GRAPH_TRAVERSAL); Faithfulness thấp (suy luận vượt ngữ cảnh) |
+| 2 | `ICTU_QA_026` | `simple_lookup` | `HYBRID_SEARCH` | 0 | 1.00 | 0.000 | 0.000 | Faithfulness thấp (suy luận vượt ngữ cảnh) |
+| 3 | `ICTU_QA_067` | `cross_reference` | `GRAPH_TRAVERSAL` | 0 | 1.00 | 0.000 | 0.000 | Faithfulness thấp (suy luận vượt ngữ cảnh) |
+| 4 | `ICTU_QA_068` | `multi_condition_calc` | `DEEP_HYPOTHESIS` | 0 | 1.00 | 0.000 | 0.000 | Faithfulness thấp (suy luận vượt ngữ cảnh) |
+| 5 | `ICTU_QA_069` | `exception_temporal` | `GRAPH_TRAVERSAL` | 0 | 1.00 | 0.000 | 0.000 | Faithfulness thấp (suy luận vượt ngữ cảnh) |
+| 6 | `ICTU_QA_070` | `multi_turn_context` | `HYBRID_SEARCH` | 1 | 1.00 | 0.000 | 0.000 | Lệch Router (HYBRID_SEARCH vs GRAPH_TRAVERSAL); Faithfulness thấp (suy luận vượt ngữ cảnh) |
+| 7 | `ICTU_QA_071` | `simple_lookup` | `HYBRID_SEARCH` | 0 | 1.00 | 0.000 | 0.000 | Faithfulness thấp (suy luận vượt ngữ cảnh) |
+| 8 | `ICTU_QA_072` | `cross_reference` | `HYBRID_SEARCH` | 0 | 1.00 | 0.000 | 0.000 | Lệch Router (HYBRID_SEARCH vs GRAPH_TRAVERSAL); Faithfulness thấp (suy luận vượt ngữ cảnh) |
+| 9 | `ICTU_QA_073` | `multi_condition_calc` | `DEEP_HYPOTHESIS` | 0 | 1.00 | 0.000 | 0.000 | Faithfulness thấp (suy luận vượt ngữ cảnh) |
+| 10 | `ICTU_QA_074` | `exception_temporal` | `HYBRID_SEARCH` | 0 | 1.00 | 0.000 | 0.000 | Lệch Router (HYBRID_SEARCH vs GRAPH_TRAVERSAL); Faithfulness thấp (suy luận vượt ngữ cảnh) |
 
 ---
 
 ## Chi tiết từng trường hợp
 
-### 1. `ICTU_QA_001` (`simple_lookup`)
-- **Câu hỏi:** Văn bằng đại học thứ hai được định nghĩa như thế nào theo quy định của trường?
-- **Ground Truth:** Văn bằng đại học thứ hai là văn bằng cấp cho những người đã có ít nhất một bằng tốt nghiệp đại học, sau khi hoàn thành đầy đủ chương trình đào tạo đại học của ngành đào tạo mới, có đủ điều kiện để công nhận và cấp bằng tốt nghiệp đại học.
-- **System Answer:** Theo quy định của Trường Đại học Công nghệ Thông tin và Truyền thông (ICTU), văn bằng đại học thứ hai được định nghĩa và quy định như sau:
-
-1. **Định nghĩa:** Văn bằng đại học thứ hai là văn bằng được cấp cho những người đã có ít nhất một bằng tốt nghiệp đại học, sau khi họ hoàn thành đầy đủ chương trình đào tạo đại học của ngành đào tạo mới và đáp ứng đủ các điều kiện để được công nhận cũng như c
-- **Chẩn đoán:** Faithfulness thấp (suy luận vượt ngữ cảnh)
-
-### 2. `ICTU_QA_002` (`cross_reference`)
-- **Câu hỏi:** Để được xin nghỉ học tạm thời vì nhu cầu cá nhân theo Điều 14, sinh viên phải đảm bảo các điều kiện về học tập và tích lũy như thế nào, đồng thời không được rơi vào những trường hợp bị buộc thôi học nào quy định tại Điều 15?
-- **Ground Truth:** Theo Điều 14, sinh viên xin nghỉ học tạm thời vì nhu cầu cá nhân phải học ít nhất một học kỳ ở trường, đạt điểm trung bình chung tích lũy không dưới 2,00 và không rơi vào các trường hợp bị buộc thôi học quy định tại khoản 2 Điều 15 (gồm: có số lần cảnh báo kết quả học tập vượt quá 2 lần liên tiếp; vượt quá thời gian tối đa được phép học; bị kỷ luật lần thứ hai vì thi hộ/nhờ thi hộ hoặc bị xoá tên 
-- **System Answer:** Chào bạn, dưới đây là thông tin quy định về việc nghỉ học tạm thời và buộc thôi học tại ICTU dựa trên các văn bản quy chế hiện hành:
-
-### 1. Nghỉ học tạm thời (Điều 15 - Quy định 135/QĐ-ĐHTN)
-Sinh viên được quyền làm đơn gửi Thủ trưởng đơn vị đào tạo xin nghỉ học tạm thời và bảo lưu kết quả trong các trường hợp sau:
-*   **Các trường hợp được phép:**
-    *   Được điều động vào lực lượng vũ trang.
- 
-- **Chẩn đoán:** Faithfulness thấp (suy luận vượt ngữ cảnh)
-
-### 3. `ICTU_QA_003` (`multi_condition_calc`)
-- **Câu hỏi:** Em là sinh viên hệ chính quy đào tạo theo hệ thống học chế tín chỉ cơ chế đặc thù khóa tuyển sinh mới của Trường Đại học Công nghệ Thông tin và Truyền thông, vậy quy định đào tạo này có áp dụng cho em không?
-- **Ground Truth:** Có. Quy định này áp dụng đối với sinh viên các khóa đào tạo đại học hệ chính quy theo hệ thống học chế tín chỉ áp dụng cơ chế đặc thù tại Trường Đại học Công nghệ Thông tin và Truyền thông.
-- **System Answer:** Chào bạn, với tư cách là Tổng Kiểm Chứng Viên Pháp Lý của hệ thống, tôi xin giải đáp thắc mắc của bạn như sau:
-
-Sinh viên hệ chính quy đào tạo theo hệ thống học chế tín chỉ áp dụng cơ chế đặc thù tại Trường Đại học Công nghệ Thông tin và Truyền thông (ICTU) **thuộc đối tượng áp dụng** của Quy định về đào tạo trình độ đại học áp dụng cơ chế đặc thù ban hành kèm theo Quyết định số 1117/QĐ-ĐHCNTT&TT.
-- **Chẩn đoán:** Lệch Router (HYBRID_SEARCH vs DEEP_HYPOTHESIS); Faithfulness thấp (suy luận vượt ngữ cảnh)
-
-### 4. `ICTU_QA_004` (`exception_temporal`)
-- **Câu hỏi:** Quyết định ban hành Quy định đào tạo trình độ đại học áp dụng cơ chế đặc thù tại Trường ĐH CNTT&TT có hiệu lực từ thời điểm nào?
-- **Ground Truth:** Quyết định bắt đầu có hiệu lực kể từ ngày ký.
-- **System Answer:** Quyết định số 1117/QĐ-ĐHCNTT&TT về việc ban hành Quy định đào tạo trình độ đại học áp dụng cơ chế đặc thù tại Trường Đại học Công nghệ Thông tin và Truyền thông được ký ban hành vào ngày 25 tháng 11 năm 2019 [1117/QĐ-ĐHCNTT&TT - Phần căn cứ].
-
-**Lưu ý quan trọng:**
-Trong văn bản Quyết định số 1117/QĐ-ĐHCNTT&TT được cung cấp, không có điều khoản quy định cụ thể về ngày bắt đầu có hiệu lực thi hành.
-- **Chẩn đoán:** Lệch Router (HYBRID_SEARCH vs GRAPH_TRAVERSAL); Faithfulness thấp (suy luận vượt ngữ cảnh)
-
-### 5. `ICTU_QA_005` (`multi_turn_context`)
-- **Câu hỏi:** Thế còn trường hợp em muốn nghỉ vì nhu cầu cá nhân thì điều kiện và quy định ra sao?
-- **Ground Truth:** Đối với trường hợp nghỉ học tạm thời vì nhu cầu cá nhân, sinh viên phải học ít nhất một học kỳ ở trường, không rơi vào các trường hợp bị buộc thôi học quy định tại khoản 2 Điều 15 và phải đạt điểm trung bình chung tích lũy không dưới 2,00. Thời gian nghỉ học tạm thời vì nhu cầu cá nhân phải được tính vào thời gian học chính thức quy định tại khoản 3 Điều 7.
-- **System Answer:** Chào bạn, dựa trên các quy định hiện hành của Trường Đại học Công nghệ Thông tin và Truyền thông (ICTU), dưới đây là thông tin chi tiết về việc nghỉ học tạm thời vì nhu cầu cá nhân dành cho sinh viên:
-
-### 1. Điều kiện để được nghỉ học tạm thời vì nhu cầu cá nhân
-Sinh viên muốn nghỉ học tạm thời vì nhu cầu cá nhân cần đáp ứng đầy đủ các điều kiện sau:
-*   **Thời gian học tập:** Đã hoàn thành ít nh
-- **Chẩn đoán:** Faithfulness thấp (suy luận vượt ngữ cảnh)
-
-### 6. `ICTU_QA_006` (`simple_lookup`)
-- **Câu hỏi:** Quy định về công tác người học tại Trường Đại học Công nghệ Thông tin và Truyền thông được ban hành kèm theo văn bản nào?
-- **Ground Truth:** Được ban hành kèm theo Quyết định số 256/QĐ-HCNTT-TT.
-- **System Answer:** Quy định về công tác người học tại Trường Đại học Công nghệ Thông tin và Truyền thông (ICTU) được ban hành kèm theo **Quyết định số 256/QĐ-ĐHCNTT&TT ngày 14 tháng 4 năm 2023** của Hiệu trưởng Trường Đại học Công nghệ Thông tin và Truyền thông `[256/QĐ-ĐHCNTT&TT - Quy chế công tác người học]`.
-- **Chẩn đoán:** Faithfulness thấp (suy luận vượt ngữ cảnh)
-
-### 7. `ICTU_QA_007` (`cross_reference`)
+### 1. `ICTU_QA_007` (`cross_reference`)
 - **Câu hỏi:** Khi sinh viên xin nghỉ học tạm thời vì nhu cầu cá nhân theo Điều 14, thời gian nghỉ này được tính vào đâu theo quy định của trường?
 - **Ground Truth:** Thời gian nghỉ học tạm thời vì nhu cầu cá nhân phải được tính vào thời gian học chính thức quy định tại khoản 3 Điều 7 của quy định này (thời gian tối đa hoàn thành chương trình).
 - **System Answer:** Theo quy định của Trường Đại học Công nghệ Thông tin và Truyền thông ICTU, khi sinh viên xin nghỉ học tạm thời vì nhu cầu cá nhân (hoặc vì lý do cá nhân khác), thời gian nghỉ này **bắt buộc phải được tính vào thời gian học chính thức** của chương trình đào tạo `[1117/QĐ-ĐHCNTT&TT - Điều 14, Khoản 1]`, `[Quyết định Về việc ban hành Quy chế đào tạo đại học và cao đẳng hệ chính quy theo hệ thống tín 
 - **Chẩn đoán:** Lệch Router (HYBRID_SEARCH vs GRAPH_TRAVERSAL); Faithfulness thấp (suy luận vượt ngữ cảnh)
 
-### 8. `ICTU_QA_008` (`multi_condition_calc`)
-- **Câu hỏi:** Em là sinh viên đang học học kỳ chính. Em đã đăng ký học phần từ đầu kỳ nhưng đến tuần thứ 3 em mới muốn làm thủ tục rút bớt học phần này thì có được phép không và nếu em không đi học nữa thì sẽ bị xử lý thế nào?
-- **Ground Truth:** Sinh viên được phép rút bớt học phần vì thời điểm tuần thứ 3 nằm sau 2 tuần kể từ đầu học kỳ chính. Nếu sau thời hạn này mà sinh viên không đi học học phần đã đăng ký thì sẽ bị xem như tự ý bỏ học và phải nhận điểm F.
-- **System Answer:** Dưới đây là tổng hợp quy chế chính thức của ICTU liên quan đến việc rút bớt học phần và xử lý khi sinh viên tự ý nghỉ học:
+### 2. `ICTU_QA_026` (`simple_lookup`)
+- **Câu hỏi:** Quyết định số 1146/QĐ-ĐHCNTT&TT quy định về vấn đề gì?
+- **Ground Truth:** Quyết định này ban hành Quy định cấp phát và sử dụng thẻ sinh viên đối với sinh viên trong thời gian học tập, rèn luyện tại Trường Đại học Công nghệ Thông tin và Truyền thông.
+- **System Answer:** Dựa trên cơ sở dữ liệu hiện tại của hệ thống quy chế Trường Đại học Công nghệ Thông tin và Truyền thông (ICTU), **không có tài liệu hay điều khoản nào** chứa thông tin về nội dung của **Quyết định số 1146/QĐ-ĐHCNTT&TT**. 
 
-1. **Về việc rút bớt học phần vào tuần thứ 3:**
-   * **Theo Quyết định số 135/QĐ-ĐHTN và Quyết định số 1117/QĐ-ĐHCNTT&TT:** Việc rút bớt học phần trong học kỳ chính được chấp nhận sau 2 tuần kể từ đầu học kỳ và không được muộn quá 4 tuần (hoặc theo quy định cụ thể của trường)
-- **Chẩn đoán:** Lệch Router (GRAPH_TRAVERSAL vs DEEP_HYPOTHESIS); Faithfulness thấp (suy luận vượt ngữ cảnh)
+Do đó, hệ thống chưa đủ căn cứ trực tiếp để kết luận quyết định này quy định về vấn đề gì.
 
-### 9. `ICTU_QA_009` (`exception_temporal`)
-- **Câu hỏi:** Những ai chịu trách nhiệm thi hành Quyết định ban hành Quy định đào tạo trình độ đại học áp dụng cơ chế đặc thù tại Trường Đại học Công nghệ Thông tin và Truyền thông?
-- **Ground Truth:** Thủ trưởng các đơn vị và các cá nhân có liên quan trong trường chịu trách nhiệm thi hành Quyết định này.
-- **System Answer:** Theo quy định của Trường Đại học Công nghệ Thông tin và Truyền thông (ICTU), những đối tượng chịu trách nhiệm thi hành Quyết định ban hành Quy định đào tạo trình độ đại học áp dụng cơ chế đặc thù bao gồm:
+**Hướng dẫn hỗ trợ sinh viên:**
+* Nếu bạn cần tra cứu các quyết định hoặc quy định cụ
+- **Chẩn đoán:** Faithfulness thấp (suy luận vượt ngữ cảnh)
 
-* **Thủ trưởng các đơn vị** thuộc trường.
-* **Các cá nhân có liên quan** trong trường.
+### 3. `ICTU_QA_067` (`cross_reference`)
+- **Câu hỏi:** Sinh viên học theo tiến độ chậm có được kéo dài thời gian học vượt quá thời gian tối đa của sinh viên bình thường không?
+- **Ground Truth:** Không. Thời gian cho toàn khóa học đối với sinh viên học theo tiến độ chậm không được vượt quá thời gian tối đa được phép học đối với sinh viên học theo tiến độ bình thường (bao gồm thời gian quy định cho chương trình cộng với thời gian tối đa được phép tạm ngừng học theo quy định).
+- **System Answer:** Tại Trường Đại học Công nghệ Thông tin và Truyền thông (ICTU), quy định về thời gian học tập đối với sinh viên được thực hiện như sau:
 
-[1117/QĐ-ĐHCNTT&TT - Điều 3]
+1. **Giới hạn thời gian:** Sinh viên học theo tiến độ chậm **không được phép** kéo dài thời gian học vượt quá thời gian tối đa quy định đối với sinh viên học theo tiến độ bình thường `[580/QĐ-ĐHCNTT&TT - Điều 3, Khoản 6]`.
+
+2. **Thời gian tối đa:** Thời gian tối đ
+- **Chẩn đoán:** Faithfulness thấp (suy luận vượt ngữ cảnh)
+
+### 4. `ICTU_QA_068` (`multi_condition_calc`)
+- **Câu hỏi:** Theo Điều 6 Quyết định số 488/QĐ-ĐHCNTT&TT, sinh viên đạt GPA học kỳ 3.68, điểm rèn luyện 91, đăng ký 16 tín chỉ lần đầu không có điểm F nhưng học kỳ trước đã bị kỷ luật mức cảnh cáo thì kỳ này có được xét HB KKHT không?
+- **Ground Truth:** Không đủ điều kiện xét HB KKHT trong kỳ này. Theo Khoản 4 Điều 6 Quyết định số 488/QĐ-ĐHCNTT&TT, nếu sinh viên bị kỷ luật từ mức cảnh cáo trở lên thì học kỳ tiếp theo sẽ không được xét cấp HB KKHT, dù GPA (3.68) và ĐRL (91) đạt mức Xuất sắc.
+- **System Answer:** Chào bạn, với tư cách là Tổng Kiểm Chứng Viên Pháp Lý của hệ thống, tôi xin giải đáp thắc mắc của bạn như sau:
+
+Dựa trên các quy định hiện hành tại Trường Đại học Công nghệ Thông tin và Truyền thông (ICTU), sinh viên **không đủ điều kiện** để được xét học bổng khuyến khích học tập (HB KKHT) trong học kỳ này.
+
+**Lý do cụ thể:**
+Mặc dù bạn đã đáp ứng các tiêu chí về học tập (GPA 3.68, không có điểm 
+- **Chẩn đoán:** Faithfulness thấp (suy luận vượt ngữ cảnh)
+
+### 5. `ICTU_QA_069` (`exception_temporal`)
+- **Câu hỏi:** Trong trường hợp doanh nghiệp không có đủ trang thiết bị phần cứng hoặc phần mềm, họ có được miễn trừ nghĩa vụ chia sẻ cơ sở vật chất cho sinh viên theo quy định tại Điều 3 không?
+- **Ground Truth:** Không. Quy định tại Điều 3, Khoản 2, điểm b không nêu bất kỳ trường hợp ngoại lệ nào về việc miễn trừ nghĩa vụ chia sẻ cơ sở vật chất, trang thiết bị phần cứng, phần mềm của doanh nghiệp đối với các học phần được tổ chức đào tạo tại doanh nghiệp.
+- **System Answer:** Chào bạn, dựa trên các quy định hiện hành của Trường Đại học Công nghệ Thông tin và Truyền thông (ICTU), tôi xin giải đáp thắc mắc của bạn như sau:
+
+Theo quy định tại **Quyết định số 1117/QĐ-ĐHCNTT&TT ngày 25/11/2019** về việc đào tạo trình độ đại học áp dụng cơ chế đặc thù, doanh nghiệp đối tác có trách nhiệm phối hợp với nhà trường trong công tác đào tạo. Cụ thể:
+
+*   **Nghĩa vụ của doanh nghiệp
+- **Chẩn đoán:** Faithfulness thấp (suy luận vượt ngữ cảnh)
+
+### 6. `ICTU_QA_070` (`multi_turn_context`)
+- **Câu hỏi:** Vậy với trường hợp này, em cần đảm bảo những điều kiện gì về điểm số và khối lượng học phần để được tiếp tục học lên năm sau?
+- **Ground Truth:** Để tiếp tục theo học năm kế tiếp trong trường hợp trên, sinh viên phải đồng thời thỏa mãn hai ngưỡng: điểm trung bình chung năm học đạt tối thiểu 5,00 (thang 10) và tổng số đơn vị học trình của các học phần bị điểm dưới 5 không vượt quá 25 đơn vị học trình.
+- **System Answer:** Chào bạn, với câu hỏi về điều kiện điểm số và khối lượng học phần để sinh viên hệ cơ chế đặc thù K21 tiếp tục học lên năm sau, Tổng Kiểm Chứng Viên Pháp Lý xin phản hồi như sau:
+
+Hiện tại, trong các văn bản quy chế đào tạo hệ cơ chế đặc thù của Trường Đại học Công nghệ Thông tin và Truyền thông (ICTU) được cung cấp, **chưa có thông tin cụ thể** quy định về ngưỡng điểm số hoặc khối lượng học phần t
 - **Chẩn đoán:** Lệch Router (HYBRID_SEARCH vs GRAPH_TRAVERSAL); Faithfulness thấp (suy luận vượt ngữ cảnh)
 
-### 10. `ICTU_QA_010` (`multi_turn_context`)
-- **Câu hỏi:** Thế thời gian nghỉ tạm thời vì nhu cầu cá nhân đó có được tính vào thời gian học chính thức hay không?
-- **Ground Truth:** Với sinh viên năm 3 hệ cơ chế đặc thù, thời gian nghỉ học tạm thời vì nhu cầu cá nhân vẫn bị trừ vào quỹ thời gian học tập chính thức tối đa quy định tại Khoản 3 Điều 7 QĐ 1117/QĐ-ĐHCNTT&TT, không được cộng thêm thời gian như trường hợp nghỉ do nghĩa vụ quân sự hay ốm đau dài ngày.
-- **System Answer:** Theo quy định tại Trường Đại học Công nghệ Thông tin và Truyền thông (ICTU), thời gian sinh viên nghỉ học tạm thời vì nhu cầu cá nhân **được tính** vào thời gian học chính thức [1117/QĐ-ĐHCNTT&TT - Điều 14, Khoản 1].
+### 7. `ICTU_QA_071` (`simple_lookup`)
+- **Câu hỏi:** Quyết định số 58/2007/QĐ-BGDĐT của Bộ Giáo dục và Đào tạo ban hành kèm theo quy định về nội dung gì?
+- **Ground Truth:** Quyết định này ban hành kèm theo Quy định về hồ sơ học sinh, sinh viên và ứng dụng công nghệ thông tin trong quản lý hồ sơ học sinh, sinh viên.
+- **System Answer:** Chào bạn, với tư cách là Tổng Kiểm Chứng Viên Pháp Lý của hệ thống ICTU, tôi xin phản hồi câu hỏi của bạn như sau:
 
-Cụ thể, đối với sinh viên hệ cơ chế đặc thù, quy chế quy định rõ: *“Thời gian nghỉ học tạm thời vì nhu cầu cá nhân phải được tính vào thời gian học chính thức quy định tại khoản 3 Đi
+Hiện tại, trong cơ sở dữ liệu quy chế của nhà trường, **không có thông tin hoặc văn bản nào xác định nội dung của Quyết định số 58/2007/QĐ-BGDĐT**.
+
+Các văn bản quy phạm pháp luật liên quan đến giáo dục đại học giai đoạn năm 2007 mà hệ thống đang lưu trữ chủ yếu bao gồm:
+*   **Quyết 
+- **Chẩn đoán:** Faithfulness thấp (suy luận vượt ngữ cảnh)
+
+### 8. `ICTU_QA_072` (`cross_reference`)
+- **Câu hỏi:** Thời gian tối đa để em hoàn thành chương trình thứ hai khi học cùng lúc hai chương trình được quy định như thế nào?
+- **Ground Truth:** Thời gian tối đa được phép học đối với sinh viên đăng ký học đồng thời hai chương trình là thời gian tối đa quy định cho chương trình thứ nhất, cụ thể là không quá một năm đối với chương trình dưới 3 năm, không quá hai năm đối với chương trình từ 3 đến dưới 5 năm, và không quá 3 năm đối với chương trình từ 5 đến 6 năm.
+- **System Answer:** Chào bạn, với tư cách là Tổng Kiểm Chứng Viên Pháp Lý của hệ thống ICTU, tôi xin giải đáp thắc mắc của bạn như sau:
+
+Theo quy định hiện hành tại Trường Đại học Công nghệ Thông tin và Truyền thông (ICTU), thời gian tối đa để sinh viên hoàn thành chương trình đào tạo thứ hai khi học cùng lúc hai chương trình được xác định như sau:
+
+**Thời gian tối đa được phép học đối với sinh viên học cùng lúc hai 
+- **Chẩn đoán:** Lệch Router (HYBRID_SEARCH vs GRAPH_TRAVERSAL); Faithfulness thấp (suy luận vượt ngữ cảnh)
+
+### 9. `ICTU_QA_073` (`multi_condition_calc`)
+- **Câu hỏi:** Theo Quyết định số 112/QĐ-ĐHCNTT&TT, sinh viên là Lớp trưởng hoàn thành tốt nhiệm vụ (+10đ Điều 8), tham gia 01 lần hiến máu tình nguyện (+20đ Điều 7), đạt điểm học tập và nội quy 45 điểm, HĐNK 15 điểm nhưng bị trừ 10 điểm do phát ngôn không chuẩn mực trên mạng xã hội thì tổng ĐRL là bao nhiêu và xếp loại gì?
+- **Ground Truth:** Tổng điểm rèn luyện là 80 điểm, xếp loại Tốt (80 - 89 điểm). Cụ thể theo Biểu đánh giá 01 Quyết định số 112/QĐ-ĐHCNTT&TT: tổng điểm các mục đạt 45 + 15 + 20 + 10 = 90 điểm, sau khi trừ 10 điểm tại mục II Điều 7 (01 lần phát ngôn không chuẩn mực trên mạng xã hội) còn 80 điểm.
+- **System Answer:** Chào bạn, dựa trên các quy định hiện hành của Trường Đại học Công nghệ Thông tin và Truyền thông (ICTU), tôi xin giải đáp thắc mắc của bạn như sau:
+
+### 1. Tính toán tổng điểm rèn luyện
+Theo quy định, điểm rèn luyện của sinh viên được đánh giá trên thang điểm 100 `[Quyết định 112/QĐ-ĐHCNTT&TT - Điều 3, Khoản 2]`. Dựa trên các thông tin bạn cung cấp, tổng điểm rèn luyện được tính như sau:
+
+*   **Đi
+- **Chẩn đoán:** Faithfulness thấp (suy luận vượt ngữ cảnh)
+
+### 10. `ICTU_QA_074` (`exception_temporal`)
+- **Câu hỏi:** Ngoài việc cử chuyên gia tham gia giảng dạy và hướng dẫn thực hành, doanh nghiệp có phải thực hiện thêm nghĩa vụ nào khác đối với sinh viên theo học tại doanh nghiệp không?
+- **Ground Truth:** Ngoài việc cử chuyên gia giảng dạy và hướng dẫn, doanh nghiệp còn có trách nhiệm phối hợp với nhà trường quản lý sinh viên theo học các học phần tại doanh nghiệp và tổ chức các khóa đào tạo bồi dưỡng, cập nhật kiến thức, kỹ năng cần thiết cho đội ngũ cán bộ của hai bên.
+- **System Answer:** Chào bạn, với tư cách là Tổng Kiểm Chứng Viên Pháp Lý của ICTU, tôi xin giải đáp thắc mắc của bạn như sau:
+
+Theo quy định của Trường Đại học Công nghệ Thông tin và Truyền thông (ICTU), ngoài việc cử chuyên gia tham gia giảng dạy và hướng dẫn thực hành, doanh nghiệp còn có các nghĩa vụ phối hợp quan trọng sau đây:
+
+**1. Đối với công tác đào tạo và phối hợp chung:**
+*   **Chia sẻ nguồn lực:** Doanh 
 - **Chẩn đoán:** Lệch Router (HYBRID_SEARCH vs GRAPH_TRAVERSAL); Faithfulness thấp (suy luận vượt ngữ cảnh)

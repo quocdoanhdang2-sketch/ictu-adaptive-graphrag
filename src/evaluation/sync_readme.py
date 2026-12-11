@@ -67,7 +67,7 @@ def build_results_markdown(
 
     lines.extend(
         [
-            "### Bảng Kết Quả Ablation Study (Judge: OpenAI `gpt-4o-mini`)",
+            "### Bảng Kết Quả Ablation Study (Judge: Google Gemini)",
             "",
             "| Cấu hình (`ablation_mode`) | Faithfulness | Answer Correctness | Context Precision | Context Recall | Avg. Latency (s) | Avg. Tokens |",
             "|---|---:|---:|---:|---:|---:|---:|",

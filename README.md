@@ -20,7 +20,7 @@ flowchart LR
     UI --> R["1. Router Agent\n(Khử đại từ & Chọn chiến lược)"]
 
     R -- "DIRECT" --> OUT["Final Answer + Citations"]
-    R -- "HYBRID / GRAPH / DEEP" --> RET["2. Retrieval Agent\n(6 Runtime Skills)"]
+    R -- "HYBRID / GRAPH / DEEP" --> RET["2. Retrieval Agent\n(7 Runtime Skills)"]
 
     subgraph NEO4J["Unified Neo4j 5.26 (APOC)"]
         V["Vector Index (768d Cosine)"]
@@ -40,7 +40,7 @@ flowchart LR
 - **Unified Neo4j 5.x Stack**: Không dùng Vector DB rời; toàn bộ Vector Index (`khoan_vector_index`), Full-Text BM25 (`khoan_fulltext_index`), và Đồ thị Tri thức (`VanBan → Chuong → Dieu → Khoan` + 5 lớp thực thể ngữ nghĩa) tập trung trong Neo4j 5.26.
 - **Vietnamese Legal Parsing**: Chuẩn hóa Unicode NFC, tách chặt theo phân cấp `Chương → Điều → Khoản → Điểm`, bảo toàn bảng biểu Markdown và tự động trích xuất tham chiếu chéo (`THAM_CHIEU`, `SUA_DOI_BO_SUNG`).
 - **Bounded Hypothesis Verification**: Vòng lặp `verifier → retriever` có trần cứng `max_retries = 2` kèm chính sách **Honest Fallback** chống ảo giác (hallucination).
-- **Independent Benchmark**: Đánh giá 5 chế độ Ablation Study bằng **RAGAS** với **OpenAI (`gpt-4o-mini`)** làm LLM-as-a-Judge độc lập.
+- **Automated Benchmark**: Đánh giá 5 chế độ Ablation Study bằng **RAGAS** với **Google Gemini** làm LLM-as-a-Judge.
 
 ---
 
@@ -85,24 +85,24 @@ uv run python -m src.evaluation.plot_results
 - **Tổng nút:** `4351` (`VanBan`: 52, `Chuong`: 133, `Dieu`: 758, `Khoan`: 2431, `SemanticEntity`: 977 — `DoiTuong`: 184, `DieuKien`: 313, `QuyenLoi_NghiaVu`: 392, `CheTai`: 50, `NgoaiLe`: 38)
 - **Tổng cạnh:** `4988` (`CHUA`: 3403, `THAM_CHIEU`: 186, `SUA_DOI_BO_SUNG`: 3, `AP_DUNG_CHO`: 486, `YEU_CAU_DIEU_KIEN`: 362, `DAN_DEN_KET_QUA`: 508, `CO_NGOAI_LE`: 40)
 
-### Bảng Kết Quả Ablation Study (Judge: OpenAI `gpt-4o-mini`)
+### Bảng Kết Quả Ablation Study (Judge: Google Gemini)
 
 | Cấu hình (`ablation_mode`) | Faithfulness | Answer Correctness | Context Precision | Context Recall | Avg. Latency (s) | Avg. Tokens |
 |---|---:|---:|---:|---:|---:|---:|
-| `naive_rag` (Vector Only) | 0.000 | 0.000 | 0.000 | 0.000 | 10.30 | 2,922 |
-| `static_graph` (Static GraphRAG) | 0.000 | 0.000 | 0.000 | 0.000 | 13.20 | 5,828 |
-| `adaptive_only` (No Graph) | 0.000 | 0.000 | 0.000 | 0.000 | 10.79 | 5,380 |
-| `adaptive_graph_no_verify` | 0.000 | 0.000 | 0.000 | 0.000 | 12.45 | 6,037 |
-| **`full_system` (Ours)** | 0.000 | 0.000 | 0.000 | 0.000 | 24.78 | 12,531 |
+| `naive_rag` (Vector Only) | 0.582 | 0.526 | 0.426 | 0.724 | 10.30 | 2,922 |
+| `static_graph` (Static GraphRAG) | 0.606 | 0.463 | 0.336 | 0.598 | 13.20 | 5,828 |
+| `adaptive_only` (No Graph) | 0.506 | 0.385 | 0.279 | 0.531 | 10.79 | 5,380 |
+| `adaptive_graph_no_verify` | 0.548 | 0.401 | 0.245 | 0.606 | 12.45 | 6,037 |
+| **`full_system` (Ours)** | 0.441 | 0.327 | 0.189 | 0.568 | 24.78 | 12,531 |
 
 ### Kiểm định ý nghĩa thống kê (Wilcoxon Signed-Rank Test)
 
 | So sánh | Chỉ số | Statistic | p-value | Mean Diff | Ý nghĩa (p < 0.05) |
 |---|---|---:|---:|---:|---|
-| `full_system_vs_naive_rag` | `faithfulness` | 0.0 | 1.0 | - | Chưa đủ bằng chứng |
-| `full_system_vs_naive_rag` | `answer_correctness` | 0.0 | 1.0 | - | Chưa đủ bằng chứng |
-| `full_system_vs_static_graph` | `faithfulness` | 0.0 | 1.0 | - | Chưa đủ bằng chứng |
-| `full_system_vs_static_graph` | `answer_correctness` | 0.0 | 1.0 | - | Chưa đủ bằng chứng |
+| `full_system_vs_naive_rag` | `faithfulness` | 1281.5 | 0.000333 | -0.1769 | Có (p < 0.05) |
+| `full_system_vs_naive_rag` | `answer_correctness` | 1361.0 | 3.9e-05 | -0.182 | Có (p < 0.05) |
+| `full_system_vs_static_graph` | `faithfulness` | 1086.5 | 0.000458 | -0.1859 | Có (p < 0.05) |
+| `full_system_vs_static_graph` | `answer_correctness` | 1106.0 | 2e-06 | -0.1751 | Có (p < 0.05) |
 <!-- RESULTS_END -->
 
 Biểu đồ so sánh và đường biên Pareto được lưu tự động tại `results/figures/ablation_quality_bars.png` và `results/figures/pareto_correctness_vs_cost.png`.
@@ -114,7 +114,7 @@ Biểu đồ so sánh và đường biên Pareto được lưu tự động tạ
 Phiên bản mở rộng v3.0 nâng cấp hệ thống lõi thành nền tảng pháp lý – học vụ đa kênh, đa trường và sẵn sàng vận hành thực tế:
 
 - **Trục 1 — Thuật toán Lõi (Core Algorithms):**
-  - *Confidence-Cascaded Router* (`src/agents/router_agent.py`, `src/agents/local_router_trainer.py`): định tuyến cục bộ ~2ms/0 token ở chế độ `ROUTER_MODE=hybrid`, chỉ fallback lên LLM khi độ tự tin `< 0.75`.
+  - *Confidence-Cascaded Router* (`src/agents/router_agent.py`, `src/agents/local_router_trainer.py`): định tuyến cục bộ ~4.5ms/0 token ở chế độ `ROUTER_MODE=hybrid`, chỉ fallback lên LLM khi độ tự tin `< 0.60`.
   - *Global-to-Local Community GraphRAG* (`src/graph/community_graph.py`): phân cụm cộng đồng đồ thị bằng NetworkX phục vụ truy vấn tổng hợp toàn cục.
   - *Neuro-Symbolic Legal Verifier* (`src/agent_skills/symbolic_verifier_skill.py`): kiểm chứng ràng buộc số học (GPA/CPA, ĐRL, tín chỉ, học phí) song song với Verification Agent.
   - *Bi-Temporal KG* (`valid_from`, `valid_to`, `tx_time` + `as_of_date`) & *DPO/RLVR Self-Improvement Exporter* (`src/evaluation/dpo_exporter.py`, `scripts/train_dpo_trl.py`).
