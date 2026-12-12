@@ -91,18 +91,18 @@ uv run python -m src.evaluation.plot_results
 |---|---:|---:|---:|---:|---:|---:|
 | `naive_rag` (Vector Only) | 0.582 | 0.526 | 0.426 | 0.724 | 10.30 | 2,922 |
 | `static_graph` (Static GraphRAG) | 0.606 | 0.463 | 0.336 | 0.598 | 13.20 | 5,828 |
-| `adaptive_only` (No Graph) | 0.506 | 0.385 | 0.279 | 0.531 | 10.79 | 5,380 |
-| `adaptive_graph_no_verify` | 0.548 | 0.400 | 0.241 | 0.598 | 12.45 | 6,037 |
-| **`full_system` (Ours)** | 0.457 | 0.379 | 0.240 | 0.582 | 24.78 | 12,531 |
+| `adaptive_only` (No Graph) | 0.555 | 0.385 | 0.300 | 0.582 | 10.79 | 5,380 |
+| `adaptive_graph_no_verify` | 0.598 | 0.403 | 0.251 | 0.640 | 12.45 | 6,037 |
+| **`full_system` (Ours)** | 0.493 | 0.383 | 0.267 | 0.618 | 24.78 | 12,531 |
 
 ### Kiểm định ý nghĩa thống kê (Wilcoxon Signed-Rank Test)
 
 | So sánh | Chỉ số | Statistic | p-value | Mean Diff | Ý nghĩa (p < 0.05) |
 |---|---|---:|---:|---:|---|
-| `full_system_vs_naive_rag` | `faithfulness` | 3488.5 | 0.000244 | -0.1337 | Có (p < 0.05) |
-| `full_system_vs_naive_rag` | `answer_correctness` | 4129.5 | 4e-06 | -0.1458 | Có (p < 0.05) |
-| `full_system_vs_static_graph` | `faithfulness` | 3237.0 | 0.000271 | -0.1434 | Có (p < 0.05) |
-| `full_system_vs_static_graph` | `answer_correctness` | 4651.0 | 0.001603 | -0.0853 | Có (p < 0.05) |
+| `full_system_vs_naive_rag` | `faithfulness` | 3569.0 | 0.004483 | -0.0987 | Có (p < 0.05) |
+| `full_system_vs_naive_rag` | `answer_correctness` | 3268.0 | 0.0 | -0.1652 | Có (p < 0.05) |
+| `full_system_vs_static_graph` | `faithfulness` | 3277.5 | 0.001249 | -0.132 | Có (p < 0.05) |
+| `full_system_vs_static_graph` | `answer_correctness` | 3933.0 | 0.000243 | -0.0977 | Có (p < 0.05) |
 <!-- RESULTS_END -->
 
 Biểu đồ so sánh và đường biên Pareto được lưu tự động tại `results/figures/ablation_quality_bars.png` và `results/figures/pareto_correctness_vs_cost.png`.

@@ -1,6 +1,6 @@
 """Pydantic v2 Structured Output Schemas for the 4-Agent Pipeline (Phase 1 Upgrade).
 
-Provides strict validation models for Router, Hypothesis, and Verification agents
+Single-source validation models for Router, Hypothesis, and Verification agents
 alongside a resilient JSON-fence extractor ``parse_structured_output``.
 """
 
@@ -12,11 +12,25 @@ from typing import Literal, TypeVar
 
 from pydantic import BaseModel, Field
 
+from src.agents.state import ClaimItem
+
 StrategyLiteral = Literal["DIRECT", "HYBRID_SEARCH", "GRAPH_TRAVERSAL", "DEEP_HYPOTHESIS"]
 VerdictLiteral = Literal["SUPPORTED", "CONTRADICTED", "MISSING_EVIDENCE"]
 
 TModel = TypeVar("TModel", bound=BaseModel)
 _JSON_FENCE_RE = re.compile(r"```(?:json)?\s*(\{.*?\})\s*```", re.DOTALL | re.IGNORECASE)
+
+
+class RouterDecision(BaseModel):
+    rewritten_query: str = Field(description="Câu hỏi đã khử đại từ, viết lại rõ nghĩa bằng tiếng Việt.")
+    strategy: StrategyLiteral = Field(
+        description="Chiến lược truy xuất: DIRECT | HYBRID_SEARCH | GRAPH_TRAVERSAL | DEEP_HYPOTHESIS"
+    )
+    prefer_doc_keyword: str = Field(
+        default="",
+        description="Từ khóa ưu tiên văn bản theo hồ sơ người dùng (VD: 'cơ chế đặc thù' hoặc để trống).",
+    )
+    reasoning: str = Field(default="", description="Lý do ngắn gọn chọn chiến lược.")
 
 
 class RouterDecisionOutput(BaseModel):
@@ -31,6 +45,22 @@ class AtomicClaimOutput(BaseModel):
     statement: str = Field(..., min_length=1)
     citation_label: str = Field(default="")
     supporting_node_ids: list[str] = Field(default_factory=list)
+
+
+class HypothesisOutput(BaseModel):
+    hypothesis_answer: str = Field(description="Câu trả lời giả thuyết chi tiết, bám sát văn bản quy chế ICTU.")
+    claims: list[ClaimItem] = Field(
+        default_factory=list,
+        description="Danh sách các mệnh đề chính cần kiểm chứng, mỗi mệnh đề có trích dẫn Điều/Khoản.",
+    )
+    counter_checks: list[str] = Field(
+        default_factory=list,
+        description="Các giả thuyết phản biện, điều kiện loại trừ hoặc ngoại lệ cần kiểm tra ngược trên đồ thị.",
+    )
+    unchecked_exceptions: list[str] = Field(
+        default_factory=list,
+        description="Các ngoại lệ, điều kiện ràng buộc hoặc tham chiếu chéo cần Verifier kiểm tra thêm.",
+    )
 
 
 class HypothesisStructuredOutput(BaseModel):
@@ -61,3 +91,16 @@ def parse_structured_output(raw_text: str, model_cls: type[TModel]) -> TModel:
         candidate = text[start : end + 1]
     data = json.loads(candidate)
     return model_cls.model_validate(data)
+
+
+__all__ = [
+    "AtomicClaimOutput",
+    "HypothesisOutput",
+    "HypothesisStructuredOutput",
+    "RouterDecision",
+    "RouterDecisionOutput",
+    "StrategyLiteral",
+    "VerdictLiteral",
+    "VerifierJudgmentOutput",
+    "parse_structured_output",
+]

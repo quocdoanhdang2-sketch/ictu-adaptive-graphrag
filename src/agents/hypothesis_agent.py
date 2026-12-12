@@ -16,8 +16,8 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from pydantic import BaseModel, Field
 
+from src.agents.schemas import HypothesisOutput
 from src.agents.state import (
     AgentState,
     ClaimItem,
@@ -30,22 +30,6 @@ from src.config.prompt_registry import get_agent_prompt
 logger = logging.getLogger("agents.hypothesis")
 
 HYPOTHESIS_PROMPT_PATH = Path("configs/prompts/hypothesis.yaml")
-
-
-class HypothesisOutput(BaseModel):
-    hypothesis_answer: str = Field(description="Câu trả lời giả thuyết chi tiết, bám sát văn bản quy chế ICTU.")
-    claims: list[ClaimItem] = Field(
-        default_factory=list,
-        description="Danh sách các mệnh đề chính cần kiểm chứng, mỗi mệnh đề có trích dẫn Điều/Khoản.",
-    )
-    counter_checks: list[str] = Field(
-        default_factory=list,
-        description="Các giả thuyết phản biện, điều kiện loại trừ hoặc ngoại lệ cần kiểm tra ngược trên đồ thị.",
-    )
-    unchecked_exceptions: list[str] = Field(
-        default_factory=list,
-        description="Các ngoại lệ, điều kiện ràng buộc hoặc tham chiếu chéo cần Verifier kiểm tra thêm.",
-    )
 
 
 def format_citation(chunk: dict[str, Any]) -> str:
@@ -116,11 +100,13 @@ def _extractive_fallback_hypothesis(chunks: list[dict[str, Any]], calc_notes: li
 
 def make_hypothesis_node(llm: ResilientGeminiLLM | None = None):
     """Create the LangGraph ``hypothesis`` node callable."""
-    prompt_cfg = yaml.safe_load(HYPOTHESIS_PROMPT_PATH.read_text(encoding="utf-8"))
     try:
-        reg_entry = get_agent_prompt("hypothesis")
-        prompt_version = str(reg_entry.get("version", "v1"))
+        prompt_cfg = get_agent_prompt("hypothesis")
+        if "system_prompt" not in prompt_cfg or "user_prompt_template" not in prompt_cfg:
+            raise KeyError("Missing prompt fields in registry entry 'hypothesis'")
+        prompt_version = str(prompt_cfg.get("version", "v1"))
     except Exception:  # noqa: BLE001
+        prompt_cfg = yaml.safe_load(HYPOTHESIS_PROMPT_PATH.read_text(encoding="utf-8"))
         prompt_version = "legacy"
     active_llm = llm or ResilientGeminiLLM(tier="fast")
 

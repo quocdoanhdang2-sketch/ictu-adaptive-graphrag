@@ -102,8 +102,12 @@ def ground_claims(
     evidence_chunks: list[dict[str, Any]],
     temporal_warnings: list[str] | None = None,
     llm: ResilientGeminiLLM | None = None,
+    use_llm: bool = True,
 ) -> tuple[list[dict[str, Any]], list[str], dict[str, int]]:
     """Verify each claim against evidence chunks.
+
+    When ``use_llm=False``, bypasses the LLM completely and uses deterministic
+    citation/lexical grounding with zero LLM calls and zero token cost.
 
     Returns:
         ``(verifications_dicts, refinement_queries, token_usage)``
@@ -115,7 +119,7 @@ def ground_claims(
         verifs = [_deterministic_ground_claim(c, []).model_dump() for c in claims]
         return verifs, [str(claims[0].get("statement", ""))[:120]], {"prompt_tokens": 0, "completion_tokens": 0}
 
-    if llm is not None:
+    if use_llm and llm is not None:
         evidence_block = "\n\n".join(
             f"[{c.get('node_id')}] {c.get('breadcrumb', '')}\n{c.get('content', '')[:1200]}"
             for c in evidence_chunks[:12]

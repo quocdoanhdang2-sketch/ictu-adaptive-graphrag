@@ -1,0 +1,282 @@
+{
+  "config": {
+    "CONTEXT_COMPRESSION": true,
+    "CONTEXT_MAX_CHUNKS": 4,
+    "SELECTIVE_VERIFICATION": true,
+    "PROMPT_VERSION": "v1"
+  },
+  "n_samples": 15,
+  "avg_latency_sec": 26.9,
+  "median_latency_sec": 13.46,
+  "under_8s_count": 5,
+  "avg_tokens": 7957.1,
+  "selective_fast_pass_count": 6,
+  "samples": [
+    {
+      "id": "ICTU_QA_001",
+      "expected_strategy": "HYBRID_SEARCH",
+      "actual_strategy": "GRAPH_TRAVERSAL",
+      "latency_sec": 11.34,
+      "total_tokens": 6697,
+      "chunks_final": 4,
+      "verifier_decisions": [
+        "PASS"
+      ],
+      "skills_invoked": [
+        "hybrid_search_rrf",
+        "cross_reference_expander",
+        "temporal_conflict_checker",
+        "rerank_skill",
+        "context_compressor"
+      ],
+      "verification_passed": true
+    },
+    {
+      "id": "ICTU_QA_002",
+      "expected_strategy": "GRAPH_TRAVERSAL",
+      "actual_strategy": "GRAPH_TRAVERSAL",
+      "latency_sec": 13.46,
+      "total_tokens": 11145,
+      "chunks_final": 4,
+      "verifier_decisions": [
+        "PASS"
+      ],
+      "skills_invoked": [
+        "exact_clause_lookup",
+        "hybrid_search_rrf",
+        "cross_reference_expander",
+        "temporal_conflict_checker",
+        "rerank_skill",
+        "context_compressor"
+      ],
+      "verification_passed": true
+    },
+    {
+      "id": "ICTU_QA_003",
+      "expected_strategy": "DEEP_HYPOTHESIS",
+      "actual_strategy": "DEEP_HYPOTHESIS",
+      "latency_sec": 24.95,
+      "total_tokens": 7773,
+      "chunks_final": 4,
+      "verifier_decisions": [
+        "PASS"
+      ],
+      "skills_invoked": [
+        "hybrid_search_rrf",
+        "cross_reference_expander",
+        "temporal_conflict_checker",
+        "rerank_skill",
+        "context_compressor"
+      ],
+      "verification_passed": true
+    },
+    {
+      "id": "ICTU_QA_004",
+      "expected_strategy": "GRAPH_TRAVERSAL",
+      "actual_strategy": "GRAPH_TRAVERSAL",
+      "latency_sec": 128.72,
+      "total_tokens": 19766,
+      "chunks_final": 4,
+      "verifier_decisions": [
+        "RETRY",
+        "RETRY",
+        "BEST_EFFORT_AT_MAX_RETRIES"
+      ],
+      "skills_invoked": [
+        "hybrid_search_rrf",
+        "cross_reference_expander",
+        "temporal_conflict_checker",
+        "rerank_skill",
+        "context_compressor",
+        "exact_clause_lookup"
+      ],
+      "verification_passed": false
+    },
+    {
+      "id": "ICTU_QA_005",
+      "expected_strategy": "GRAPH_TRAVERSAL",
+      "actual_strategy": "HYBRID_SEARCH",
+      "latency_sec": 8.93,
+      "total_tokens": 4888,
+      "chunks_final": 4,
+      "verifier_decisions": [
+        "SELECTIVE_FAST_PASS"
+      ],
+      "skills_invoked": [
+        "hybrid_search_rrf",
+        "rerank_skill",
+        "context_compressor"
+      ],
+      "verification_passed": true
+    },
+    {
+      "id": "ICTU_QA_006",
+      "expected_strategy": "HYBRID_SEARCH",
+      "actual_strategy": "HYBRID_SEARCH",
+      "latency_sec": 2.98,
+      "total_tokens": 2736,
+      "chunks_final": 4,
+      "verifier_decisions": [
+        "SELECTIVE_FAST_PASS"
+      ],
+      "skills_invoked": [
+        "hybrid_search_rrf",
+        "rerank_skill",
+        "context_compressor"
+      ],
+      "verification_passed": true
+    },
+    {
+      "id": "ICTU_QA_007",
+      "expected_strategy": "GRAPH_TRAVERSAL",
+      "actual_strategy": "GRAPH_TRAVERSAL",
+      "latency_sec": 24.71,
+      "total_tokens": 18674,
+      "chunks_final": 4,
+      "verifier_decisions": [
+        "RETRY",
+        "PASS"
+      ],
+      "skills_invoked": [
+        "exact_clause_lookup",
+        "hybrid_search_rrf",
+        "cross_reference_expander",
+        "temporal_conflict_checker",
+        "rerank_skill",
+        "context_compressor"
+      ],
+      "verification_passed": true
+    },
+    {
+      "id": "ICTU_QA_008",
+      "expected_strategy": "DEEP_HYPOTHESIS",
+      "actual_strategy": "DEEP_HYPOTHESIS",
+      "latency_sec": 33.73,
+      "total_tokens": 9374,
+      "chunks_final": 4,
+      "verifier_decisions": [
+        "PASS"
+      ],
+      "skills_invoked": [
+        "hybrid_search_rrf",
+        "cross_reference_expander",
+        "temporal_conflict_checker",
+        "rerank_skill",
+        "context_compressor"
+      ],
+      "verification_passed": true
+    },
+    {
+      "id": "ICTU_QA_011",
+      "expected_strategy": "HYBRID_SEARCH",
+      "actual_strategy": "HYBRID_SEARCH",
+      "latency_sec": 7.5,
+      "total_tokens": 3447,
+      "chunks_final": 4,
+      "verifier_decisions": [
+        "SELECTIVE_FAST_PASS"
+      ],
+      "skills_invoked": [
+        "hybrid_search_rrf",
+        "rerank_skill",
+        "context_compressor"
+      ],
+      "verification_passed": true
+    },
+    {
+      "id": "ICTU_QA_013",
+      "expected_strategy": "DEEP_HYPOTHESIS",
+      "actual_strategy": "DEEP_HYPOTHESIS",
+      "latency_sec": 94.74,
+      "total_tokens": 24528,
+      "chunks_final": 4,
+      "verifier_decisions": [
+        "RETRY",
+        "RETRY",
+        "BEST_EFFORT_AT_MAX_RETRIES"
+      ],
+      "skills_invoked": [
+        "hybrid_search_rrf",
+        "cross_reference_expander",
+        "temporal_conflict_checker",
+        "academic_calculator",
+        "rerank_skill",
+        "context_compressor"
+      ],
+      "verification_passed": false
+    },
+    {
+      "id": "ICTU_QA_016",
+      "expected_strategy": "HYBRID_SEARCH",
+      "actual_strategy": "HYBRID_SEARCH",
+      "latency_sec": 6.54,
+      "total_tokens": 3095,
+      "chunks_final": 4,
+      "verifier_decisions": [
+        "SELECTIVE_FAST_PASS"
+      ],
+      "skills_invoked": [
+        "hybrid_search_rrf",
+        "rerank_skill",
+        "context_compressor"
+      ],
+      "verification_passed": true
+    },
+    {
+      "id": "ICTU_QA_021",
+      "expected_strategy": "HYBRID_SEARCH",
+      "actual_strategy": "HYBRID_SEARCH",
+      "latency_sec": 28.53,
+      "total_tokens": 2790,
+      "chunks_final": 4,
+      "verifier_decisions": [
+        "SELECTIVE_FAST_PASS"
+      ],
+      "skills_invoked": [
+        "hybrid_search_rrf",
+        "rerank_skill",
+        "context_compressor"
+      ],
+      "verification_passed": true
+    },
+    {
+      "id": "ICTU_QA_026",
+      "expected_strategy": "HYBRID_SEARCH",
+      "actual_strategy": "HYBRID_SEARCH",
+      "latency_sec": 14.1,
+      "total_tokens": 3226,
+      "chunks_final": 4,
+      "verifier_decisions": [
+        "SELECTIVE_FAST_PASS"
+      ],
+      "skills_invoked": [
+        "hybrid_search_rrf",
+        "rerank_skill",
+        "context_compressor"
+      ],
+      "verification_passed": true
+    },
+    {
+      "id": "ICTU_QA_081",
+      "expected_strategy": "DIRECT",
+      "actual_strategy": "DIRECT",
+      "latency_sec": 0.98,
+      "total_tokens": 276,
+      "chunks_final": 0,
+      "verifier_decisions": [],
+      "skills_invoked": [],
+      "verification_passed": false
+    },
+    {
+      "id": "ICTU_QA_086",
+      "expected_strategy": "DIRECT",
+      "actual_strategy": "DIRECT",
+      "latency_sec": 2.25,
+      "total_tokens": 942,
+      "chunks_final": 0,
+      "verifier_decisions": [],
+      "skills_invoked": [],
+      "verification_passed": false
+    }
+  ]
+}

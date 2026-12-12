@@ -14,6 +14,7 @@ Follows ``.agent/rules/architecture.md`` and ``.agent/skills/langgraph-debugger/
 
 from __future__ import annotations
 
+import inspect
 import logging
 import os
 import time
@@ -71,13 +72,26 @@ def _detect_conclusion_revision(
     return revised, similarity
 
 
+def _supports_kwarg(fn: Any, kwarg: str) -> bool:
+    """Return True if ``fn`` accepts ``kwarg`` explicitly or via ``**kwargs``."""
+    try:
+        sig = inspect.signature(fn)
+    except (TypeError, ValueError):
+        return False
+    return kwarg in sig.parameters or any(
+        p.kind == inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values()
+    )
+
+
 def make_verifier_node(llm: ResilientGeminiLLM | None = None):
     """Create the LangGraph ``verifier`` node callable."""
-    prompt_cfg = yaml.safe_load(VERIFIER_PROMPT_PATH.read_text(encoding="utf-8"))
     try:
-        reg_entry = get_agent_prompt("verifier")
-        prompt_version = str(reg_entry.get("version", "v1"))
+        prompt_cfg = get_agent_prompt("verifier")
+        if "system_prompt" not in prompt_cfg or "user_prompt_template" not in prompt_cfg:
+            raise KeyError("Missing prompt fields in registry entry 'verifier'")
+        prompt_version = str(prompt_cfg.get("version", "v1"))
     except Exception:  # noqa: BLE001
+        prompt_cfg = yaml.safe_load(VERIFIER_PROMPT_PATH.read_text(encoding="utf-8"))
         prompt_version = "legacy"
     active_llm = llm or ResilientGeminiLLM(tier="strong")
 
@@ -94,22 +108,41 @@ def make_verifier_node(llm: ResilientGeminiLLM | None = None):
         rewritten_query = state.get("rewritten_query") or state.get("input", "")
         retry_count = int(state.get("retry_count", 0))
         max_retries = min(int(state.get("max_retries", 2)), 2)
+        ablation_mode = state.get("ablation_mode", "full_system")
 
         tokens = {"prompt_tokens": 0, "completion_tokens": 0}
 
-        # Step 1: Ground every claim against retrieved chunks
-        verifications, suggested_refinements, g_tok = ground_claims(
-            claims=claims,
-            evidence_chunks=chunks,
-            temporal_warnings=temporal_warnings,
-            llm=active_llm,
+        # Selective Verification eligibility: true 0ms-LLM path on simple HYBRID_SEARCH queries
+        selective_enabled = os.getenv("SELECTIVE_VERIFICATION", "false").strip().lower() in {
+            "1",
+            "true",
+            "yes",
+            "on",
+        }
+        selective_eligible = (
+            selective_enabled
+            and ablation_mode == "full_system"
+            and str(state.get("strategy", "")).upper() == "HYBRID_SEARCH"
+            and retry_count == 0
+            and bool(chunks)
+            and not temporal_warnings
         )
+
+        # Step 1: Ground every claim against retrieved chunks
+        ground_kwargs: dict[str, Any] = {
+            "claims": claims,
+            "evidence_chunks": chunks,
+            "temporal_warnings": temporal_warnings,
+            "llm": active_llm,
+        }
+        if _supports_kwarg(ground_claims, "use_llm"):
+            ground_kwargs["use_llm"] = not selective_eligible
+        verifications, suggested_refinements, g_tok = ground_claims(**ground_kwargs)
         tokens["prompt_tokens"] += g_tok.get("prompt_tokens", 0)
         tokens["completion_tokens"] += g_tok.get("completion_tokens", 0)
 
         # Step 1b: Neuro-Symbolic formal constraint verification (QĐ 488, QĐ 580, QĐ 1117)
         # Strictly enabled ONLY for full_system (isolated from naive_rag, adaptive_only, adaptive_graph_no_verify).
-        ablation_mode = state.get("ablation_mode", "full_system")
         if ablation_mode == "full_system":
             sym_verdict = verify_hypothesis_symbolically(
                 query=rewritten_query,
@@ -174,6 +207,7 @@ def make_verifier_node(llm: ResilientGeminiLLM | None = None):
                     f"missing={missing_count}; triggering retry {retry_count + 1}/{max_retries}"
                 ),
                 "refinement_queries": refinement_queries,
+                "prompt_version": prompt_version,
                 "latency_ms": round(elapsed_ms, 2),
                 "tokens": tokens,
             }
@@ -202,10 +236,8 @@ def make_verifier_node(llm: ResilientGeminiLLM | None = None):
         )
 
         selective_fast_pass = (
-            os.getenv("SELECTIVE_VERIFICATION", "false").strip().lower() in {"1", "true", "yes", "on"}
+            selective_eligible
             and passed
-            and str(state.get("strategy", "")).upper() == "HYBRID_SEARCH"
-            and not temporal_warnings
             and not calc_notes
             and bool(hypothesis_answer.strip())
         )

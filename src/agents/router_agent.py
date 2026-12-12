@@ -19,9 +19,9 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from pydantic import BaseModel, Field
 
 from src.agents.local_router_trainer import DEFAULT_MODEL_PATH, predict_local_strategy
+from src.agents.schemas import RouterDecision
 from src.agents.state import (
     AgentState,
     ResilientGeminiLLM,
@@ -36,18 +36,6 @@ logger = logging.getLogger("agents.router")
 
 ROUTER_PROMPT_PATH = Path("configs/prompts/router.yaml")
 DIRECT_PROMPT_PATH = Path("configs/prompts/direct.yaml")
-
-
-class RouterDecision(BaseModel):
-    rewritten_query: str = Field(description="Câu hỏi đã khử đại từ, viết lại rõ nghĩa bằng tiếng Việt.")
-    strategy: StrategyType = Field(
-        description="Chiến lược truy xuất: DIRECT | HYBRID_SEARCH | GRAPH_TRAVERSAL | DEEP_HYPOTHESIS"
-    )
-    prefer_doc_keyword: str = Field(
-        default="",
-        description="Từ khóa ưu tiên văn bản theo hồ sơ người dùng (VD: 'cơ chế đặc thù' hoặc để trống).",
-    )
-    reasoning: str = Field(default="", description="Lý do ngắn gọn chọn chiến lược.")
 
 
 def _derive_context_filters(user_profile: dict[str, str], query: str) -> dict[str, str]:
@@ -158,12 +146,17 @@ def _heuristic_route(
 
 def make_router_node(llm: ResilientGeminiLLM | None = None):
     """Create the LangGraph ``router`` node callable."""
-    prompt_cfg = yaml.safe_load(ROUTER_PROMPT_PATH.read_text(encoding="utf-8"))
-    direct_cfg = yaml.safe_load(DIRECT_PROMPT_PATH.read_text(encoding="utf-8"))
     try:
-        reg_entry = get_agent_prompt("router")
-        prompt_version = str(reg_entry.get("version", "v1"))
+        prompt_cfg = get_agent_prompt("router")
+        direct_cfg = get_agent_prompt("direct")
+        if "system_prompt" not in prompt_cfg or "user_prompt_template" not in prompt_cfg:
+            raise KeyError("Missing prompt fields in registry entry 'router'")
+        if "system_prompt" not in direct_cfg or "user_prompt_template" not in direct_cfg:
+            raise KeyError("Missing prompt fields in registry entry 'direct'")
+        prompt_version = str(prompt_cfg.get("version", "v1"))
     except Exception:  # noqa: BLE001
+        prompt_cfg = yaml.safe_load(ROUTER_PROMPT_PATH.read_text(encoding="utf-8"))
+        direct_cfg = yaml.safe_load(DIRECT_PROMPT_PATH.read_text(encoding="utf-8"))
         prompt_version = "legacy"
     active_llm = llm or ResilientGeminiLLM(tier="fast")
 

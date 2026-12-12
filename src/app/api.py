@@ -323,6 +323,45 @@ def health_check() -> dict[str, Any]:
         return {"status": "degraded", "neo4j": f"error: {exc}", **meta}
 
 
+def _append_session_history(history: list[dict[str, str]], query: str, final_answer: str) -> None:
+    history.append({"role": "user", "content": query})
+    history.append({"role": "assistant", "content": final_answer})
+    # Keep last 20 turns per session
+    if len(history) > 40:
+        del history[:-40]
+
+
+def _build_chat_response(session_id: str, result: AgentState, *, cache_hit: bool) -> ChatResponse:
+    return ChatResponse(
+        session_id=session_id,
+        final_answer=str(result.get("final_answer", "")),
+        citations=list(result.get("citations") or []),
+        strategy=str(result.get("strategy", "HYBRID_SEARCH")),
+        retry_count=int(result.get("retry_count", 0)),
+        verification_passed=bool(result.get("verification_passed", False)),
+        confidence_score=float(result.get("confidence_score", 0.0)),
+        cache_hit=cache_hit,
+        latency_by_node=dict(result.get("latency_by_node") or {}),
+        total_tokens=dict(result.get("total_tokens") or {}),
+        trace_logs=list(result.get("trace_logs") or []),
+        subgraph=build_subgraph_payload(result),
+    )
+
+
+def _resolve_workflow() -> Any:
+    neo4j: Neo4jClient | None = _APP_STATE.get("neo4j")
+    workflow = _APP_STATE.get("workflow")
+    if workflow is None:
+        if neo4j is None:
+            raise HTTPException(status_code=503, detail="Neo4j client is not initialized.")
+        try:
+            workflow = build_workflow(neo4j=neo4j)
+            _APP_STATE["workflow"] = workflow
+        except Exception as exc:
+            raise HTTPException(status_code=503, detail=f"Workflow init failed: {exc}") from exc
+    return workflow
+
+
 @app.post("/api/chat", response_model=ChatResponse)
 def chat_endpoint(req: ChatRequest) -> ChatResponse:
     cache = DemoCache()
@@ -337,17 +376,7 @@ def chat_endpoint(req: ChatRequest) -> ChatResponse:
     if cached is not None:
         result: AgentState = cached  # type: ignore[assignment]
     else:
-        neo4j: Neo4jClient | None = _APP_STATE.get("neo4j")
-        workflow = _APP_STATE.get("workflow")
-        if workflow is None:
-            if neo4j is None:
-                raise HTTPException(status_code=503, detail="Neo4j client is not initialized.")
-            try:
-                workflow = build_workflow(neo4j=neo4j)
-                _APP_STATE["workflow"] = workflow
-            except Exception as exc:
-                raise HTTPException(status_code=503, detail=f"Workflow init failed: {exc}") from exc
-
+        workflow = _resolve_workflow()
         init_state = default_initial_state(
             user_input=req.query,
             chat_history=history[-8:],
@@ -364,27 +393,12 @@ def chat_endpoint(req: ChatRequest) -> ChatResponse:
         except Exception as exc:  # noqa: BLE001
             logger.warning("Telemetry span write skipped: %s", exc)
 
-    final_answer = result.get("final_answer", "")
-    history.append({"role": "user", "content": req.query})
-    history.append({"role": "assistant", "content": final_answer})
-    # Keep last 20 turns per session
-    if len(history) > 40:
-        del history[:-40]
+    final_answer = str(result.get("final_answer", ""))
+    _append_session_history(history, req.query, final_answer)
+    return _build_chat_response(req.session_id, result, cache_hit=cache_hit)
 
-    return ChatResponse(
-        session_id=req.session_id,
-        final_answer=final_answer,
-        citations=list(result.get("citations") or []),
-        strategy=str(result.get("strategy", "HYBRID_SEARCH")),
-        retry_count=int(result.get("retry_count", 0)),
-        verification_passed=bool(result.get("verification_passed", False)),
-        confidence_score=float(result.get("confidence_score", 0.0)),
-        cache_hit=cache_hit,
-        latency_by_node=dict(result.get("latency_by_node") or {}),
-        total_tokens=dict(result.get("total_tokens") or {}),
-        trace_logs=list(result.get("trace_logs") or []),
-        subgraph=build_subgraph_payload(result),
-    )
+
+_ORIGINAL_CHAT_ENDPOINT = chat_endpoint
 
 
 class CreditAuditRequest(BaseModel):
@@ -427,14 +441,88 @@ def _format_sse(event_name: str, payload: dict[str, Any]) -> str:
     return f"event: {event_name}\ndata: {json.dumps(payload, ensure_ascii=False)}\n\n"
 
 
+def _stream_response_events(resp: ChatResponse) -> Iterator[str]:
+    for step in resp.trace_logs:
+        yield _format_sse("step", step)
+    yield _format_sse("final", resp.model_dump())
+
+
 @app.post("/api/chat/stream")
 def chat_stream_endpoint(req: ChatRequest) -> StreamingResponse:
-    """Server-Sent Events (SSE) endpoint streaming 4-Agent trace steps and final answer."""
-    resp = chat_endpoint(req)
+    """Server-Sent Events (SSE) endpoint streaming live LangGraph node updates and final answer."""
+    # Backward compatibility when tests monkeypatch api.chat_endpoint
+    if chat_endpoint is not _ORIGINAL_CHAT_ENDPOINT:
+        resp = chat_endpoint(req)
+        return StreamingResponse(_stream_response_events(resp), media_type="text/event-stream")
 
-    def _event_generator() -> Iterator[str]:
-        for step in resp.trace_logs:
-            yield _format_sse("step", step)
-        yield _format_sse("final", resp.model_dump())
+    cache = DemoCache()
+    sem_cache = _get_semantic_cache()
+    history = _get_session_history(req.session_id)
+    recent_for_cache = history[-4:]
 
-    return StreamingResponse(_event_generator(), media_type="text/event-stream")
+    cached = cache.get(req.query, req.ablation_mode, req.user_profile, chat_history=recent_for_cache)
+    if cached is None and sem_cache.enabled:
+        cached = sem_cache.get(req.query, req.ablation_mode, req.user_profile, chat_history=recent_for_cache)
+    if cached is not None:
+        cached_state: AgentState = cached  # type: ignore[assignment]
+        _append_session_history(history, req.query, str(cached_state.get("final_answer", "")))
+        resp = _build_chat_response(req.session_id, cached_state, cache_hit=True)
+        return StreamingResponse(_stream_response_events(resp), media_type="text/event-stream")
+
+    workflow = _resolve_workflow()
+    if not hasattr(workflow, "stream"):
+        resp = chat_endpoint(req)
+        return StreamingResponse(_stream_response_events(resp), media_type="text/event-stream")
+
+    init_state = default_initial_state(
+        user_input=req.query,
+        chat_history=history[-8:],
+        ablation_mode=req.ablation_mode,
+        max_retries=2,
+        user_profile=req.user_profile,
+    )
+
+    def _live_event_generator() -> Iterator[str]:
+        merged_state: dict[str, Any] = dict(init_state)
+        merged_state["trace_logs"] = list(init_state.get("trace_logs") or [])
+
+        for update_chunk in workflow.stream(
+            init_state,
+            config={"recursion_limit": 15},
+            stream_mode="updates",
+        ):
+            if not isinstance(update_chunk, dict):
+                continue
+            for node_update in update_chunk.values():
+                if not isinstance(node_update, dict):
+                    continue
+                new_traces = node_update.get("trace_logs") or []
+                for key, value in node_update.items():
+                    if key == "trace_logs":
+                        if isinstance(value, list):
+                            merged_state["trace_logs"].extend(value)
+                    else:
+                        merged_state[key] = value
+                for step in new_traces:
+                    yield _format_sse("step", step)
+
+        final_state: AgentState = merged_state  # type: ignore[assignment]
+        cache.set(req.query, req.ablation_mode, req.user_profile, dict(final_state), chat_history=recent_for_cache)
+        if sem_cache.enabled:
+            sem_cache.set(
+                req.query,
+                req.ablation_mode,
+                req.user_profile,
+                dict(final_state),
+                chat_history=recent_for_cache,
+            )
+        try:
+            record_telemetry_span(dict(final_state), query=req.query, session_id=req.session_id)
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("Telemetry span write skipped: %s", exc)
+
+        _append_session_history(history, req.query, str(final_state.get("final_answer", "")))
+        final_resp = _build_chat_response(req.session_id, final_state, cache_hit=False)
+        yield _format_sse("final", final_resp.model_dump())
+
+    return StreamingResponse(_live_event_generator(), media_type="text/event-stream")

@@ -26,6 +26,18 @@ services:
       start_period: 30s
     restart: unless-stopped
 
+  redis:
+    image: redis:7-alpine
+    container_name: ictu-redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
   api:
     build:
       context: .
@@ -35,11 +47,14 @@ services:
       - .env
     environment:
       NEO4J_URI: "bolt://neo4j:7687"
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
     ports:
       - "8000:8000"
     command: ["uv", "run", "uvicorn", "src.app.api:app", "--host", "0.0.0.0", "--port", "8000"]
     depends_on:
       neo4j:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     restart: unless-stopped
 

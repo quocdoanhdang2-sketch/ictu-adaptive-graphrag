@@ -33,6 +33,10 @@ from src.agent_skills.regulation_diff_skill import (
     format_amendment_diff_markdown,
 )
 from src.agent_skills.rerank_skill import rerank_chunks
+from src.agent_skills.sis_credit_audit_skill import (
+    audit_graduation_credits,
+    format_credit_audit_summary,
+)
 from src.agent_skills.structured_table_skill import (
     format_table_hit_note,
     query_structured_tables,
@@ -117,6 +121,90 @@ def _run_academic_calculations_from_query(query: str) -> list[str]:
                 )
 
     return notes
+
+
+_GRADUATION_AUDIT_KWS = (
+    "tốt nghiệp",
+    "tín chỉ tích lũy",
+    "đồ án tốt nghiệp",
+    "khóa luận",
+    "bảo vệ đồ án",
+    "xét tốt nghiệp",
+)
+
+
+def _run_credit_audit_from_query(
+    query: str,
+    context_filters: dict[str, str] | None = None,
+) -> str | None:
+    """Detect graduation/thesis credit + CPA figures in a Vietnamese query and run deterministic credit audit."""
+    q_low = query.lower()
+    if not any(kw in q_low for kw in _GRADUATION_AUDIT_KWS):
+        return None
+
+    debt_m = re.search(r"(?:nợ|trượt|không\s+đạt)\s*(\d+)\s*(?:tín\s+chỉ|tc)", q_low)
+    failed_credits = int(debt_m.group(1)) if debt_m else 0
+
+    req_m = re.search(r"(?:yêu\s+cầu|tổng\s+số|khung|chương\s+trình)\s*(?:là\s*)?(\d{3})\s*(?:tín\s+chỉ|tc)", q_low)
+    required_credits = int(req_m.group(1)) if req_m and 60 <= int(req_m.group(1)) <= 220 else None
+
+    comp_m = re.search(
+        r"(?:tích\s+lũy|đã\s+đạt|hoàn\s+thành|có)\s*(?:được\s*)?(\d{1,3})\s*(?:tín\s+chỉ|tc)",
+        q_low,
+    ) or re.search(r"(\d{1,3})\s*(?:tín\s+chỉ|tc)\s*tích\s+lũy", q_low)
+    completed_credits: int | None = int(comp_m.group(1)) if comp_m else None
+
+    if completed_credits is None:
+        for m in re.finditer(r"(\d{2,3})\s*(?:tín\s+chỉ|tc)", q_low):
+            val = int(m.group(1))
+            prefix = q_low[max(0, m.start() - 18) : m.start()]
+            if any(tok in prefix for tok in ("nợ", "trượt", "không đạt", "yêu cầu", "tổng số")):
+                continue
+            if required_credits is not None and val == required_credits:
+                continue
+            completed_credits = val
+            break
+
+    cpa_m = re.search(
+        r"(?:cpa|đtbtl|điểm\s+trung\s+bình\s+tích\s+lũy|gpa)\s*(?:là|đạt|=|:)?\s*(\d+(?:[\.,]\d+)?)",
+        q_low,
+    )
+    cpa_val: float | None = float(cpa_m.group(1).replace(",", ".")) if cpa_m else None
+    if cpa_val is not None and cpa_val > 4.0:
+        cpa_val = None
+
+    if completed_credits is None and cpa_val is None:
+        return None
+
+    filters = context_filters or {}
+    program_type = "ky_su" if "kỹ sư" in q_low else str(filters.get("program_type") or "dai_tra")
+    english_positive = any(
+        tok in q_low
+        for tok in (
+            "đạt chuẩn đầu ra ngoại ngữ",
+            "đã đạt ngoại ngữ",
+            "đã có chứng chỉ ngoại ngữ",
+            "có chứng chỉ tiếng anh",
+            "có ielts",
+            "có toeic",
+            "có b1",
+        )
+    )
+    english_negative = any(
+        tok in q_low
+        for tok in ("chưa đạt ngoại ngữ", "chưa có chứng chỉ ngoại ngữ", "chưa hoàn thành chuẩn đầu ra ngoại ngữ")
+    )
+    english_exit_met = english_positive and not english_negative
+
+    audit_res = audit_graduation_credits(
+        completed_credits=completed_credits if completed_credits is not None else 0,
+        cpa_4=cpa_val if cpa_val is not None else 2.0,
+        program_type=program_type,
+        required_credits=required_credits,
+        english_exit_met=english_exit_met,
+        failed_credits=failed_credits,
+    )
+    return format_credit_audit_summary(audit_res)
 
 
 def compress_retrieved_chunks(
@@ -267,6 +355,13 @@ def make_retrieval_node(neo4j: Neo4jClient, rerank_llm: ResilientGeminiLLM | Non
                 for n in new_notes:
                     if n not in calc_notes:
                         calc_notes.append(n)
+
+        if not vector_only and any(ch.isdigit() for ch in rewritten_query):
+            credit_audit_note = _run_credit_audit_from_query(rewritten_query, context_filters=context_filters)
+            if credit_audit_note:
+                skills_invoked.append("sis_credit_audit_skill")
+                if credit_audit_note not in calc_notes:
+                    calc_notes.append(credit_audit_note)
 
         # Structured Table-to-SQL lookup for tabular queries (grading scale, tuition, scholarship tiers)
         table_trigger_kws = ("thang điểm", "quy đổi", "học phí", "mức học bổng", "bảng", "xếp loại", "mức thu")
