@@ -546,3 +546,61 @@ def test_run_ablation_ragas_status_direct_vs_judge_error_and_multi_judge(
     assert ckpt_map["R1"]["ragas_status"] == "judge_error"
     assert ckpt_map["R1"]["ragas_scored"] is False
     assert "Simulated openai judge timeout" in ckpt_map["R1"]["ragas_error"]
+
+
+def test_compress_retrieved_chunks_preserves_graph_cross_reference_and_exact_clause_lookup() -> None:
+    chunks = [
+        {"node_id": f"K{i}", "content": f"Clause {i}", "retrieval_sources": ["vector"]}
+        for i in range(1, 9)
+    ]
+    chunks[5]["retrieval_sources"] = ["graph_cross_reference"]
+    chunks[7]["retrieval_sources"] = ["exact_clause_lookup"]
+
+    pruned = compress_retrieved_chunks(chunks, max_chunks=4)
+    ids = [c["node_id"] for c in pruned]
+    assert len(pruned) == 4
+    assert ids[:2] == ["K1", "K2"]
+    assert "K6" in ids and "K8" in ids
+
+
+def test_extract_amendments_html_unescape_and_multi_doc() -> None:
+    from src.ingestion.legal_chunker import extract_amendments
+
+    text = (
+        "Quyết định này thay thế Quyết định số 01/2001/QĐ-BGD&amp;ĐT, "
+        "Quyết định số 51/QĐ-ĐHCNTT&amp;TT và Quyết định số 365/QĐ-ĐHCNTT&amp;TT."
+    )
+    sigs = extract_amendments(text)
+    docs = {s.target_doc for s in sigs if s.target_doc}
+    assert "01/2001/QĐ-BGD&ĐT" in docs
+    assert "51/QĐ-ĐHCNTT&TT" in docs
+    assert "365/QĐ-ĐHCNTT&TT" in docs
+
+
+def test_kg_audit_markdown_reports_stub_vanban_count() -> None:
+    from src.graph.kg_audit import render_markdown_report
+
+    md = render_markdown_report(
+        {
+            "audited_at_utc": "2026-12-14T00:00:00+00:00",
+            "summary": {"total_nodes": 100, "total_edges": 120, "semantic_entity_total": 10},
+            "structural_nodes": {"VanBan": 77, "Khoan": 2431},
+            "semantic_nodes": {"NgoaiLe": 38},
+            "edges_by_type": {"SUA_DOI_BO_SUNG": 33},
+            "data_quality": {
+                "khoan_missing_embedding_count": 0,
+                "vanban_without_khoan_count": 0,
+                "vanban_stub_count": 25,
+                "cross_references_audit": {
+                    "total_cross_references": 245,
+                    "resolved_count": 221,
+                    "dangling_count": 24,
+                    "dangling_references": [],
+                },
+            },
+            "top_15_hub_nodes": [],
+            "indexes": [],
+        }
+    )
+    assert "bỏ qua stub" in md
+    assert "| Số `VanBan` dạng stub (`is_stub=true`, QĐ cũ bị thay thế/bãi bỏ) | 25 | INFO |" in md

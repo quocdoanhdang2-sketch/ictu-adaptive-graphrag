@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import html
 import json
 import logging
 import os
@@ -35,6 +36,7 @@ from src.agents.state import DEFAULT_FAST_FALLBACKS, resolve_gemini_candidates
 from src.graph.multi_tenant import infer_hierarchy_and_tenant
 from src.graph.neo4j_client import Neo4jClient
 from src.ingestion.entity_resolver import EntityResolver, normalize_ictu_text
+from src.ingestion.legal_chunker import extract_amendments
 
 logging.basicConfig(
     level=logging.INFO,
@@ -595,15 +597,32 @@ def run_phase_b(
                     )
                     tham_chieu_edges += rows[0]["cnt"] if rows else 0
 
-        # Merge both amendments and temporal_relations into SUA_DOI_BO_SUNG edges
-        all_amendments = list(chunk.get("amendments") or []) + list(chunk.get("temporal_relations") or [])
-        for amd in all_amendments:
-            action = amd.get("action", "sua_doi_bo_sung")
-            raw_text = amd.get("raw_text", "")
-            target_doc = amd.get("target_doc")
+        # Merge stored amendments, temporal_relations, and fresh HTML-unescaped regex matches
+        fresh_amds = [sig.model_dump() for sig in extract_amendments(chunk.get("content") or "")]
+        raw_amendments = list(chunk.get("amendments") or []) + list(chunk.get("temporal_relations") or []) + fresh_amds
+        seen_amd_keys: set[tuple[str, str, str, str]] = set()
+        for amd in raw_amendments:
+            action = str(amd.get("action") or "sua_doi_bo_sung")
+            raw_text = html.unescape(str(amd.get("raw_text") or "")).strip()
+            raw_td = amd.get("target_doc")
+            target_doc = (
+                re.sub(r"&amp$", "&ĐT", html.unescape(str(raw_td)).strip(".,;:) "), flags=re.IGNORECASE)
+                if raw_td
+                else None
+            )
             target_art = amd.get("target_article")
             target_clause = amd.get("target_clause")
             eff_date = amd.get("effective_date")
+
+            amd_key = (
+                action,
+                (target_doc or "").lower(),
+                str(target_art or ""),
+                str(target_clause or ""),
+            )
+            if amd_key in seen_amd_keys:
+                continue
+            seen_amd_keys.add(amd_key)
 
             if target_doc:
                 rows = neo4j.execute_write(
@@ -629,7 +648,36 @@ def run_phase_b(
                         "effective_date": eff_date,
                     },
                 )
-                sua_doi_edges += rows[0]["cnt"] if rows else 0
+                matched_cnt = rows[0]["cnt"] if rows else 0
+                if matched_cnt == 0 and any(ch.isdigit() for ch in target_doc):
+                    slug = re.sub(r"[^A-Za-z0-9]+", "_", target_doc).strip("_")[:48]
+                    stub_doc_id = f"STUB_{slug}"
+                    stub_rows = neo4j.execute_write(
+                        """
+                        MATCH (src:VanBan {doc_id: $doc_id})
+                        WHERE coalesce(toLower(src.so_hieu), '') <> toLower($target_doc)
+                        MERGE (dst:VanBan {so_hieu: $target_doc})
+                        ON CREATE SET dst.doc_id = $stub_doc_id,
+                                      dst.title = $stub_title,
+                                      dst.is_stub = true,
+                                      dst.status = CASE WHEN $action IN ['thay_the', 'bai_bo'] THEN 'repealed' ELSE 'amended' END
+                        MERGE (src)-[r:SUA_DOI_BO_SUNG {action: $action}]->(dst)
+                        SET r.raw_text = $raw_text,
+                            r.effective_date = coalesce($effective_date, r.effective_date)
+                        RETURN count(r) AS cnt
+                        """,
+                        {
+                            "doc_id": doc_id,
+                            "target_doc": target_doc,
+                            "stub_doc_id": stub_doc_id,
+                            "stub_title": f"Văn bản cũ (stub) số {target_doc}",
+                            "action": action,
+                            "raw_text": raw_text,
+                            "effective_date": eff_date,
+                        },
+                    )
+                    matched_cnt = stub_rows[0]["cnt"] if stub_rows else 0
+                sua_doi_edges += matched_cnt
             elif target_art and target_clause:
                 dst_k = f"{doc_id}_D{target_art}_K{target_clause}"
                 if dst_k != src_id:

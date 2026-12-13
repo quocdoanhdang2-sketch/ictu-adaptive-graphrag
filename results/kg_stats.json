@@ -1,12 +1,12 @@
 {
-  "audited_at_utc": "2026-12-03T16:50:02.023887+00:00",
+  "audited_at_utc": "2026-12-13T18:46:13.074001+00:00",
   "summary": {
-    "total_nodes": 4351,
-    "total_edges": 4988,
+    "total_nodes": 4376,
+    "total_edges": 5018,
     "semantic_entity_total": 977
   },
   "structural_nodes": {
-    "VanBan": 52,
+    "VanBan": 77,
     "Chuong": 133,
     "Dieu": 758,
     "Khoan": 2431
@@ -21,7 +21,7 @@
   "edges_by_type": {
     "CHUA": 3403,
     "THAM_CHIEU": 186,
-    "SUA_DOI_BO_SUNG": 3,
+    "SUA_DOI_BO_SUNG": 33,
     "AP_DUNG_CHO": 486,
     "YEU_CAU_DIEU_KIEN": 362,
     "DAN_DEN_KET_QUA": 508,
@@ -32,6 +32,7 @@
     "khoan_missing_embedding_samples": [],
     "vanban_without_khoan_count": 0,
     "vanban_without_khoan": [],
+    "vanban_stub_count": 25,
     "cross_references_audit": {
       "chunks_file_found": true,
       "total_cross_references": 245,
@@ -281,6 +282,16 @@
       "total_degree": 53
     },
     {
+      "id": "ICTU_DAO_TAO_PHAP_QUY_4e75ab",
+      "labels": [
+        "VanBan"
+      ],
+      "title": "Quyết định Ban hành Quy chế tuyển sinh đại học và cao đẳng hình thức vừa làm vừa học",
+      "in_degree": 0,
+      "out_degree": 31,
+      "total_degree": 31
+    },
+    {
       "id": "ICTU_135_Q_HTN_2bad11",
       "labels": [
         "VanBan"
@@ -289,16 +300,6 @@
       "in_degree": 0,
       "out_degree": 30,
       "total_degree": 30
-    },
-    {
-      "id": "ICTU_DAO_TAO_PHAP_QUY_4e75ab",
-      "labels": [
-        "VanBan"
-      ],
-      "title": "Quyết định Ban hành Quy chế tuyển sinh đại học và cao đẳng hình thức vừa làm vừa học",
-      "in_degree": 0,
-      "out_degree": 29,
-      "total_degree": 29
     },
     {
       "id": "ICTU_679_Q_HCNTT_TT_5c49cf_D3",

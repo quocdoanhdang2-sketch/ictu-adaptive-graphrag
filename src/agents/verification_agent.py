@@ -113,7 +113,7 @@ def make_verifier_node(llm: ResilientGeminiLLM | None = None):
         tokens = {"prompt_tokens": 0, "completion_tokens": 0}
 
         # Selective Verification eligibility: true 0ms-LLM path on simple HYBRID_SEARCH queries
-        selective_enabled = os.getenv("SELECTIVE_VERIFICATION", "false").strip().lower() in {
+        selective_enabled = os.getenv("SELECTIVE_VERIFICATION", "true").strip().lower() in {
             "1",
             "true",
             "yes",

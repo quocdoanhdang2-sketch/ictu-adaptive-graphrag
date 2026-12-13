@@ -15,6 +15,7 @@ Strictly adheres to ``.agent/rules/architecture.md`` and
 from __future__ import annotations
 
 import argparse
+import html
 import json
 import logging
 import re
@@ -111,8 +112,18 @@ CROSS_REF_RE = re.compile(
 # Amendment signal extraction ("sửa đổi, bổ sung Điều X" / "thay thế Quyết định số ...")
 AMENDMENT_DOC_RE = re.compile(
     r"(sửa\s+đổi(?:\s*,\s*bổ\s+sung)?|bổ\s+sung|thay\s+thế|bãi\s+bỏ)"
-    r"(?:(?!(?:sửa\s+đổi|bổ\s+sung|thay\s+thế|bãi\s+bỏ))[^.,;\n]){0,45}?"
-    r"(?:Quyết\s+định|Quy\s+định|Quy\s+chế|Thông\s+tư)\s+số\s+([\w/&\-\.]+)",
+    r"(?:(?!(?:sửa\s+đổi|bổ\s+sung|thay\s+thế|bãi\s+bỏ))[^.;\n]){0,180}?"
+    r"(?:Quyết\s+định|Quy\s+định|Quy\s+chế|Thông\s+tư|Nghị\s+định)\s+(?:số\s+)?([\w/&\-\.]+)",
+    re.IGNORECASE | re.UNICODE,
+)
+
+# Multi-document number matcher within an amendment sentence (e.g. "thay thế QĐ 51/..., QĐ 365/... và QĐ ...")
+LEGAL_DOC_NUM_RE = re.compile(
+    r"\b(\d{1,4}(?:/\d{4})?/(?:QĐ|TT|NĐ|NQ|GD|TB|CV|HD|KH|CT)[A-ZĐa-zđ0-9&\-]*)\b",
+    re.UNICODE,
+)
+AMENDMENT_CLAUSE_RE = re.compile(
+    r"(sửa\s+đổi(?:\s*,\s*bổ\s+sung)?|bổ\s+sung|thay\s+thế|bãi\s+bỏ)([^.;\n]{0,280})",
     re.IGNORECASE | re.UNICODE,
 )
 
@@ -256,10 +267,11 @@ def extract_cross_references(text: str, self_article: str | None = None) -> list
 
 def extract_amendments(text: str) -> list[AmendmentSignal]:
     """Extract amendment/repeal signals for both articles and external decisions."""
+    clean_text = normalize_nfc(html.unescape(text or ""))
     signals: list[AmendmentSignal] = []
     seen: set[tuple[str, str | None, str | None, str | None]] = set()
 
-    for m in AMENDMENT_ARTICLE_RE.finditer(text):
+    for m in AMENDMENT_ARTICLE_RE.finditer(clean_text):
         action = _normalize_action(m.group(1))
         point, clause, article = m.group(2), m.group(3), m.group(4)
         key = (action, clause, article, None)
@@ -276,9 +288,11 @@ def extract_amendments(text: str) -> list[AmendmentSignal]:
                 )
             )
 
-    for m in AMENDMENT_DOC_RE.finditer(text):
+    for m in AMENDMENT_DOC_RE.finditer(clean_text):
         action = _normalize_action(m.group(1))
         doc_num = m.group(2).strip(".,;:) ")
+        if not any(ch.isdigit() for ch in doc_num):
+            continue
         doc_key: tuple[str, str | None, str | None, str | None] = (action, None, None, doc_num)
         if doc_key not in seen:
             seen.add(doc_key)
@@ -289,6 +303,24 @@ def extract_amendments(text: str) -> list[AmendmentSignal]:
                     target_doc=doc_num,
                 )
             )
+
+    # Also capture every legal document number mentioned inside an amendment clause
+    # (handles sentences replacing multiple old decisions, e.g. QĐ 488 -> 3 old QĐs)
+    for cm in AMENDMENT_CLAUSE_RE.finditer(clean_text):
+        action = _normalize_action(cm.group(1))
+        clause_span = cm.group(0).strip()
+        for dm in LEGAL_DOC_NUM_RE.finditer(cm.group(2)):
+            doc_num = dm.group(1).strip(".,;:) ")
+            doc_key = (action, None, None, doc_num)
+            if doc_key not in seen:
+                seen.add(doc_key)
+                signals.append(
+                    AmendmentSignal(
+                        action=action,
+                        raw_text=clause_span[:180],
+                        target_doc=doc_num,
+                    )
+                )
 
     return signals
 

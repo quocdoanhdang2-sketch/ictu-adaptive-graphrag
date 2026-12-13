@@ -1,8 +1,8 @@
 # Báo Cáo Kiểm Toán Chất Lượng Đồ Thị Tri Thức ICTU (Neo4j 5.x)
 
-- **Thời điểm kiểm toán (UTC):** `2026-12-03T16:50:02.023887+00:00`
-- **Tổng số nút (Nodes):** `4351` (trong đó `:SemanticEntity` = `977`)
-- **Tổng số cạnh (Edges):** `4988`
+- **Thời điểm kiểm toán (UTC):** `2026-12-13T18:46:13.074001+00:00`
+- **Tổng số nút (Nodes):** `4376` (trong đó `:SemanticEntity` = `977`)
+- **Tổng số cạnh (Edges):** `5018`
 
 ---
 
@@ -11,7 +11,7 @@
 ### 1.1. Structural Nodes
 | Label | Số lượng |
 |---|---:|
-| `:VanBan` | 52 |
+| `:VanBan` | 77 |
 | `:Chuong` | 133 |
 | `:Dieu` | 758 |
 | `:Khoan` | 2431 |
@@ -31,7 +31,7 @@
 |---|---:|
 | `[:CHUA]` | 3403 |
 | `[:THAM_CHIEU]` | 186 |
-| `[:SUA_DOI_BO_SUNG]` | 3 |
+| `[:SUA_DOI_BO_SUNG]` | 33 |
 | `[:AP_DUNG_CHO]` | 486 |
 | `[:YEU_CAU_DIEU_KIEN]` | 362 |
 | `[:DAN_DEN_KET_QUA]` | 508 |
@@ -42,7 +42,8 @@
 | Hạng mục kiểm tra | Kết quả | Trạng thái |
 |---|---:|---|
 | Số `Khoan` thiếu embedding | 0 | PASS |
-| Số `VanBan` không có `Khoan` | 0 | PASS |
+| Số `VanBan` không có `Khoan` (bỏ qua stub) | 0 | PASS |
+| Số `VanBan` dạng stub (`is_stub=true`, QĐ cũ bị thay thế/bãi bỏ) | 25 | INFO |
 | Tổng `cross_references` trong `chunks.jsonl` | 245 | INFO |
 | `cross_references` nối đích thành công | 221 | INFO |
 | `cross_references` treo (dangling references) | 24 | NEEDS_REVIEW |
@@ -81,8 +82,8 @@
 |---:|---|---|---|---:|---:|---:|
 | 1 | `SEM_DOITUONG_9ea2b18ba2` | `:DoiTuong` | Sinh viên | 121 | 0 | **121** |
 | 2 | `SEM_DOITUONG_42fabb3447` | `:DoiTuong` | Người học | 53 | 0 | **53** |
-| 3 | `ICTU_135_Q_HTN_2bad11` | `:VanBan` | Trích Quyết định số 135/QĐ-ĐHTN về việc ban hành “quy định đào... | 0 | 30 | **30** |
-| 4 | `ICTU_DAO_TAO_PHAP_QUY_4e75ab` | `:VanBan` | Quyết định Ban hành Quy chế tuyển sinh đại học và cao đẳng hìn... | 0 | 29 | **29** |
+| 3 | `ICTU_DAO_TAO_PHAP_QUY_4e75ab` | `:VanBan` | Quyết định Ban hành Quy chế tuyển sinh đại học và cao đẳng hìn... | 0 | 31 | **31** |
+| 4 | `ICTU_135_Q_HTN_2bad11` | `:VanBan` | Trích Quyết định số 135/QĐ-ĐHTN về việc ban hành “quy định đào... | 0 | 30 | **30** |
 | 5 | `ICTU_679_Q_HCNTT_TT_5c49cf_D3` | `:Dieu` | Thủ trưởng các đơn vị và các cá nhân có liên quan chịu trách n... | 1 | 20 | **21** |
 | 6 | `ICTU_25_2006_Q_BGD_T_4c02b0` | `:VanBan` | Trích Quyết định số 25/2006/QĐ-BGDĐT: Quy chế đào tạo đại học ... | 0 | 19 | **19** |
 | 7 | `ICTU_488_Q_HCNTT_TT_b827c3_CI` | `:Chuong` | ### QUY ĐỊNH CHUNG | 1 | 18 | **19** |

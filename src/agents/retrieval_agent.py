@@ -233,7 +233,13 @@ def compress_retrieved_chunks(
 
     for ch in chunks[2:]:
         sources = set(ch.get("retrieval_sources") or [])
-        if sources & {"cross_reference", "exact_clause", "semantic_exception"}:
+        if sources & {
+            "graph_cross_reference",
+            "cross_reference",
+            "exact_clause_lookup",
+            "exact_clause",
+            "semantic_exception",
+        }:
             _add(ch)
         if len(selected) >= max_chunks:
             break
@@ -378,10 +384,18 @@ def make_retrieval_node(neo4j: Neo4jClient, rerank_llm: ResilientGeminiLLM | Non
 
         candidate_chunks = list(merged_chunks.values())
         if not vector_only and len(candidate_chunks) > 1:
+            # Simple HYBRID_SEARCH uses zero-LLM lexical rerank unless RERANK_METHOD env is explicitly forced
+            explicit_rerank = os.getenv("RERANK_METHOD", "").strip().lower()
+            rerank_method: Any = (
+                explicit_rerank
+                if explicit_rerank in {"llm", "cross_encoder", "lexical"}
+                else ("lexical" if (strategy == "HYBRID_SEARCH" and retry_count == 0) else "llm")
+            )
             final_chunks, rerank_tokens = rerank_chunks(
                 query=rewritten_query,
                 chunks=candidate_chunks,
                 top_k=10,
+                method=rerank_method,
                 context_filters=context_filters,
                 llm=rerank_llm,
             )
@@ -389,7 +403,7 @@ def make_retrieval_node(neo4j: Neo4jClient, rerank_llm: ResilientGeminiLLM | Non
         else:
             final_chunks = candidate_chunks[:10]
 
-        if os.getenv("CONTEXT_COMPRESSION", "false").strip().lower() in {"1", "true", "yes", "on"}:
+        if os.getenv("CONTEXT_COMPRESSION", "true").strip().lower() in {"1", "true", "yes", "on"}:
             max_k = max(1, int(os.getenv("CONTEXT_MAX_CHUNKS", "4")))
             final_chunks = compress_retrieved_chunks(final_chunks, max_chunks=max_k)
             skills_invoked.append("context_compressor")

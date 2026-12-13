@@ -166,15 +166,25 @@ def run_kg_audit(
             """
         )[0]["cnt"]
 
-        # 2. VanBan without any Khoan
+        # 2. VanBan without any Khoan (excluding stub VanBan nodes created for repealed external decisions)
         empty_vb_rows = neo4j.execute_read_only(
             """
             MATCH (v:VanBan)
-            WHERE NOT (v)-[:CHUA*1..3]->(:Khoan)
+            WHERE coalesce(v.is_stub, false) = false
+              AND NOT (v)-[:CHUA*1..3]->(:Khoan)
             RETURN v.doc_id AS doc_id, v.title AS title
             LIMIT 20
             """
         )
+
+        # 2b. Count stub VanBan nodes (referenced repealed/amended decisions outside the 52-doc corpus)
+        stub_vb_count = neo4j.execute_read_only(
+            """
+            MATCH (v:VanBan)
+            WHERE coalesce(v.is_stub, false) = true
+            RETURN count(v) AS cnt
+            """
+        )[0]["cnt"]
 
         # 3. Dangling cross_references from chunks.jsonl
         dangling_report = detect_dangling_cross_references(neo4j, chunks_path)
@@ -223,6 +233,7 @@ def run_kg_audit(
             "khoan_missing_embedding_samples": missing_emb_rows,
             "vanban_without_khoan_count": len(empty_vb_rows),
             "vanban_without_khoan": empty_vb_rows,
+            "vanban_stub_count": int(stub_vb_count),
             "cross_references_audit": dangling_report,
         },
         "top_15_hub_nodes": hub_rows,
@@ -298,9 +309,10 @@ def render_markdown_report(audit: dict[str, Any]) -> str:
                 f"{'PASS' if dq['khoan_missing_embedding_count'] == 0 else 'WARNING'} |"
             ),
             (
-                f"| Số `VanBan` không có `Khoan` | {dq['vanban_without_khoan_count']} | "
+                f"| Số `VanBan` không có `Khoan` (bỏ qua stub) | {dq['vanban_without_khoan_count']} | "
                 f"{'PASS' if dq['vanban_without_khoan_count'] == 0 else 'WARNING'} |"
             ),
+            f"| Số `VanBan` dạng stub (`is_stub=true`, QĐ cũ bị thay thế/bãi bỏ) | {dq.get('vanban_stub_count', 0)} | INFO |",
             f"| Tổng `cross_references` trong `chunks.jsonl` | {cref['total_cross_references']} | INFO |",
             f"| `cross_references` nối đích thành công | {cref['resolved_count']} | INFO |",
             (
