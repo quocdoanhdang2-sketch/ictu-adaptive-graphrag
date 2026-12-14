@@ -32,6 +32,7 @@ import math
 import os
 import random
 import re
+import time
 from pathlib import Path
 from typing import Any, Literal
 
@@ -41,7 +42,7 @@ from dotenv import load_dotenv
 from langchain_google_genai import ChatGoogleGenerativeAI, GoogleGenerativeAIEmbeddings
 from scipy.stats import wilcoxon
 
-from src.agents.state import AblationMode
+from src.agents.state import AblationMode, _is_daily_quota_error, get_gemini_key_pool
 from src.agents.workflow import run_query
 from src.graph.neo4j_client import Neo4jClient
 
@@ -520,14 +521,16 @@ GEMINI_JUDGE_FALLBACK_MODELS: tuple[str, ...] = (
     "gemini-3.1-flash-lite",
     "gemini-3.7-flash",
 )
-RAGAS_BATCH_SIZE = 5
+RAGAS_BATCH_SIZE = 3
 _EXHAUSTED_JUDGE_MODELS: set[str] = set()
 
 
 def _resolve_gemini_judge_candidates() -> list[str]:
-    primary = os.getenv("GEMINI_JUDGE_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
+    primary = os.getenv("GEMINI_JUDGE_MODEL", "gemini-3.5-flash-lite").strip() or "gemini-3.5-flash-lite"
     candidates: list[str] = []
     for model_name in (primary, *GEMINI_JUDGE_FALLBACK_MODELS):
+        if model_name in {"gemini-2.5-flash", "gemini-2.5-pro"}:
+            continue
         if model_name not in candidates and model_name not in _EXHAUSTED_JUDGE_MODELS:
             candidates.append(model_name)
     return candidates
@@ -536,6 +539,7 @@ def _resolve_gemini_judge_candidates() -> list[str]:
 def build_judge_components(
     provider: str,
     model_name: str | None = None,
+    api_key_override: str | None = None,
 ) -> tuple[Any, Any, str]:
     """Build ``(judge_llm, judge_embeddings, resolved_model_name)`` for ``gemini`` or ``openai``."""
     norm = provider.strip().lower()
@@ -547,10 +551,18 @@ def build_judge_components(
     from ragas.llms import LangchainLLMWrapper
 
     if norm == "gemini":
-        google_key = os.getenv("GOOGLE_API_KEY", "").strip()
+        google_key = (api_key_override or "").strip()
         if not google_key:
-            raise RuntimeError("GOOGLE_API_KEY is required for Google Gemini RAGAS Judge evaluation.")
-        resolved_model = (model_name or os.getenv("GEMINI_JUDGE_MODEL") or "gemini-2.5-flash").strip() or "gemini-2.5-flash"
+            pool = get_gemini_key_pool()
+            if pool.size() > 0:
+                acq = pool.acquire(model_name or "gemini-3.5-flash-lite")
+                if acq is not None:
+                    google_key = acq[1]
+        if not google_key:
+            raise RuntimeError("GEMINI_API_KEYS / GOOGLE_API_KEY is required for Google Gemini RAGAS Judge evaluation.")
+        resolved_model = (
+            model_name or os.getenv("GEMINI_JUDGE_MODEL") or "gemini-3.5-flash-lite"
+        ).strip() or "gemini-3.5-flash-lite"
         embedding_model = os.getenv("EMBEDDING_MODEL", "models/gemini-embedding-001").strip() or "models/gemini-embedding-001"
         if not embedding_model.startswith("models/"):
             embedding_model = f"models/{embedding_model}"
@@ -650,7 +662,7 @@ def _build_ragas_dataset(records: list[dict[str, Any]]) -> Dataset:
 
 
 def _evaluate_with_gemini_judge(records: list[dict[str, Any]]) -> tuple[dict[str, float], list[dict[str, Any]]]:
-    """Run RAGAS evaluation using Google Gemini as LLM-as-a-Judge with model fallback."""
+    """Run RAGAS evaluation using Google Gemini as LLM-as-a-Judge with Multi-KeyPool + model fallback."""
     from ragas import RunConfig
     from ragas import evaluate as ragas_evaluate
     from ragas.metrics import (
@@ -665,48 +677,94 @@ def _evaluate_with_gemini_judge(records: list[dict[str, Any]]) -> tuple[dict[str
     if not candidates:
         raise RuntimeError("ALL_GEMINI_JUDGE_MODELS_EXHAUSTED: 429 RESOURCE_EXHAUSTED across all Gemini models.")
 
-    run_cfg = RunConfig(max_workers=2, max_retries=3, timeout=90)
+    pool = get_gemini_key_pool()
+    if pool.size() == 0:
+        raise RuntimeError("GEMINI_API_KEYS / GOOGLE_API_KEY is required for Google Gemini RAGAS Judge evaluation.")
+
+    run_cfg = RunConfig(max_workers=2, max_retries=3, timeout=120)
     last_err: Exception | None = None
 
     for cand_model in candidates:
-        logger.info("[RAGAS-Gemini] Scoring %d record(s) with judge=%s", len(records), cand_model)
-        try:
-            judge_llm, judge_emb, _ = build_judge_components("gemini", model_name=cand_model)
-            result: Any = ragas_evaluate(
-                dataset=dataset,
-                metrics=[faithfulness, answer_correctness, context_precision, context_recall],
-                llm=judge_llm,
-                embeddings=judge_emb,
-                run_config=run_cfg,
-                raise_exceptions=False,
-            )
-            df = result.to_pandas()
-            means, per_sample = _parse_ragas_dataframe(df, records)
-
-            evaluable = [s for s in per_sample if s["ragas_status"] != "not_applicable_direct"]
-            if evaluable and all(s["ragas_status"] == "judge_error" for s in evaluable):
+        max_key_tries = max(pool.size(), 1)
+        for _key_try in range(max_key_tries):
+            acq = pool.acquire(cand_model)
+            if acq is None:
                 logger.warning(
-                    "[RAGAS-Gemini] Model %s returned NaN/judge_error for all %d evaluable items — likely 404/429; rotating.",
+                    "[RAGAS-Gemini] All %d key(s) daily-exhausted for judge=%s; rotating to next model.",
+                    pool.size(),
                     cand_model,
-                    len(evaluable),
                 )
                 _EXHAUSTED_JUDGE_MODELS.add(cand_model)
-                continue
+                break
+            key_idx, api_key, wait_sec = acq
+            if wait_sec > 0:
+                capped = min(wait_sec, 62.0)
+                logger.warning(
+                    "[RAGAS-Gemini] Waiting %.1fs for %s cooldown before scoring with judge=%s...",
+                    capped,
+                    pool.label(key_idx),
+                    cand_model,
+                )
+                time.sleep(capped)
 
-            for entry in per_sample:
-                entry["judge_provider"] = "gemini"
-            return means, per_sample
-        except Exception as exc:
-            last_err = exc
-            err_msg = str(exc).upper()
-            if "404" in err_msg or "NOT_FOUND" in err_msg or "429" in err_msg or "RESOURCE_EXHAUSTED" in err_msg:
-                logger.warning("[RAGAS-Gemini] Model %s unavailable/exhausted (%s); rotating.", cand_model, str(exc)[:160])
-                _EXHAUSTED_JUDGE_MODELS.add(cand_model)
-                continue
-            raise
+            logger.info(
+                "[RAGAS-Gemini] Scoring %d record(s) with judge=%s (%s)",
+                len(records),
+                cand_model,
+                pool.label(key_idx),
+            )
+            try:
+                judge_llm, judge_emb, _ = build_judge_components(
+                    "gemini",
+                    model_name=cand_model,
+                    api_key_override=api_key,
+                )
+                result: Any = ragas_evaluate(
+                    dataset=dataset,
+                    metrics=[faithfulness, answer_correctness, context_precision, context_recall],
+                    llm=judge_llm,
+                    embeddings=judge_emb,
+                    run_config=run_cfg,
+                    raise_exceptions=False,
+                )
+                df = result.to_pandas()
+                means, per_sample = _parse_ragas_dataframe(df, records)
+
+                evaluable = [s for s in per_sample if s["ragas_status"] != "not_applicable_direct"]
+                if evaluable and all(s["ragas_status"] == "judge_error" for s in evaluable):
+                    logger.warning(
+                        "[RAGAS-Gemini] %s on %s returned NaN/judge_error for all %d evaluable items — rotating key.",
+                        pool.label(key_idx),
+                        cand_model,
+                        len(evaluable),
+                    )
+                    pool.mark_rpm_or_503(key_idx, cooldown_sec=60.0, reason="ragas all-NaN batch")
+                    continue
+
+                for entry in per_sample:
+                    entry["judge_provider"] = "gemini"
+                return means, per_sample
+            except Exception as exc:
+                last_err = exc
+                err_s = str(exc)
+                err_msg = err_s.upper()
+                if "404" in err_msg or "NOT_FOUND" in err_msg:
+                    logger.warning("[RAGAS-Gemini] Model %s returned 404; marking unavailable.", cand_model)
+                    _EXHAUSTED_JUDGE_MODELS.add(cand_model)
+                    break
+                if "429" in err_msg or "RESOURCE_EXHAUSTED" in err_msg:
+                    if _is_daily_quota_error(err_s):
+                        pool.mark_daily_exhausted(key_idx, cand_model)
+                    else:
+                        pool.mark_rpm_or_503(key_idx, cooldown_sec=60.0, reason="ragas 429 RPM")
+                    continue
+                if "503" in err_msg or "UNAVAILABLE" in err_msg:
+                    pool.mark_rpm_or_503(key_idx, cooldown_sec=60.0, reason="ragas 503")
+                    continue
+                raise
 
     raise RuntimeError(
-        f"ALL_GEMINI_JUDGE_MODELS_EXHAUSTED: 429 RESOURCE_EXHAUSTED across all Gemini models (last_err={last_err})."
+        f"ALL_GEMINI_JUDGE_MODELS_EXHAUSTED: 429 RESOURCE_EXHAUSTED across all Gemini keys/models (last_err={last_err})."
     )
 
 
@@ -1152,6 +1210,8 @@ def _run_ablation_study_body(
                                 done_now,
                                 len(mode_records),
                             )
+                            if start + RAGAS_BATCH_SIZE < len(unscored):
+                                time.sleep(3.5)
                     else:
                         logger.info(
                             "[RAGAS] Mode=%s | all %d records already finalized in checkpoint — skipping %s Judge.",

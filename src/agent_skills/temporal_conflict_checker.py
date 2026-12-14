@@ -121,8 +121,8 @@ def check_temporal_conflicts(
          collect(DISTINCT CASE WHEN newer_vb IS NOT NULL THEN {action: rv.action, by: coalesce(newer_vb.title, newer_vb.doc_id)} END) AS vb_amends
     RETURN k.node_id AS node_id,
            k.breadcrumb AS breadcrumb,
-           k.valid_from AS valid_from,
-           k.valid_to AS valid_to,
+           k['valid_from'] AS valid_from,
+           k['valid_to'] AS valid_to,
            vb.title AS doc_title,
            vb.status AS doc_status,
            k_amends, d_amends, vb_amends

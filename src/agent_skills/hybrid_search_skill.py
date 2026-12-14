@@ -20,6 +20,7 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 
+from src.agents.state import get_gemini_key_pool
 from src.graph.neo4j_client import Neo4jClient
 
 logger = logging.getLogger("skills.hybrid_search")
@@ -82,14 +83,23 @@ def _default_embed_query(
     sleep_fn: Callable[[float], None] = time.sleep,
 ) -> list[float]:
     load_dotenv()
-    api_key = os.getenv("GOOGLE_API_KEY", "").strip()
     model = os.getenv("EMBEDDING_MODEL", "models/gemini-embedding-001").strip()
     dim = int(os.getenv("EMBEDDING_DIM", "768"))
-    client = _get_embed_client(api_key)
     nfc_query = unicodedata.normalize("NFC", query)
+    pool = get_gemini_key_pool()
+    if pool.size() == 0:
+        raise RuntimeError("GEMINI_API_KEYS / GOOGLE_API_KEY is missing for query embedding.")
 
-    attempt = 0
-    while True:
+    last_err: Exception | None = None
+    max_tries = max(pool.size() * 2, 4)
+    for _ in range(max_tries):
+        acquired = pool.acquire(model)
+        if acquired is None:
+            raise RuntimeError(f"All Gemini keys exhausted daily quota for embedding model {model}.")
+        key_idx, api_key, wait_sec = acquired
+        if wait_sec > 0:
+            sleep_fn(min(wait_sec, 62.0))
+        client = _get_embed_client(api_key)
         try:
             resp = client.models.embed_content(
                 model=model,
@@ -100,17 +110,19 @@ def _default_embed_query(
                 raise RuntimeError("Empty embedding response from Gemini API.")
             return [float(v) for v in resp.embeddings[0].values]
         except Exception as exc:
+            last_err = exc
             err_str = str(exc)
             low = err_str.lower()
+            is_daily = "perday" in low or "requests per day" in low or "per_day" in low
             is_transient = "429" in err_str or "503" in err_str or "resource_exhausted" in low or "unavailable" in low
-            is_daily = "perday" in low or "requests per day" in low
-            if is_transient and not is_daily and attempt < len(_EMBED_BACKOFF_SCHEDULE):
-                wait_s = _EMBED_BACKOFF_SCHEDULE[attempt]
-                attempt += 1
-                logger.warning("Query embedding transient 429/503; backing off %ds...", wait_s)
-                sleep_fn(wait_s)
+            if is_daily:
+                pool.mark_daily_exhausted(key_idx, model)
+                continue
+            if is_transient:
+                pool.mark_rpm_or_503(key_idx, cooldown_sec=60.0, reason="embed 429/503")
                 continue
             raise
+    raise RuntimeError(f"Query embedding failed across all keys: {last_err}")
 
 
 def vector_search(

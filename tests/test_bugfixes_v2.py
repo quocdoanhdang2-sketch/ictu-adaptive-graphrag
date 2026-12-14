@@ -51,23 +51,23 @@ def _fake_response(text: str = "ok") -> Any:
 
 def test_resolve_gemini_candidates_defaults_and_env_override(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("GEMINI_FALLBACK_MODELS", raising=False)
-    fast = resolve_gemini_candidates("gemini-2.5-flash", DEFAULT_FAST_FALLBACKS)
-    strong = resolve_gemini_candidates("gemini-2.5-pro", DEFAULT_STRONG_FALLBACKS)
+    fast = resolve_gemini_candidates("gemini-3.5-flash-lite", DEFAULT_FAST_FALLBACKS)
+    strong = resolve_gemini_candidates("gemini-3.6-flash", DEFAULT_STRONG_FALLBACKS)
 
-    assert fast[0] == "gemini-2.5-flash"
-    assert "gemini-2.5-flash-lite" in fast
-    assert "gemini-2.0-flash" in fast
-    assert strong[0] == "gemini-2.5-pro"
-    assert "gemini-2.5-flash" in strong
-    assert not any("gemini-3." in m for m in fast + strong)
+    assert fast[0] == "gemini-3.5-flash-lite"
+    assert "gemini-3.1-flash-lite" in fast
+    assert "gemini-3.6-flash" in fast
+    assert strong[0] == "gemini-3.6-flash"
+    assert "gemini-3.5-flash-lite" in strong
+    assert not any(m in {"gemini-2.5-flash", "gemini-2.5-pro"} for m in fast + strong)
 
-    monkeypatch.setenv("GEMINI_FALLBACK_MODELS", "gemini-2.5-flash-lite, gemini-2.0-flash, gemini-2.5-flash")
-    overridden = resolve_gemini_candidates("gemini-2.5-flash", DEFAULT_FAST_FALLBACKS)
-    assert overridden == ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"]
+    monkeypatch.setenv("GEMINI_FALLBACK_MODELS", "gemini-3.1-flash-lite, gemini-3.6-flash, gemini-3.5-flash-lite")
+    overridden = resolve_gemini_candidates("gemini-3.5-flash-lite", DEFAULT_FAST_FALLBACKS)
+    assert overridden == ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.6-flash"]
 
 
 def test_resilient_gemini_rpm_backoff_keeps_same_model(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("GEMINI_FAST_MODEL", "gemini-2.5-flash")
+    monkeypatch.setenv("GEMINI_FAST_MODEL", "gemini-3.5-flash-lite")
     monkeypatch.setenv("GEMINI_FALLBACK_MODELS", "")
     sleeps: list[int] = []
 
@@ -81,20 +81,20 @@ def test_resilient_gemini_rpm_backoff_keeps_same_model(monkeypatch: pytest.Monke
 
     text, tokens, model_used = llm.generate_text("system", "hello")
     assert text == "recovered"
-    assert model_used == "gemini-2.5-flash"
+    assert model_used == "gemini-3.5-flash-lite"
     assert tokens == {"prompt_tokens": 10, "completion_tokens": 5}
     assert sleeps == [2, 5]
-    assert fake_client.models.calls == ["gemini-2.5-flash", "gemini-2.5-flash", "gemini-2.5-flash"]
-    assert "gemini-2.5-flash" not in llm._exhausted
+    assert fake_client.models.calls == ["gemini-3.5-flash-lite", "gemini-3.5-flash-lite", "gemini-3.5-flash-lite"]
+    assert "gemini-3.5-flash-lite" not in llm._exhausted
 
 
 def test_resilient_gemini_daily_quota_rotates_immediately(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("GEMINI_FAST_MODEL", "gemini-2.5-flash")
+    monkeypatch.setenv("GEMINI_FAST_MODEL", "gemini-3.5-flash-lite")
     monkeypatch.setenv("GEMINI_FALLBACK_MODELS", "")
     sleeps: list[int] = []
 
     def handler(model: str, call_idx: int) -> Any:
-        if model == "gemini-2.5-flash":
+        if model == "gemini-3.5-flash-lite":
             raise RuntimeError("429 RESOURCE_EXHAUSTED: GenerateRequestsPerDayPerProjectPerModel-FreeTier")
         return _fake_response(f"served-by-{model}")
 
@@ -102,11 +102,11 @@ def test_resilient_gemini_daily_quota_rotates_immediately(monkeypatch: pytest.Mo
     llm = ResilientGeminiLLM(tier="fast", client=fake_client, sleep_fn=sleeps.append)
 
     text, _, model_used = llm.generate_text("system", "hello")
-    assert text == "served-by-gemini-2.5-flash-lite"
-    assert model_used == "gemini-2.5-flash-lite"
+    assert text == "served-by-gemini-3.1-flash-lite"
+    assert model_used == "gemini-3.1-flash-lite"
     assert sleeps == []
-    assert "gemini-2.5-flash" in llm._exhausted
-    assert fake_client.models.calls == ["gemini-2.5-flash", "gemini-2.5-flash-lite"]
+    assert "gemini-3.5-flash-lite" in llm._exhausted
+    assert fake_client.models.calls == ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
 
 
 def test_run_ablation_persists_ragas_and_skips_on_resume(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -228,3 +228,44 @@ def test_checkpoint_clear_phase_b_and_cli_flag(tmp_path: Path) -> None:
     args = parse_args(["--phase", "b", "--force-phase-b"])
     assert args.phase == "b"
     assert args.force_phase_b is True
+
+
+def test_gemini_key_pool_rotation_cooldown_and_zero_leakage(
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    from src.agents.state import GeminiKeyPool, load_gemini_api_keys
+
+    monkeypatch.setenv("GEMINI_API_KEYS", "secret_k1, secret_k2 , secret_k1, secret_k3")
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
+    loaded = load_gemini_api_keys()
+    assert loaded == ["secret_k1", "secret_k2", "secret_k3"]
+
+    now = [100.0]
+    pool = GeminiKeyPool(keys=loaded, clock_fn=lambda: now[0], default_cooldown_sec=60.0)
+    assert pool.size() == 3
+
+    with caplog.at_level("WARNING"):
+        idx0, k0, wait0 = pool.acquire("gemini-3.5-flash-lite")  # type: ignore[misc]
+        assert (idx0, k0, wait0) == (0, "secret_k1", 0.0)
+        pool.mark_rpm_or_503(idx0, cooldown_sec=60.0, reason="429 RPM")
+
+        # Next acquire immediately rotates to key#2 without waiting
+        idx1, k1, wait1 = pool.acquire("gemini-3.5-flash-lite")  # type: ignore[misc]
+        assert (idx1, k1, wait1) == (1, "secret_k2", 0.0)
+
+        # Mark all 3 keys daily-exhausted for model A -> acquire returns None, model B still available
+        pool.mark_daily_exhausted(0, "gemini-3.5-flash-lite")
+        pool.mark_daily_exhausted(1, "gemini-3.5-flash-lite")
+        pool.mark_daily_exhausted(2, "gemini-3.5-flash-lite")
+        assert pool.acquire("gemini-3.5-flash-lite") is None
+        next_mod = pool.acquire("gemini-3.1-flash-lite")
+        assert next_mod is not None and next_mod[2] == 0.0
+
+    # Security: raw API keys MUST NEVER appear in logs
+    log_text = caplog.text
+    assert "secret_k1" not in log_text
+    assert "secret_k2" not in log_text
+    assert "secret_k3" not in log_text
+    assert "key#1/3" in log_text
