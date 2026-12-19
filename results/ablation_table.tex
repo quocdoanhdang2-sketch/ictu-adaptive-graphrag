@@ -6,11 +6,11 @@
 \toprule
 \textbf{Configuration} & \textbf{Faithfulness} & \textbf{Ans. Correct.} & \textbf{Ctx. Prec.} & \textbf{Ctx. Recall} & \textbf{Latency (s)} & \textbf{Avg. Tokens} \\
 \midrule
-Naive RAG (Vector Only) & 0.582 & \textbf{0.526} & \textbf{0.426} & \textbf{0.724} & \textbf{10.30} & \textbf{2,922} \\
-Static GraphRAG & \textbf{0.606} & 0.463 & 0.336 & 0.598 & 13.20 & 5,828 \\
-Adaptive RAG (No Graph) & 0.555 & 0.385 & 0.300 & 0.582 & 10.79 & 5,380 \\
-Adaptive GraphRAG (No Verifier) & 0.598 & 0.403 & 0.251 & 0.640 & 12.45 & 6,037 \\
-Full Multi-Agent GraphRAG (Ours) & 0.493 & 0.383 & 0.267 & 0.618 & 24.78 & 12,531 \\
+Naive RAG (Vector Only) & 0.531 & 0.570 & 0.575 & \textbf{0.670} & \textbf{7.35} & \textbf{1,992} \\
+Static GraphRAG & 0.548 & 0.573 & 0.535 & 0.579 & 8.32 & 4,419 \\
+Adaptive RAG (No Graph) & 0.573 & 0.566 & 0.563 & 0.609 & 18.61 & 3,298 \\
+Adaptive GraphRAG (No Verifier) & 0.572 & \textbf{0.608} & \textbf{0.617} & 0.635 & 39.84 & 5,100 \\
+Full Multi-Agent GraphRAG (Ours) & \textbf{0.609} & 0.570 & 0.607 & 0.648 & 51.47 & 9,680 \\
 \bottomrule
 \end{tabular}
 \end{table}

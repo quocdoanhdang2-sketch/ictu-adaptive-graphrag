@@ -7,58 +7,58 @@
   ],
   "matrix": [
     [
-      14,
-      0,
+      13,
+      1,
       0,
       0
     ],
     [
       0,
-      22,
-      0,
-      0
-    ],
-    [
-      1,
-      62,
-      43,
-      2
-    ],
-    [
-      1,
-      11,
+      18,
       3,
-      21
+      1
+    ],
+    [
+      1,
+      13,
+      77,
+      17
+    ],
+    [
+      0,
+      1,
+      1,
+      34
     ]
   ],
   "per_class": {
     "DIRECT": {
-      "precision": 0.875,
-      "recall": 1.0,
-      "f1": 0.9333,
+      "precision": 0.9286,
+      "recall": 0.9286,
+      "f1": 0.9286,
       "support": 14
     },
     "HYBRID_SEARCH": {
-      "precision": 0.2316,
-      "recall": 1.0,
-      "f1": 0.3761,
+      "precision": 0.5455,
+      "recall": 0.8182,
+      "f1": 0.6545,
       "support": 22
     },
     "GRAPH_TRAVERSAL": {
-      "precision": 0.9348,
-      "recall": 0.3981,
-      "f1": 0.5584,
+      "precision": 0.9506,
+      "recall": 0.713,
+      "f1": 0.8148,
       "support": 108
     },
     "DEEP_HYPOTHESIS": {
-      "precision": 0.913,
-      "recall": 0.5833,
-      "f1": 0.7119,
+      "precision": 0.6538,
+      "recall": 0.9444,
+      "f1": 0.7727,
       "support": 36
     }
   },
-  "accuracy": 0.5556,
-  "macro_f1": 0.6449,
-  "weighted_f1": 0.596,
+  "accuracy": 0.7889,
+  "macro_f1": 0.7927,
+  "weighted_f1": 0.7957,
   "total_labeled": 180
 }

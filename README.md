@@ -82,27 +82,27 @@ uv run python -m src.evaluation.plot_results
 <!-- RESULTS_START -->
 ### Quy mô Đồ thị Tri thức ICTU (Neo4j 5.26)
 
-- **Tổng nút:** `4351` (`VanBan`: 52, `Chuong`: 133, `Dieu`: 758, `Khoan`: 2431, `SemanticEntity`: 977 — `DoiTuong`: 184, `DieuKien`: 313, `QuyenLoi_NghiaVu`: 392, `CheTai`: 50, `NgoaiLe`: 38)
-- **Tổng cạnh:** `4988` (`CHUA`: 3403, `THAM_CHIEU`: 186, `SUA_DOI_BO_SUNG`: 3, `AP_DUNG_CHO`: 486, `YEU_CAU_DIEU_KIEN`: 362, `DAN_DEN_KET_QUA`: 508, `CO_NGOAI_LE`: 40)
+- **Tổng nút:** `4376` (`VanBan`: 77, `Chuong`: 133, `Dieu`: 758, `Khoan`: 2431, `SemanticEntity`: 977 — `DoiTuong`: 184, `DieuKien`: 313, `QuyenLoi_NghiaVu`: 392, `CheTai`: 50, `NgoaiLe`: 38)
+- **Tổng cạnh:** `5018` (`CHUA`: 3403, `THAM_CHIEU`: 186, `SUA_DOI_BO_SUNG`: 33, `AP_DUNG_CHO`: 486, `YEU_CAU_DIEU_KIEN`: 362, `DAN_DEN_KET_QUA`: 508, `CO_NGOAI_LE`: 40)
 
 ### Bảng Kết Quả Ablation Study (Judge: Google Gemini)
 
 | Cấu hình (`ablation_mode`) | Faithfulness | Answer Correctness | Context Precision | Context Recall | Avg. Latency (s) | Avg. Tokens |
 |---|---:|---:|---:|---:|---:|---:|
-| `naive_rag` (Vector Only) | 0.582 | 0.526 | 0.426 | 0.724 | 10.30 | 2,922 |
-| `static_graph` (Static GraphRAG) | 0.606 | 0.463 | 0.336 | 0.598 | 13.20 | 5,828 |
-| `adaptive_only` (No Graph) | 0.555 | 0.385 | 0.300 | 0.582 | 10.79 | 5,380 |
-| `adaptive_graph_no_verify` | 0.598 | 0.403 | 0.251 | 0.640 | 12.45 | 6,037 |
-| **`full_system` (Ours)** | 0.493 | 0.383 | 0.267 | 0.618 | 24.78 | 12,531 |
+| `naive_rag` (Vector Only) | 0.531 | 0.570 | 0.575 | 0.670 | 7.35 | 1,992 |
+| `static_graph` (Static GraphRAG) | 0.548 | 0.573 | 0.535 | 0.579 | 8.32 | 4,419 |
+| `adaptive_only` (No Graph) | 0.573 | 0.566 | 0.563 | 0.609 | 18.61 | 3,298 |
+| `adaptive_graph_no_verify` | 0.572 | 0.608 | 0.617 | 0.635 | 39.84 | 5,100 |
+| **`full_system` (Ours)** | 0.609 | 0.570 | 0.607 | 0.648 | 51.47 | 9,680 |
 
 ### Kiểm định ý nghĩa thống kê (Wilcoxon Signed-Rank Test)
 
 | So sánh | Chỉ số | Statistic | p-value | Mean Diff | Ý nghĩa (p < 0.05) |
 |---|---|---:|---:|---:|---|
-| `full_system_vs_naive_rag` | `faithfulness` | 3569.0 | 0.004483 | -0.0987 | Có (p < 0.05) |
-| `full_system_vs_naive_rag` | `answer_correctness` | 3268.0 | 0.0 | -0.1652 | Có (p < 0.05) |
-| `full_system_vs_static_graph` | `faithfulness` | 3277.5 | 0.001249 | -0.132 | Có (p < 0.05) |
-| `full_system_vs_static_graph` | `answer_correctness` | 3933.0 | 0.000243 | -0.0977 | Có (p < 0.05) |
+| `full_system_vs_naive_rag` | `faithfulness` | 4029.5 | 0.02414 | 0.0652 | Có (p < 0.05) |
+| `full_system_vs_naive_rag` | `answer_correctness` | 6109.5 | 0.185577 | -0.0209 | Chưa đủ bằng chứng |
+| `full_system_vs_static_graph` | `faithfulness` | 4645.5 | 0.37993 | 0.0324 | Chưa đủ bằng chứng |
+| `full_system_vs_static_graph` | `answer_correctness` | 6320.5 | 0.325331 | -0.0191 | Chưa đủ bằng chứng |
 <!-- RESULTS_END -->
 
 Biểu đồ so sánh và đường biên Pareto được lưu tự động tại `results/figures/ablation_quality_bars.png` và `results/figures/pareto_correctness_vs_cost.png`.

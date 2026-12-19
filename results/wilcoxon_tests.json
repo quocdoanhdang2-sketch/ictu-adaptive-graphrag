@@ -1,30 +1,30 @@
 {
   "full_system_vs_naive_rag": {
     "faithfulness": {
-      "statistic": 3569.0,
-      "p_value": 0.004483,
+      "statistic": 4029.5,
+      "p_value": 0.02414,
       "significant_0_05": true,
-      "mean_diff": -0.0987
+      "mean_diff": 0.0652
     },
     "answer_correctness": {
-      "statistic": 3268.0,
-      "p_value": 0.0,
-      "significant_0_05": true,
-      "mean_diff": -0.1652
+      "statistic": 6109.5,
+      "p_value": 0.185577,
+      "significant_0_05": false,
+      "mean_diff": -0.0209
     }
   },
   "full_system_vs_static_graph": {
     "faithfulness": {
-      "statistic": 3277.5,
-      "p_value": 0.001249,
-      "significant_0_05": true,
-      "mean_diff": -0.132
+      "statistic": 4645.5,
+      "p_value": 0.37993,
+      "significant_0_05": false,
+      "mean_diff": 0.0324
     },
     "answer_correctness": {
-      "statistic": 3933.0,
-      "p_value": 0.000243,
-      "significant_0_05": true,
-      "mean_diff": -0.0977
+      "statistic": 6320.5,
+      "p_value": 0.325331,
+      "significant_0_05": false,
+      "mean_diff": -0.0191
     }
   }
 }
